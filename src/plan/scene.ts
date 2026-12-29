@@ -42,6 +42,7 @@ export interface Plan {
   id: string;
   rooms: Room[];
   shapes: Shape[];
+  arrows: { line: Point[]; head: Point[] }[];
   walls: Point[][];
   leaves: [Point, Point][];
   swung: { id: string; leaf: [Point, Point] }[];
@@ -56,6 +57,7 @@ const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_ho
 const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
 const STEP_EDGE = 0.65;
+const ARROW_HEAD = { long: 16, wide: 7 };
 const SLATS = 6;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
@@ -89,6 +91,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const groundAt = (x: number, y: number) => rooms.find(({ points }) => inside(points, x, y))?.fill ?? paper;
 
   const shapes: (Shape & { level: number })[] = [];
+  const arrows: Plan["arrows"] = [];
   const tinted = (piece: Furniture, own = floor.id) => {
     const entity = devices?.floors?.[own]?.furniture?.[piece.id];
     return rgb((entity && running(states[entity.entity]) && entity.activeColor) || piece.color || "#9e9e9e");
@@ -101,6 +104,13 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       const material = color === undefined ? tint : rgb(color);
       shapes.push({ points, closed: true, fill: material, stroke: mix(material, [0, 0, 0], STEP_EDGE), alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
     });
+    const line = steps.map(({ points }) => centroid(points));
+    const [tip, before] = [line.at(-1), line.at(-2)];
+    if (!tip || !before) return;
+    const long = Math.hypot(tip[0] - before[0], tip[1] - before[1]) || 1;
+    const [ux, uy] = [(tip[0] - before[0]) / long, (tip[1] - before[1]) / long];
+    const base: Point = [tip[0] - ux * ARROW_HEAD.long, tip[1] - uy * ARROW_HEAD.long];
+    arrows.push({ line: [...line.slice(0, -1), base], head: [tip, [base[0] - uy * ARROW_HEAD.wide, base[1] + ux * ARROW_HEAD.wide], [base[0] + uy * ARROW_HEAD.wide, base[1] - ux * ARROW_HEAD.wide]] });
   };
   for (const piece of floor.furniture ?? []) {
     const model = models[piece.type];
@@ -172,5 +182,5 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters, openings };
+  return { id: floor.id, rooms, shapes, arrows, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters, openings };
 }

@@ -85,6 +85,11 @@ describe("the plan of a floor", () => {
 
   it("fades the stairs upwards on their own floor and downwards on the floor above", () => {
     const steps = (floor: string) => planOf(loaded, floor, {}, theme).shapes.slice(0, 14).map(({ alpha }) => Math.round(alpha * 100) / 100);
+    const { arrows } = planOf(loaded, "ground", {}, theme);
+    expect(arrows).toHaveLength(1);
+    expect(arrows[0]!.line).toHaveLength(14);
+    expect(arrows[0]!.head[0]![1]).toBeLessThan(arrows[0]!.line[0]![1]);
+    expect(planOf(loaded, "first", {}, theme).arrows[0]!.head).toEqual(arrows[0]!.head);
     expect(steps("ground")[0]).toBe(1);
     expect(steps("ground")[13]).toBe(0.08);
     expect(steps("first")[0]).toBe(0.08);

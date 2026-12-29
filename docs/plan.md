@@ -101,7 +101,7 @@ All controls float over the map; the icons are Material Design Icons from Home A
 - [x] Glass that bends what is behind it, privacy foil, a mirror that reflects the room.
 - [x] Doors that swing or slide, with the light through the opening moving along.
 - [x] The 2D style of today: solid fills in the card's tint mixed with the floor colour under them, coloured outlines, walls as one shape at their true thickness, windows as two thin lines, furniture drawn from low to high by its largest surface, shutter position in the window in blue with slats, door swings drawn still. Details on outer walls never show in 2D.
-- [x] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible. Today the upper floor shows an empty hole.
+- [x] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible, with an arrow that points upstairs. Today the upper floor shows an empty hole.
 - [x] Colours follow the theme of Home Assistant: background and ink of Outline come from the page.
 - [x] The map fills the height of the page under the header.
 

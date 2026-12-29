@@ -44,7 +44,7 @@ export const PLAN_STYLE = `
 .plan.dragging { cursor: grabbing; }
 .plan .names { position: absolute; inset: 0; pointer-events: none; }
 .plan.outline { --plan-paper: #fff; --plan-ink: #212529; background: #fff; }
-.plan .name { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 calc(var(--ls) * var(--name-unit, 1) * 1px) / 1 inherit; letter-spacing: 0.02em; text-transform: uppercase; color: var(--plan-ink); opacity: 0.7; text-shadow: 0 1px 2px var(--plan-paper), 0 -1px 2px var(--plan-paper); will-change: translate; }`;
+.plan .name { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; font-size: calc(var(--ls) * var(--name-unit, 1) * 1px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--plan-ink); opacity: 0.7; text-shadow: 0 1px 2px var(--plan-paper), 0 -1px 2px var(--plan-paper); will-change: translate; }`;
 
 export class PlanView {
   readonly el = Object.assign(document.createElement("div"), { className: "plan", tabIndex: 0 });

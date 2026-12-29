@@ -50,19 +50,19 @@ const PHONE_FACTOR = 2;
 
 export const DEVICES_STYLE = `
 .devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --u: 1; }
-.badge { --s: 34; --ls: 14; --d: calc(var(--s) * var(--u) * 1px); position: absolute; left: 0; top: 0; box-sizing: content-box; width: var(--d); height: var(--d); margin: calc(var(--d) / -2 - 1.5px); padding: 0; border: 1.5px solid var(--tone, var(--divider-color, #444)); border-radius: 50%; display: grid; place-items: center; background: var(--tone, var(--card-background-color, #fff)); color: var(--primary-text-color); font: 600 calc(var(--d) * 0.41) / 1 inherit; letter-spacing: -0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--is, 22) * var(--u) * 1px); transition: scale 0.1s; }
+.badge { --s: 34; --ls: 14; --d: calc(var(--s) * var(--u) * 1px); position: absolute; left: 0; top: 0; box-sizing: content-box; width: var(--d); height: var(--d); margin: calc(var(--d) / -2 - 1.5px); padding: 0; border: 1.5px solid var(--tone, var(--divider-color, #444)); border-radius: 50%; display: grid; place-items: center; background: var(--tone, var(--card-background-color, #fff)); color: var(--primary-text-color); font-weight: 600; font-size: calc(var(--d) * 0.41); line-height: 1; letter-spacing: -0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--is, 22) * var(--u) * 1px); transition: scale 0.1s; }
 .badge[toned] { color: #212121; }
 .badge[idle] { pointer-events: none; }
 .badge:active { scale: 0.92; }
 .badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
 .badge[dim] { opacity: 0.45; }
-.badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font: 400 calc(var(--ls) * var(--u) * 1px) / 1 inherit; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
+.badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font-weight: 400; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
 .badge .label:empty { display: none; }
 .badge .label[crowded] { opacity: 0; }
 .badge .label[angled] { rotate: -32deg; }
 .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .stop:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
-.room { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 calc(var(--ls) * var(--u) * 1px) / 1 inherit; letter-spacing: 0.02em; text-transform: uppercase; color: var(--primary-text-color); opacity: 0.7; text-shadow: 0 1px 2px var(--card-background-color, #fff), 0 -1px 2px var(--card-background-color, #fff); will-change: translate; }`;
+.room { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--primary-text-color); opacity: 0.7; text-shadow: 0 1px 2px var(--card-background-color, #fff), 0 -1px 2px var(--card-background-color, #fff); will-change: translate; }`;
 
 const overlap = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
