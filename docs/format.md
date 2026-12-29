@@ -21,6 +21,10 @@ devices: /local/house/devices.json
 floor: ground
 ```
 
+A badge shows its `icon` in a round marker and, to its right, a label of its `name` (with `showName`), its state (with `showState`) and the attributes in `readings`. Its colour is the first entry of `stateColor` with the entity's state, else the entry without a state, else `activeColor` while the entity runs, else `color`. `badgeContent: "value"` puts the state, or the `attribute`, in the marker instead of the icon. `hideStateMatch` leaves the state out of the label while it has that value, and `facing` hides a badge on an outer wall in 3D while that wall faces away.
+
+Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assistant's own cards, with `more-info`, `toggle`, `navigate`, `call-service` or `perform-action`, and `none`. A badge with an entity and no `tap_action` toggles a light, switch, fan or helper and opens the details of anything else; furniture does nothing without one; a window with a `shutterEntity` opens its details.
+
 `floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
 
 Every file has `format: 1`. The card refuses a higher number and says to update the card.

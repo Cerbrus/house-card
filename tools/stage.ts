@@ -41,6 +41,9 @@ export interface Stage {
   tap: (x: number, y: number) => Promise<void>;
   press: (name: string) => Promise<void>;
   settle: () => Promise<void>;
+  calls: () => Promise<string>;
+  hold: (x: number, y: number) => Promise<void>;
+  entities: (states: Record<string, { state: string; attributes?: Record<string, unknown> }>) => Promise<void>;
 }
 
 export interface StageOptions {
@@ -85,7 +88,21 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
         card.style.setProperty("--house-card-height", `${cardSize[1]}px`);
         card.style.setProperty("--ha-card-border-width", "0px");
       }
-      if (hass ?? states) (card as unknown as { hass: object }).hass = hass ?? { states };
+      const calls: string[] = ((window as unknown as { calls?: string[] }).calls ??= []);
+      if (!(window as unknown as { listening?: boolean }).listening) {
+        Object.assign(window, { listening: true });
+        document.addEventListener("hass-more-info", (event) => calls.push(`info ${(event as CustomEvent).detail.entityId}`));
+        window.addEventListener("location-changed", () => calls.push(`navigate ${location.pathname}`));
+      }
+      const given = hass ?? (states ? { states } : undefined);
+      if (given) {
+        (card as unknown as { hass: object }).hass = {
+          formatEntityState: ({ state, attributes }: { state: string; attributes: Record<string, unknown> }) => [state, attributes.unit_of_measurement].filter((part) => part !== undefined).join(" "),
+          formatEntityAttributeValue: ({ attributes }: { attributes: Record<string, unknown> }, name: string) => `${attributes[name]}${({ temperature: " °C", current_temperature: " °C", current_position: "%" } as Record<string, string>)[name] ?? ""}`,
+          callService: async (domain: string, service: string, data?: object, target?: object) => void calls.push(`call ${domain}.${service} ${JSON.stringify({ ...data, ...target })}`),
+          ...given,
+        };
+      }
     }, config);
     await page.waitForFunction(() => !document.querySelector("house-card")!.shadowRoot!.querySelector("ha-card.loading"));
   };
@@ -113,8 +130,36 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     await page.locator("house-card button", { hasText: name }).or(page.locator(`house-card button[aria-label="${name}"]`)).filter({ visible: true }).first().click();
     await settle();
   };
-  return { browser, page, errors, show, text, probe, tap, press, settle };
+  const calls = () => page.evaluate(() => (window as unknown as { calls?: string[] }).calls?.splice(0).join(", ") || "nothing");
+  const hold = async (x: number, y: number) => {
+    const at = await page.evaluate(([x, y]) => (document.querySelector("house-card") as unknown as { locate(x: number, y: number): [number, number] }).locate(x!, y!), [x, y]);
+    await page.mouse.move(at[0], at[1]);
+    await page.mouse.down();
+    await page.waitForTimeout(650);
+    await page.mouse.up();
+    await settle();
+  };
+  const entities: Stage["entities"] = async (states) => {
+    await page.evaluate((states) => {
+      const card = document.querySelector("house-card") as unknown as { hass: { states: object } };
+      const full = Object.fromEntries(Object.entries(states).map(([id, entity]) => [id, { entity_id: id, attributes: {}, ...entity }]));
+      card.hass = { ...card.hass, states: { ...card.hass.states, ...full } };
+    }, states);
+    await settle();
+  };
+  return { browser, page, errors, show, text, probe, tap, press, settle, calls, hold, entities };
 }
+
+export const EXAMPLE_HASS = {
+  config: { latitude: 52.1, longitude: 5.1 },
+  states: {
+    "climate.example": { entity_id: "climate.example", state: "heat", attributes: { current_temperature: 20.5, temperature: 21, hvac_action: "idle" } },
+    "binary_sensor.example_router": { entity_id: "binary_sensor.example_router", state: "on", attributes: {} },
+    "light.example_corner": { entity_id: "light.example_corner", state: "off", attributes: {} },
+    "cover.example_front": { entity_id: "cover.example_front", state: "open", attributes: { current_position: 80 } },
+    "weather.example": { entity_id: "weather.example", state: "sunny", attributes: { cloud_coverage: 0 } },
+  },
+};
 
 export const CASES: { name: string; config: object; files?: Record<string, unknown> }[] = [
   { name: "example", config: { type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json", floor: "first" } },

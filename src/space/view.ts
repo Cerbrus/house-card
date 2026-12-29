@@ -1,3 +1,4 @@
+import type { Control } from "../devices/actions.ts";
 import type { Loaded } from "../load.ts";
 import { type Point, centroid, inside } from "../plan/geometry.ts";
 import type { States } from "../plan/scene.ts";
@@ -14,12 +15,6 @@ export interface Pose {
   tilt: number;
   zoom: number;
   target: [number, number, number];
-}
-
-export interface Control {
-  hold?: boolean;
-  twice?: boolean;
-  run: (gesture: "tap" | "hold" | "double_tap") => void;
 }
 
 export interface Pick {
@@ -107,6 +102,7 @@ export class SpaceView {
   hidden = 0;
   camera: Pose = { turn: 0, tilt: START_TILT, zoom: 1, target: [0, 0, 0] };
   resolve: (pick: Pick, floor: string) => Control | undefined = () => undefined;
+  onDraw: () => void = () => {};
   private canvas = document.createElement("canvas");
   private busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
   private view: any;
@@ -381,10 +377,13 @@ export class SpaceView {
     this.draw();
   }
 
-  spot(point: Vector): Point {
-    this.aim();
-    const [x, y, z] = point;
+  spot([x, y, z]: Vector): Point {
     return this.view.project([x, y, Math.min(z, this.cut)]);
+  }
+
+  seen(floor: string, facing?: [number, number]) {
+    const { ray } = this.view;
+    return floor === this.current.id && this.standing(this.hidden).id === this.current.id && (!facing || facing[0] * ray[0] + facing[1] * ray[1] > 0);
   }
 
   private watchKey() {
@@ -572,6 +571,7 @@ export class SpaceView {
     clearTimeout(this.ticking);
     if (light && !this.preview) this.ticking = setTimeout(() => this.el.isConnected && this.schedule(), TICK_MS);
     this.busy.toggleAttribute("done", !view.stalling);
+    this.onDraw();
   }
 
   private halt() {

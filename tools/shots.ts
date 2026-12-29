@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CASES, open } from "./stage.ts";
+import { CASES, EXAMPLE_HASS, open } from "./stage.ts";
 
 const args = process.argv.slice(2);
 const option = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -32,7 +32,7 @@ if (house) {
 
 for (const { name, config, files } of CASES) {
   const stage = await open({ files, engine });
-  if (name === "example") await stage.page.evaluate(() => Object.assign(window, { hass: { states: {}, config: { latitude: 52.1, longitude: 5.1 } } }));
+  if (name === "example") await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
   await stage.show(config);
   const shoot = async (label: string) => {
     const path = fileURLToPath(new URL(`${label}.png`, folder));

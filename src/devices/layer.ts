@@ -1,0 +1,205 @@
+import type { Badge, DeviceFile, HouseFile } from "../format.ts";
+import { type Point, centroid } from "../plan/geometry.ts";
+import { type EntityState, running } from "../plan/scene.ts";
+import { type Control, type Hass, controlOf, defaultTap } from "./actions.ts";
+
+type Box = [number, number, number, number];
+
+export interface Placement {
+  project: (at: [number, number, number], floor: string) => Point;
+  seen: (floor: string, facing?: [number, number]) => boolean;
+  mode: "2d" | "3d";
+}
+
+interface Marker {
+  badge: Badge;
+  floor: string;
+  el: HTMLButtonElement;
+  icon: HTMLElement & { icon?: string };
+  value: HTMLElement;
+  label: HTMLElement;
+  at: [number, number, number];
+  control?: Control;
+}
+
+interface Name {
+  el: HTMLElement;
+  floor: string;
+  at: [number, number, number];
+}
+
+const HOLD_MS = 500;
+const DOUBLE_MS = 250;
+const ROOM_NAME_HEIGHT = 200;
+const UNAVAILABLE = new Set(["unavailable", "unknown"]);
+
+export const DEVICES_STYLE = `
+.devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --badge: 34px; }
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) { .devices { --badge: 52px; --label: 15px; } .devices .room { font-size: 20px; } }
+.badge { position: absolute; left: 0; top: 0; width: var(--badge); height: var(--badge); margin: calc(var(--badge) / -2); padding: 0; border: 2px solid var(--card-background-color, #fff); border-radius: 50%; display: grid; place-items: center; background: var(--tone, color-mix(in srgb, var(--primary-text-color) 12%, var(--card-background-color, #fff))); color: #fff; font: 700 13px sans-serif; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--badge) * 0.56); transition: scale 0.1s; }
+.badge:not([toned]) { color: var(--primary-text-color); }
+.badge[inert] { cursor: default; }
+.badge:active:not([inert]) { scale: 0.92; }
+.badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
+.badge[dim] { opacity: 0.5; }
+.badge .label { position: absolute; left: calc(100% + 6px); top: 50%; translate: 0 -50%; transform-origin: calc(var(--badge) / -2 - 6px) 50%; padding: 2px 7px; border-radius: 9px; white-space: nowrap; font: 500 var(--label, 12px) sans-serif; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
+.badge .label:empty { display: none; }
+.badge .label[crowded] { opacity: 0; }
+.badge .label[angled] { rotate: -32deg; }
+.room { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 13px var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--primary-text-color) 72%, transparent); text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); will-change: translate; }`;
+
+const overlap = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+export function toneOf(badge: Badge, entity: EntityState | undefined): { color?: string; icon: string } {
+  const rule = badge.stateColor?.find(({ state }) => state !== undefined && state === entity?.state) ?? badge.stateColor?.find(({ state }) => state === undefined);
+  if (rule) return { color: rule.color, icon: rule.icon ?? badge.icon };
+  if (badge.activeColor && running(entity)) return { color: badge.activeColor, icon: badge.icon };
+  return { ...(badge.color !== undefined && { color: badge.color }), icon: badge.icon };
+}
+
+export function valueOf(badge: Badge, entity: EntityState | undefined): string {
+  if (badge.badgeContent !== "value" || !entity) return "";
+  const raw = badge.attribute ? entity.attributes[badge.attribute] : entity.state;
+  const number = typeof raw === "number" ? raw : Number.parseFloat(String(raw));
+  if (!Number.isFinite(number)) return String(raw ?? "");
+  const degrees = /temperature/.test(badge.attribute ?? "") || String(entity.attributes.unit_of_measurement ?? "").startsWith("°");
+  return `${Math.round(number)}${degrees ? "°" : ""}`;
+}
+
+export function labelOf(badge: Badge, entity: EntityState | undefined, hass: Hass | undefined): string {
+  const parts: string[] = [];
+  if (badge.showName) parts.push(badge.name);
+  if (entity) {
+    const hidden = badge.hideStateMatch !== undefined && entity.state === badge.hideStateMatch;
+    if (badge.showState && !hidden) parts.push(hass?.formatEntityState?.(entity) ?? [entity.state, entity.attributes.unit_of_measurement].filter((part) => part !== undefined).join(" "));
+    for (const { attribute } of badge.readings ?? []) {
+      if (entity.attributes[attribute] !== undefined) parts.push(hass?.formatEntityAttributeValue?.(entity, attribute) ?? String(entity.attributes[attribute]));
+    }
+  }
+  return parts.join(" · ");
+}
+
+export class DeviceLayer {
+  readonly el = Object.assign(document.createElement("div"), { className: "devices" });
+  private markers: Marker[] = [];
+  private names: Name[] = [];
+  private readonly hass: () => Hass | undefined;
+
+  constructor(house: HouseFile, devices: DeviceFile | undefined, hass: () => Hass | undefined) {
+    this.hass = hass;
+    for (const floor of house.floors) {
+      const base = floor.base ?? 0;
+      for (const area of floor.areas ?? []) {
+        const el = Object.assign(document.createElement("div"), { className: "room", textContent: area.name });
+        this.names.push({ el, floor: floor.id, at: [...centroid(area.points.map(({ x, y }): Point => [x, y])), base + (area.nameHeight ?? ROOM_NAME_HEIGHT)] });
+      }
+      for (const badge of devices?.floors?.[floor.id]?.badges ?? []) {
+        const el = Object.assign(document.createElement("button"), { type: "button", className: "badge" });
+        const icon = document.createElement("ha-icon") as Marker["icon"];
+        const value = document.createElement("span");
+        const label = Object.assign(document.createElement("span"), { className: "label" });
+        el.append(icon, value, label);
+        el.dataset.id = badge.id;
+        const control = controlOf(el, hass, badge, badge.entity, defaultTap(badge.entity));
+        el.toggleAttribute("inert", !control);
+        if (!control) el.tabIndex = -1;
+        const marker: Marker = { badge, floor: floor.id, el, icon, value, label, at: [badge.x, badge.y, base + (badge.elevation?.from ?? 0)], ...(control && { control }) };
+        this.listen(marker);
+        this.markers.push(marker);
+      }
+    }
+    this.el.append(...this.names.map(({ el }) => el), ...this.markers.map(({ el }) => el));
+    this.update();
+  }
+
+  private listen({ el, control }: Marker) {
+    if (!control) return;
+    let held = false;
+    let holding: ReturnType<typeof setTimeout> | undefined;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    el.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+      held = false;
+      clearTimeout(holding);
+      if (control.hold) holding = setTimeout(() => (held = true), HOLD_MS);
+    });
+    for (const type of ["pointerleave", "pointercancel"]) el.addEventListener(type, () => clearTimeout(holding));
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      clearTimeout(holding);
+      if (held) control.run("hold");
+      else if (!control.twice) control.run("tap");
+      else if (waiting) {
+        clearTimeout(waiting);
+        waiting = undefined;
+        control.run("double_tap");
+      } else {
+        waiting = setTimeout(() => {
+          waiting = undefined;
+          control.run("tap");
+        }, DOUBLE_MS);
+      }
+      held = false;
+    });
+  }
+
+  update() {
+    const hass = this.hass();
+    for (const { badge, el, icon, value, label } of this.markers) {
+      const entity = badge.entity ? hass?.states?.[badge.entity] : undefined;
+      const tone = toneOf(badge, entity);
+      const shown = valueOf(badge, entity);
+      el.style.setProperty("--tone", tone.color ?? "");
+      if (!tone.color) el.style.removeProperty("--tone");
+      el.toggleAttribute("toned", tone.color !== undefined);
+      el.toggleAttribute("dim", badge.entity !== undefined && (!entity || UNAVAILABLE.has(entity.state)));
+      if (icon.icon !== tone.icon) icon.icon = tone.icon;
+      icon.style.display = shown ? "none" : "";
+      if (value.textContent !== shown) value.textContent = shown;
+      const text = labelOf(badge, entity, hass);
+      if (label.textContent !== text) label.textContent = text;
+      el.setAttribute("aria-label", [badge.name, text !== badge.name ? text : ""].filter((part) => part).join(", "));
+    }
+  }
+
+  place({ project, seen, mode }: Placement) {
+    const taken: Box[] = [];
+    const rooms: Box[] = [];
+    const shown: { marker: Marker; spot: Point }[] = [];
+    for (const name of this.names) {
+      const visible = mode === "3d" && seen(name.floor);
+      name.el.style.visibility = visible ? "" : "hidden";
+      if (!visible) continue;
+      const [left, top] = project(name.at, name.floor);
+      name.el.style.translate = `calc(${left.toFixed(1)}px - 50%) calc(${top.toFixed(1)}px - 50%)`;
+      const [wide, tall] = [name.el.offsetWidth / 2, name.el.offsetHeight / 2];
+      rooms.push([left - wide, top - tall, left + wide, top + tall]);
+    }
+    for (const marker of this.markers) {
+      const visible = seen(marker.floor, marker.badge.facing as [number, number] | undefined);
+      marker.el.style.visibility = visible ? "" : "hidden";
+      if (!visible) continue;
+      const spot = project(marker.at, marker.floor);
+      marker.el.style.translate = `${spot[0].toFixed(1)}px ${spot[1].toFixed(1)}px`;
+      const half = marker.el.offsetWidth / 2;
+      taken.push([spot[0] - half, spot[1] - half, spot[0] + half, spot[1] + half]);
+      shown.push({ marker, spot });
+    }
+    const named = ({ badge }: Marker) => badge.showName === true && !badge.showState && !badge.readings?.length;
+    for (const { marker, spot } of shown.filter(({ marker }) => marker.label.textContent).sort((a, b) => Number(named(a.marker)) - Number(named(b.marker)))) {
+      const half = marker.el.offsetWidth / 2;
+      const start = spot[0] + half + 6;
+      const tall = marker.label.offsetHeight / 2;
+      const box: Box = [start, spot[1] - tall, start + marker.label.offsetWidth, spot[1] + tall];
+      const own = taken.find((other) => other[0] === spot[0] - half && other[1] === spot[1] - half);
+      const free = ![...taken, ...(named(marker) ? rooms : [])].some((other) => other !== own && overlap(box, other));
+      marker.label.toggleAttribute("crowded", !free && mode === "3d");
+      marker.label.toggleAttribute("angled", !free && mode === "2d");
+      if (free) taken.push(box);
+    }
+  }
+
+  probe() {
+    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.hasAttribute("angled") ? " (label angled)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
+  }
+}

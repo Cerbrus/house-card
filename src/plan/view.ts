@@ -2,6 +2,7 @@ import type { Loaded } from "../load.ts";
 import { rgb } from "./colour.ts";
 import { type PlanStyle, drawPlan } from "./draw.ts";
 import { type Point, boundsOf, inside } from "./geometry.ts";
+import type { Control } from "../devices/actions.ts";
 import { type Plan, type States, type Theme, planOf } from "./scene.ts";
 
 interface Camera {
@@ -13,6 +14,8 @@ interface Camera {
 const ZOOM_RANGE: [number, number] = [1, 10];
 const ZOOM_STEP = 1.5;
 const GLIDE_MS = 400;
+const HOLD_MS = 500;
+const DOUBLE_MS = 250;
 const THRESHOLD = 6;
 const MARGIN = { left: 8, top: 8, right: 76, bottom: 60 };
 const NARROW = 600;
@@ -37,6 +40,9 @@ export class PlanView {
   floor: string;
   style: PlanStyle = "normal";
   room: string | undefined;
+  resolve: (pick: { kind: "furniture" | "opening"; ref: { id: string } }, floor: string) => Control | undefined = () => undefined;
+  onDraw: () => void = () => {};
+  private waiting: ReturnType<typeof setTimeout> | undefined;
   private canvas = document.createElement("canvas");
   private names = Object.assign(document.createElement("div"), { className: "names" });
   private labels = new Map<string, HTMLElement>();
@@ -49,7 +55,7 @@ export class PlanView {
   private frame = 0;
   private size: [number, number] = [0, 0];
   private pointers = new Map<number, Point>();
-  private drag: { id: number; x: number; y: number; active: boolean } | undefined;
+  private drag: { id: number; x: number; y: number; active: boolean; began: number } | undefined;
   private pinching = false;
   private resize = new ResizeObserver(() => this.measure());
   private readonly loaded: Loaded;
@@ -235,6 +241,7 @@ export class PlanView {
       label.style.translate = `calc(${left.toFixed(1)}px - 50%) calc(${top.toFixed(1)}px - 50%)`;
     }
     this.el.classList.toggle("zoomed", this.camera.zoom > 1.001);
+    this.onDraw();
   }
 
   private glide(to: Camera) {
@@ -284,7 +291,36 @@ export class PlanView {
     return this.plan.rooms.find(({ points }) => inside(points, x, y));
   }
 
-  private tap(point: Point) {
+  private controlAt(point: Point): Control | undefined {
+    const [x, y] = this.unproject(point);
+    for (const shape of [...this.plan.shapes].reverse()) {
+      if (shape.id === undefined || !shape.closed || !inside(shape.points, x, y)) continue;
+      const control = this.resolve({ kind: "furniture", ref: { id: shape.id } }, this.floor);
+      if (control) return control;
+    }
+    for (const { id, ring } of this.plan.openings) {
+      if (inside(ring, x, y)) return this.resolve({ kind: "opening", ref: { id } }, this.floor);
+    }
+    return undefined;
+  }
+
+  private tap(point: Point, held: boolean) {
+    const control = this.controlAt(point);
+    if (control) {
+      clearTimeout(this.waiting);
+      if (held && control.hold) control.run("hold");
+      else if (!control.twice) control.run("tap");
+      else if (this.waiting !== undefined) {
+        this.waiting = undefined;
+        control.run("double_tap");
+      } else {
+        this.waiting = setTimeout(() => {
+          this.waiting = undefined;
+          control.run("tap");
+        }, DOUBLE_MS);
+      }
+      return;
+    }
     const room = this.roomAt(point);
     if (!room || room.id === this.room) {
       if (this.room === undefined && !room) return;
@@ -311,7 +347,7 @@ export class PlanView {
       this.drag = undefined;
       return;
     }
-    if (this.pointers.size === 1) this.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, active: false };
+    if (this.pointers.size === 1) this.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, active: false, began: performance.now() };
   }
 
   private pointermove(ev: PointerEvent) {
@@ -360,7 +396,7 @@ export class PlanView {
     const { drag } = this;
     this.drag = undefined;
     this.el.classList.remove("dragging");
-    if (drag && !drag.active && ev.type === "pointerup" && at) this.tap(at);
+    if (drag && !drag.active && ev.type === "pointerup" && at) this.tap(at, performance.now() - drag.began >= HOLD_MS);
   }
 
   private wheel(ev: WheelEvent) {

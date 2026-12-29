@@ -1,17 +1,39 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { CASES, open } from "./stage.ts";
+import { CASES, EXAMPLE_HASS, open } from "./stage.ts";
 
 const EXPECTED = new URL("./check.txt", import.meta.url);
 const lines: string[] = [];
 
 for (const { name, config, files } of CASES) {
   const stage = await open({ files });
+  if (name === "example") await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
   await stage.show(config);
   lines.push(`## ${name}`);
   if (name === "example") {
     await stage.settle();
     const note = async (what: string) => lines.push(`${what}: ${await stage.probe()}`);
     await note("opens");
+    await stage.press("Ground");
+    await note("the ground floor with its badges");
+    const acted = async (what: string) => lines.push(`${what}: ${await stage.calls()}`);
+    await stage.page.locator('house-card .badge[data-id="thermostat"]').click();
+    await acted("tap on the thermostat badge");
+    await stage.page.locator('house-card .badge[data-id="doorbell"]').click({ force: true });
+    await acted("tap on the badge without an entity");
+    await stage.tap(790, 590);
+    await acted("tap on the floor lamp");
+    await stage.hold(790, 590);
+    await acted("hold on the floor lamp");
+    await stage.tap(580, 630);
+    await acted("tap on the window with the shutter");
+    await stage.tap(760, 330);
+    await acted("tap on the sofa, which has no entity");
+    await note("  so the room zooms");
+    await stage.page.keyboard.press("Escape");
+    await stage.settle();
+    await stage.entities({ "light.example_corner": { state: "on" }, "binary_sensor.example_router": { state: "unavailable" }, "climate.example": { state: "heat", attributes: { current_temperature: 19.4, temperature: 21, hvac_action: "heating" } } });
+    await note("lamp on, router gone, heating");
+    await stage.press("First");
     await stage.tap(575, 330);
     await note("tap on the bedroom");
     await stage.tap(575, 330);
@@ -34,6 +56,8 @@ for (const { name, config, files } of CASES) {
     await ready();
     await stage.settle();
     await note("3D");
+    await stage.page.locator('house-card .badge[data-id="router"]').click();
+    await acted("tap on the router badge in 3D");
     lines.push(`controls in Solid: walls ${await shown(".orbit-walls")}, lighting ${await shown(".orbit-light")}, time ${await shown(".orbit-time .chip")}, doors ${await shown(".orbit-doors")}, cube ${await shown(".view-cube")}`);
     await stage.press("Roof");
     await stage.press("Outline");

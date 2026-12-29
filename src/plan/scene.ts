@@ -16,6 +16,7 @@ export interface Theme {
 }
 
 export interface Shape {
+  id?: string;
   points: Point[];
   closed: boolean;
   fill?: Rgb;
@@ -45,6 +46,7 @@ export interface Plan {
   leaves: [Point, Point][];
   panes: [Point, Point][];
   shutters: Shutter[];
+  openings: { id: string; ring: Point[] }[];
 }
 
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
@@ -103,7 +105,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
     const stroke = tinted(piece);
     const fill = mix(stroke, groundAt(piece.x, piece.y), FILL_SHARE);
     const level = surfaceOf(piece, model);
-    for (const outline of outlinesOf(piece, model)) shapes.push({ points: outline.points, closed: outline.closed, ...(outline.filled && { fill }), stroke, alpha: 1, level });
+    for (const outline of outlinesOf(piece, model)) shapes.push({ id: piece.id, points: outline.points, closed: outline.closed, ...(outline.filled && { fill }), stroke, alpha: 1, level });
   }
   const below = storeys[at - 1];
   for (const piece of below?.furniture ?? []) {
@@ -117,11 +119,13 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const leaves: [Point, Point][] = [];
   const panes: [Point, Point][] = [];
   const shutters: Shutter[] = [];
+  const openings: Plan["openings"] = [];
   const seen = new Set<string>();
   for (const { holes } of cuts) {
-    for (const { opening, ends, normal } of holes) {
+    for (const { opening, ends, normal, ring } of holes) {
       if (seen.has(opening.id)) continue;
       seen.add(opening.id);
+      openings.push({ id: opening.id, ring });
       if (opening.type === "window") {
         panes.push(ends);
         const entity = bound?.openings?.[opening.id]?.shutterEntity;
@@ -134,5 +138,5 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, panes, shutters };
+  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, panes, shutters, openings };
 }

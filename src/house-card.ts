@@ -2,15 +2,12 @@ import { type CardConfig, cardConfig } from "./config.ts";
 import { type Loaded, Unreadable, load } from "./load.ts";
 import type { States } from "./plan/scene.ts";
 import { PLAN_STYLE, PlanView } from "./plan/view.ts";
+import { type Hass, controlOf } from "./devices/actions.ts";
+import { DEVICES_STYLE, DeviceLayer } from "./devices/layer.ts";
 import { TOOLS_STYLE } from "./space/style.ts";
 import { SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
-
-interface Hass {
-  states?: States;
-  config?: { latitude?: number; longitude?: number };
-}
 
 type Mode = "2d" | "3d";
 
@@ -50,7 +47,8 @@ ul { margin: 0; padding-left: 20px; }
 .holder { position: absolute; inset: 0; }
 ${PLAN_STYLE}
 ${SPACE_STYLE}
-${TOOLS_STYLE}`;
+${TOOLS_STYLE}
+${DEVICES_STYLE}`;
 
 const make = <K extends keyof HTMLElementTagNameMap>(name: K, properties: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(name), properties);
 
@@ -67,6 +65,7 @@ class HouseCard extends HTMLElement {
   private card = document.createElement("ha-card");
   private view?: PlanView | SpaceView;
   private flatOnly = false;
+  private layer?: DeviceLayer;
   private refresh = () => {};
   private known?: Hass;
 
@@ -84,6 +83,7 @@ class HouseCard extends HTMLElement {
     const changed = hass?.states !== this.known?.states;
     this.known = hass;
     if (!changed) return;
+    this.layer?.update();
     if (this.view instanceof SpaceView) this.view.setStates(hass?.states ?? {}, hass?.config ?? {});
     else this.view?.setStates(hass?.states ?? {});
   }
@@ -99,9 +99,10 @@ class HouseCard extends HTMLElement {
   probe() {
     const { view, state } = this;
     if (!view) return { state: state.kind };
+    const badges = this.layer?.probe() ?? [];
     if (view instanceof SpaceView) {
       const camera = [view.camera.turn, view.camera.tilt, view.camera.zoom, ...view.camera.target].map((value) => Math.round(value * 10) / 10);
-      return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera, slider: view.knobText, lower: view.lower, lighting: view.bright, doors: [...view.doors], room: view.room ?? null };
+      return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera, slider: view.knobText, lower: view.lower, lighting: view.bright, doors: [...view.doors], room: view.room ?? null, badges };
     }
     return {
       state: state.kind,
@@ -111,6 +112,7 @@ class HouseCard extends HTMLElement {
       room: view.room ?? null,
       zoom: Math.round(view.zoom * 100) / 100,
       names: [...this.card.querySelectorAll(".name")].map((name) => name.textContent),
+      badges,
     };
   }
 
@@ -170,7 +172,21 @@ class HouseCard extends HTMLElement {
     const stage = make("div", { className: "stage" });
     const tools = make("div", { className: "tools" });
     const holder = make("div", { className: "holder" });
-    stage.append(holder, tools);
+    const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known);
+    this.layer = layer;
+    stage.append(holder, layer.el, tools);
+    const resolve = (pick: { kind: string; ref: { id: string } }, floor: string) => {
+      const bound = loaded.devices?.floors?.[floor];
+      if (pick.kind === "furniture") {
+        const device = bound?.furniture?.[pick.ref.id];
+        return device && controlOf(this, () => this.known, device, device.entity);
+      }
+      if (pick.kind === "opening") {
+        const device = bound?.openings?.[pick.ref.id];
+        return device && controlOf(this, () => this.known, device, device.shutterEntity, device.shutterEntity ? { action: "more-info" } : undefined);
+      }
+      return undefined;
+    };
     const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
     const states = () => this.known?.states ?? {};
     const place = () => this.known?.config ?? {};
@@ -192,6 +208,11 @@ class HouseCard extends HTMLElement {
       if (view instanceof SpaceView) view.setStates(states(), place());
       else view.setStates(states());
       holder.replaceChildren(view.el);
+      view.resolve = resolve;
+      view.onDraw = () => {
+        if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
+        else layer.place({ mode: "2d", project: ([x, y]) => view.project([x, y]), seen: (floor) => floor === view.floor });
+      };
 
       const views = make("div", { className: "segment", role: "group", ariaLabel: "View" });
       const modes = (["2d", "3d"] as const).map((name) => {
