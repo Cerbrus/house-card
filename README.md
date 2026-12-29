@@ -2,7 +2,7 @@
 
 A Home Assistant dashboard card that shows a house in 3D and 2D, with its devices on it. No editor: the house and its furniture are JSON files.
 
-In preparation: the card loads a house, checks it and draws it in 2D and in 3D, with floors and styles; in 3D it turns and zooms. The other 3D controls, badges and actions follow. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
+In preparation: the card loads a house, checks it and draws it in 2D and in 3D with the controls of the current map: slider, view cube, lower walls, lighting and time, doors, reset, and what the browser remembers. Badges and actions follow. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
 
 ## Working on it
 

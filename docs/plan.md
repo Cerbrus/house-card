@@ -234,7 +234,7 @@ Each step ends with something the owner can look at, and nothing goes to Home As
 | 2. Format (built) | Schemas, the build tool, the made-up house as a source folder, the converter with its check | The made-up house as files; the converter's report on the real house, run by the HomeAssistant agent |
 | 3. 2D (built, the look awaits the owner) | The canvas drawing in the style of today, zoom to a room, drag, pinch, floors, Normal and Outline, the fading stairs | Side by side with today's 2D per floor; the frame count of the zoom in the owner's Firefox |
 | 4. 3D picture (built) | The renderer taken over and reading the new format, all four styles, lighting, textures. 24 views of a real house equal the current map in every pixel | The picture comparison per floor and style |
-| 5. 3D controls | Camera, slider, cube, lower walls, time, doors, reset, memory | The test page to try by hand; the behaviour check |
+| 5. 3D controls (built) | Camera, slider, cube, lower walls, time, doors, reset, memory | The test page to try by hand; the behaviour check |
 | 6. Devices | Badges, labels, label hiding in 3D and angled labels in 2D, actions with tap, hold and double tap, live state of shutters, furniture and lamps | The test page with fake entities that can be switched; variants of the crowded 2D corners |
 | 7. Everything else | Keyboard and screen reader, phone layout, without WebGL, reduce motion, lost graphics card | Phone-sized pictures; a walk through the list of section 1, every line ticked or explained |
 | 8. Trial | After a go: the HomeAssistant agent puts the card on a second dashboard next to the live one | The real house on the real Home Assistant, on laptop and phone |

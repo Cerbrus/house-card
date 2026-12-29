@@ -6,9 +6,21 @@ landing zoomed, then the ground floor: {"state":"ready","view":"2d","floor":"gro
 living room zoomed, then Escape: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"]}
 Outline and Zoom in: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1.5,"names":["Hall","Living room"]}
 Reset view: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1,"names":["Hall","Living room"]}
-3D: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[0,35,1,430,330,125.5]}
-Roof and Transparent: {"state":"ready","view":"3d","floor":"whole","style":"normal","ready":true,"camera":[0,35,1,430,330,275]}
-First and Reset view: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[0,35,1,430,330,307]}
+3D: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[0,35,1,430,330,125.5],"slider":"54% hidden, Ground floor","lower":true,"lighting":true,"doors":[],"room":null}
+controls in Solid: walls 1, lighting 1, time 1, doors 1, cube 1
+Roof and Outline: {"state":"ready","view":"3d","floor":"whole","style":"line-art","ready":true,"camera":[0,35,1,430,330,275],"slider":"0% hidden, Whole house","lower":true,"lighting":true,"doors":[],"room":null}
+controls in Outline: walls 0, lighting 0, time 0, doors 1
+First keeps the angle: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[0,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null}
+two quarter turns and Zoom in: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null}
+the three switches: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+slider to the end with the keyboard: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[180,35,1.4,430,330,307],"slider":"99% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+slider to the top with the keyboard: {"state":"ready","view":"3d","floor":"whole","style":"solid","ready":true,"camera":[180,35,1.8,430,330,307],"slider":"0% hidden, Whole house","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+Ground, cube on Top: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[225,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+dragged a tenth of the width: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+tap on a room: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1,575,330,62.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":"living"}
+Escape: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+opened again: style, switches and view are remembered: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null}
+Reset view: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[360,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":false,"doors":[],"room":null}
 back to 2D: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
 errors: none
 

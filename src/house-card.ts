@@ -2,6 +2,7 @@ import { type CardConfig, cardConfig } from "./config.ts";
 import { type Loaded, Unreadable, load } from "./load.ts";
 import type { States } from "./plan/scene.ts";
 import { PLAN_STYLE, PlanView } from "./plan/view.ts";
+import { TOOLS_STYLE } from "./space/style.ts";
 import { SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
@@ -48,7 +49,8 @@ ul { margin: 0; padding-left: 20px; }
 .stage { position: absolute; inset: 0; container: card / inline-size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
 .holder { position: absolute; inset: 0; }
 ${PLAN_STYLE}
-${SPACE_STYLE}`;
+${SPACE_STYLE}
+${TOOLS_STYLE}`;
 
 const make = <K extends keyof HTMLElementTagNameMap>(name: K, properties: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(name), properties);
 
@@ -97,7 +99,10 @@ class HouseCard extends HTMLElement {
   probe() {
     const { view, state } = this;
     if (!view) return { state: state.kind };
-    if (view instanceof SpaceView) return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera: [view.camera.turn, view.camera.tilt, view.camera.zoom, ...view.camera.target].map((value) => Math.round(value * 10) / 10) };
+    if (view instanceof SpaceView) {
+      const camera = [view.camera.turn, view.camera.tilt, view.camera.zoom, ...view.camera.target].map((value) => Math.round(value * 10) / 10);
+      return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera, slider: view.knobText, lower: view.lower, lighting: view.bright, doors: [...view.doors], room: view.room ?? null };
+    }
     return {
       state: state.kind,
       view: "2d",
@@ -130,9 +135,9 @@ class HouseCard extends HTMLElement {
     const { view } = this;
     if (!(view instanceof SpaceView)) return;
     const { time, lighting, lower, ...camera } = pose;
-    if (time !== undefined) view.moment = time === null ? undefined : new Date(time);
-    if (lighting !== undefined) view.bright = lighting;
-    if (lower !== undefined) view.lower = lower;
+    if (time !== undefined) view.travel(time === null ? undefined : new Date(time));
+    if (lighting !== undefined) view.lightUp(lighting);
+    if (lower !== undefined) view.lowerWalls(lower);
     view.pose(camera);
   }
 
@@ -212,7 +217,7 @@ class HouseCard extends HTMLElement {
       segments.append(views, looks);
 
       const floors = make("div", { className: "floors", role: "group", ariaLabel: "Select floor" });
-      const shown = view instanceof SpaceView ? loaded.house.floors : loaded.house.floors.filter(({ whole }) => !whole);
+      const shown = view instanceof SpaceView ? [] : loaded.house.floors.filter(({ whole }) => !whole);
       const floorButtons = shown.map((floor) => {
         const button = make("button", { type: "button", textContent: floor.short ?? floor.name });
         button.addEventListener("click", () => view.setFloor(floor.id));
@@ -227,7 +232,7 @@ class HouseCard extends HTMLElement {
       steps.append(closer, further, home);
       const side = make("div", { className: "side" });
       side.append(floors, steps);
-      tools.replaceChildren(segments, side);
+      tools.replaceChildren(segments, view instanceof SpaceView ? view.tools : side);
 
       this.refresh = () => {
         for (const [style, button] of lookButtons) pressed(button, style === view.style);

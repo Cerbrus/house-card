@@ -32,6 +32,7 @@ if (house) {
 
 for (const { name, config, files } of CASES) {
   const stage = await open({ files, engine });
+  if (name === "example") await stage.page.evaluate(() => Object.assign(window, { hass: { states: {}, config: { latitude: 52.1, longitude: 5.1 } } }));
   await stage.show(config);
   const shoot = async (label: string) => {
     const path = fileURLToPath(new URL(`${label}.png`, folder));
@@ -59,6 +60,11 @@ for (const { name, config, files } of CASES) {
     await stage.press("Roof");
     await stage.page.waitForTimeout(800);
     await shoot("example-3d-roof");
+    await stage.press("Ground");
+    await stage.press("Open doors");
+    await stage.page.locator("house-card .orbit-time .chip").click();
+    await stage.page.waitForTimeout(1200);
+    await shoot("example-3d-doors-and-time");
   } else await shoot(name);
   await stage.browser.close();
 }

@@ -4,7 +4,7 @@ import type { Plan, Theme } from "./scene.ts";
 
 export type PlanStyle = "normal" | "outline";
 
-const SHUTTER: Rgb = [47, 143, 224];
+const SHUTTER: Rgb = [79, 195, 247];
 const PIECE_LINE = 2;
 const LEAF_LINE = 2.5;
 const PANE_LINE = 1.5;

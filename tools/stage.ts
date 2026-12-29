@@ -13,7 +13,6 @@ const PAGE = `<!doctype html>
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   header { flex: 0 0 var(--header-height); background: #1c1c1c; border-bottom: 1px solid var(--divider-color); }
   section { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
-  ha-icon { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }
 </style>
 <aside></aside>
 <main><header></header><section></section></main>
@@ -25,8 +24,9 @@ const PAGE = `<!doctype html>
     }
   });
   customElements.define("ha-icon", class extends HTMLElement {
-    connectedCallback() {
-      this.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>';
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }</style><svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>';
     }
   });
 </script>`;
@@ -110,7 +110,7 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     await settle();
   };
   const press = async (name: string) => {
-    await page.locator("house-card button", { hasText: name }).or(page.locator(`house-card button[aria-label="${name}"]`)).first().click();
+    await page.locator("house-card button", { hasText: name }).or(page.locator(`house-card button[aria-label="${name}"]`)).filter({ visible: true }).first().click();
     await settle();
   };
   return { browser, page, errors, show, text, probe, tap, press, settle };
