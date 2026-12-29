@@ -6,9 +6,11 @@ const ORIGIN = "http://house.test";
 const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", json: "application/json" };
 const PAGE = `<!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body { height: 100%; margin: 0; }
   body { display: flex; background: var(--primary-background-color); font-family: sans-serif; --primary-background-color: #111; --card-background-color: #1c1c1c; --primary-text-color: #e1e1e1; --divider-color: #444; --primary-color: #03a9f4; --header-height: 56px; }
+  @media (max-width: 870px) { aside { display: none; } }
   aside { flex: 0 0 256px; background: #1c1c1c; border-right: 1px solid var(--divider-color); }
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   header { flex: 0 0 var(--header-height); background: #1c1c1c; border-bottom: 1px solid var(--divider-color); }
@@ -53,11 +55,14 @@ export interface StageOptions {
   files?: Record<string, unknown>;
   house?: string;
   scale?: number;
+  init?: string;
+  touch?: boolean;
 }
 
-export async function open({ width = 1310, height = 760, engine = "chromium", files = {}, house, scale = 1 }: StageOptions = {}): Promise<Stage> {
+export async function open({ width = 1310, height = 760, engine = "chromium", files = {}, house, scale = 1, init, touch = false }: StageOptions = {}): Promise<Stage> {
   const browser = await (engine === "firefox" ? firefox.launch({ firefoxUserPrefs: { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false } }) : chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, hasTouch: touch, isMobile: touch && engine !== "firefox" });
+  if (init) await page.addInitScript(init);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
@@ -161,8 +166,15 @@ export const EXAMPLE_HASS = {
   },
 };
 
-export const CASES: { name: string; config: object; files?: Record<string, unknown> }[] = [
-  { name: "example", config: { type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json", floor: "first" } },
+export const NO_WEBGL = `{
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    return /webgl/.test(type) ? null : get.call(this, type, ...rest);
+  };
+}`;
+
+export const CASES: { name: string; config: object; files?: Record<string, unknown>; init?: string }[] = [
+  { name: "example", config: { type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json", floor: "first", view: "2d" } },
   {
     name: "broken",
     config: { type: "custom:house-card", house: "/broken/house.json", devices: "/broken/devices.json" },
@@ -172,6 +184,7 @@ export const CASES: { name: string; config: object; files?: Record<string, unkno
       "/broken/devices.json": "{ not json",
     },
   },
+  { name: "no-webgl", config: { type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" }, init: NO_WEBGL },
   { name: "no-house", config: { type: "custom:house-card", house: "/nowhere/house.json" } },
   {
     name: "mistakes",

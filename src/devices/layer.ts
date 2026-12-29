@@ -28,6 +28,13 @@ interface Name {
   at: [number, number, number];
 }
 
+interface Stop extends Name {
+  entity?: string;
+  fallback: string;
+}
+
+export type Resolver = (pick: { kind: "furniture" | "opening"; ref: { id: string } }, floor: string) => Control | undefined;
+
 const HOLD_MS = 500;
 const DOUBLE_MS = 250;
 const ROOM_NAME_HEIGHT = 200;
@@ -46,6 +53,8 @@ export const DEVICES_STYLE = `
 .badge .label:empty { display: none; }
 .badge .label[crowded] { opacity: 0; }
 .badge .label[angled] { rotate: -32deg; }
+.stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
+.stop:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
 .room { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 13px var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--primary-text-color) 72%, transparent); text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); will-change: translate; }`;
 
 const overlap = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -83,9 +92,10 @@ export class DeviceLayer {
   readonly el = Object.assign(document.createElement("div"), { className: "devices" });
   private markers: Marker[] = [];
   private names: Name[] = [];
+  private stops: Stop[] = [];
   private readonly hass: () => Hass | undefined;
 
-  constructor(house: HouseFile, devices: DeviceFile | undefined, hass: () => Hass | undefined) {
+  constructor(house: HouseFile, devices: DeviceFile | undefined, hass: () => Hass | undefined, resolve: Resolver, wallHeight: number) {
     this.hass = hass;
     for (const floor of house.floors) {
       const base = floor.base ?? 0;
@@ -93,6 +103,16 @@ export class DeviceLayer {
         const el = Object.assign(document.createElement("div"), { className: "room", textContent: area.name });
         this.names.push({ el, floor: floor.id, at: [...centroid(area.points.map(({ x, y }): Point => [x, y])), base + (area.nameHeight ?? ROOM_NAME_HEIGHT)] });
       }
+      const bound = devices?.floors?.[floor.id];
+      const stop = (kind: "furniture" | "opening", id: string, at: [number, number, number], entity: string | undefined) => {
+        const control = resolve({ kind, ref: { id } }, floor.id);
+        if (!control) return;
+        const el = Object.assign(document.createElement("button"), { type: "button", className: "stop" });
+        el.addEventListener("click", () => control.run("tap"));
+        this.stops.push({ el, floor: floor.id, at, fallback: id, ...(entity !== undefined && { entity }) });
+      };
+      for (const piece of floor.furniture ?? []) stop("furniture", piece.id, [piece.x, piece.y, base + (piece.elevation?.from ?? 0) + (piece.height3d ?? 0) / 2], bound?.furniture?.[piece.id]?.entity);
+      for (const opening of floor.openings ?? []) stop("opening", opening.id, [opening.x, opening.y, base + wallHeight / 2], bound?.openings?.[opening.id]?.shutterEntity);
       for (const badge of devices?.floors?.[floor.id]?.badges ?? []) {
         const el = Object.assign(document.createElement("button"), { type: "button", className: "badge" });
         const icon = document.createElement("ha-icon") as Marker["icon"];
@@ -108,7 +128,7 @@ export class DeviceLayer {
         this.markers.push(marker);
       }
     }
-    this.el.append(...this.names.map(({ el }) => el), ...this.markers.map(({ el }) => el));
+    this.el.append(...this.names.map(({ el }) => el), ...this.stops.map(({ el }) => el), ...this.markers.map(({ el }) => el));
     this.update();
   }
 
@@ -145,6 +165,7 @@ export class DeviceLayer {
 
   update() {
     const hass = this.hass();
+    for (const { el, entity, fallback } of this.stops) el.setAttribute("aria-label", String((entity && hass?.states?.[entity]?.attributes.friendly_name) ?? entity ?? fallback));
     for (const { badge, el, icon, value, label } of this.markers) {
       const entity = badge.entity ? hass?.states?.[badge.entity] : undefined;
       const tone = toneOf(badge, entity);
@@ -175,6 +196,13 @@ export class DeviceLayer {
       const [wide, tall] = [name.el.offsetWidth / 2, name.el.offsetHeight / 2];
       rooms.push([left - wide, top - tall, left + wide, top + tall]);
     }
+    for (const stop of this.stops) {
+      const visible = seen(stop.floor);
+      stop.el.style.visibility = visible ? "" : "hidden";
+      if (!visible) continue;
+      const [left, top] = project(stop.at, stop.floor);
+      stop.el.style.translate = `${left.toFixed(1)}px ${top.toFixed(1)}px`;
+    }
     for (const marker of this.markers) {
       const visible = seen(marker.floor, marker.badge.facing as [number, number] | undefined);
       marker.el.style.visibility = visible ? "" : "hidden";
@@ -197,6 +225,10 @@ export class DeviceLayer {
       marker.label.toggleAttribute("angled", !free && mode === "2d");
       if (free) taken.push(box);
     }
+  }
+
+  stopNames() {
+    return this.stops.filter(({ el }) => el.style.visibility !== "hidden").map(({ el }) => el.getAttribute("aria-label"));
   }
 
   probe() {

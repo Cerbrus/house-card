@@ -103,6 +103,7 @@ export class SpaceView {
   camera: Pose = { turn: 0, tilt: START_TILT, zoom: 1, target: [0, 0, 0] };
   resolve: (pick: Pick, floor: string) => Control | undefined = () => undefined;
   onDraw: () => void = () => {};
+  onFail: (reason: unknown) => void = () => {};
   private canvas = document.createElement("canvas");
   private busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
   private view: any;
@@ -556,8 +557,17 @@ export class SpaceView {
   }
 
   private draw() {
+    try {
+      this.paint();
+    } catch (error) {
+      cancelAnimationFrame(this.gliding?.frame ?? 0);
+      this.onFail(error);
+    }
+  }
+
+  private paint() {
     const { view } = this;
-    if (!this.size.every(Boolean)) return;
+    if (!this.size.every((side) => side)) return;
     const look = getComputedStyle(this.el);
     const paper = look.getPropertyValue("--plan-paper").trim() || "#fff";
     const ink = look.getPropertyValue("--plan-ink").trim() || "#28343e";

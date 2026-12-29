@@ -2,7 +2,7 @@
 
 A Home Assistant dashboard card that shows a house in 3D and 2D, with its devices on it. No editor: the house and its furniture are JSON files.
 
-In preparation: the card loads a house, checks it and draws it in 2D and in 3D with the controls of the current map: slider, view cube, lower walls, lighting and time, doors, reset, and what the browser remembers. Devices show as badges with labels, and badges, furniture and shuttered windows act on tap, hold and double tap. Keyboard access in 3D and the phone layout follow. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
+In preparation: the card loads a house, checks it and draws it in 2D and in 3D with the controls of the current map: slider, view cube, lower walls, lighting and time, doors, reset, and what the browser remembers. Devices show as badges with labels, and badges, furniture and shuttered windows act on tap, hold and double tap. Everything in reach of the keyboard, a phone layout, and 2D when WebGL is missing. Not tried on a real Home Assistant yet. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
 
 ## Working on it
 

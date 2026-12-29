@@ -12,8 +12,8 @@ type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "
 type Mode = "2d" | "3d";
 
 const TAG = "house-card";
-const PLAN_STYLES: [string, string][] = [["normal", "Normal"], ["outline", "Outline"]];
-const SPACE_STYLES: [string, string][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wireframe"]];
+const PLAN_STYLES: [string, string, string?][] = [["normal", "Normal"], ["outline", "Outline"]];
+const SPACE_STYLES: [string, string, string?][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wire", "frame"]];
 const STYLE = `
 :host { display: block; }
 ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: var(--house-card-height, calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 16px)); min-height: 240px; --step: 34px; --name: 12px; }
@@ -31,6 +31,8 @@ ul { margin: 0; padding-left: 20px; }
 .segment button { min-height: calc(var(--step) - 8px); padding: 0 12px; border: 0; border-radius: 7px; background: none; opacity: 0.75; }
 .segment button[aria-pressed="true"] { background: color-mix(in srgb, var(--primary-text-color) 14%, transparent); font-weight: 700; opacity: 1; }
 .segment button:disabled { opacity: 0.35; cursor: default; }
+.segment small { font: inherit; }
+@container card (max-width: 449px) { .segment small { display: none; } .segment button { padding: 0 9px; } }
 .side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
 .floors { display: flex; flex-direction: column-reverse; }
 .floors button { min-height: 30px; padding: 0 4px; border: 0; background: none; text-align: right; font: 500 14px sans-serif; opacity: 0.8; text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); }
@@ -100,9 +102,10 @@ class HouseCard extends HTMLElement {
     const { view, state } = this;
     if (!view) return { state: state.kind };
     const badges = this.layer?.probe() ?? [];
+    const stops = this.layer?.stopNames() ?? [];
     if (view instanceof SpaceView) {
       const camera = [view.camera.turn, view.camera.tilt, view.camera.zoom, ...view.camera.target].map((value) => Math.round(value * 10) / 10);
-      return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera, slider: view.knobText, lower: view.lower, lighting: view.bright, doors: [...view.doors], room: view.room ?? null, badges };
+      return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera, slider: view.knobText, lower: view.lower, lighting: view.bright, doors: [...view.doors], room: view.room ?? null, badges, stops };
     }
     return {
       state: state.kind,
@@ -113,6 +116,7 @@ class HouseCard extends HTMLElement {
       zoom: Math.round(view.zoom * 100) / 100,
       names: [...this.card.querySelectorAll(".name")].map((name) => name.textContent),
       badges,
+      stops,
     };
   }
 
@@ -172,9 +176,6 @@ class HouseCard extends HTMLElement {
     const stage = make("div", { className: "stage" });
     const tools = make("div", { className: "tools" });
     const holder = make("div", { className: "holder" });
-    const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known);
-    this.layer = layer;
-    stage.append(holder, layer.el, tools);
     const resolve = (pick: { kind: string; ref: { id: string } }, floor: string) => {
       const bound = loaded.devices?.floors?.[floor];
       if (pick.kind === "furniture") {
@@ -187,6 +188,9 @@ class HouseCard extends HTMLElement {
       }
       return undefined;
     };
+    const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known, resolve, loaded.house.wallHeight);
+    this.layer = layer;
+    stage.append(holder, layer.el, tools);
     const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
     const states = () => this.known?.states ?? {};
     const place = () => this.known?.config ?? {};
@@ -209,6 +213,14 @@ class HouseCard extends HTMLElement {
       else view.setStates(states());
       holder.replaceChildren(view.el);
       view.resolve = resolve;
+      if (view instanceof SpaceView) {
+        view.onFail = (reason) => {
+          console.warn(`House card: 3D is switched off, 2D is shown. ${reason instanceof Error ? (reason.stack ?? reason.message) : reason}`);
+          this.flatOnly = true;
+          const storeys = loaded.house.floors.filter(({ whole }) => !whole);
+          open("2d", loaded.house.floors.find(({ id }) => id === view.floor)?.whole ? storeys.at(-1)?.id : view.floor);
+        };
+      }
       view.onDraw = () => {
         if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
         else layer.place({ mode: "2d", project: ([x, y]) => view.project([x, y]), seen: (floor) => floor === view.floor });
@@ -228,8 +240,9 @@ class HouseCard extends HTMLElement {
       });
       views.append(...modes);
       const looks = make("div", { className: "segment", role: "group", ariaLabel: "Appearance" });
-      const lookButtons = (view instanceof SpaceView ? SPACE_STYLES : PLAN_STYLES).map(([style, name]) => {
-        const button = make("button", { type: "button", textContent: name });
+      const lookButtons = (view instanceof SpaceView ? SPACE_STYLES : PLAN_STYLES).map(([style, name, rest = ""]) => {
+        const button = make("button", { type: "button", ariaLabel: name + rest });
+        button.append(name, make("small", { textContent: rest }));
         button.addEventListener("click", () => (view as { setStyle(style: string): void }).setStyle(style));
         return [style, button] as const;
       });
@@ -261,7 +274,7 @@ class HouseCard extends HTMLElement {
       };
       this.refresh();
     };
-    open("2d", this.config?.floor ?? loaded.house.floor);
+    open(this.config?.view ?? "3d", this.config?.floor ?? loaded.house.floor);
     this.card.replaceChildren(stage);
   }
 }

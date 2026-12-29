@@ -1,37 +1,38 @@
 ## example
-opens: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[]}
-the ground floor with its badges: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[21°] \"21 °C\"","router \"Router\" #4caf50","doorbell"]}
+opens: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[],"stops":[]}
+the ground floor with its badges: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[21°] \"21 °C\"","router \"Router\" #4caf50","doorbell"],"stops":["light.example_corner","cover.example_front"]}
 tap on the thermostat badge: info climate.example
 tap on the badge without an entity: nothing
 tap on the floor lamp: call homeassistant.toggle {"entity_id":"light.example_corner"}
 hold on the floor lamp: info light.example_corner
 tap on the window with the shutter: info cover.example_front
 tap on the sofa, which has no entity: nothing
-  so the room zooms: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":"living","zoom":1.16,"names":["Hall","Living room"],"badges":["thermostat[21°] \"21 °C\"","router \"Router\" #4caf50","doorbell"]}
-lamp on, router gone, heating: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
-tap on the bedroom: {"state":"ready","view":"2d","floor":"first","style":"normal","room":"bedroom","zoom":1.16,"names":["Landing","Bedroom"],"badges":[]}
-tap on it again: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[]}
-landing zoomed, then the ground floor: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
-living room zoomed, then Escape: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
-Outline and Zoom in: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1.5,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
-Reset view: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
-3D: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[0,35,1,430,330,125.5],"slider":"54% hidden, Ground floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"]}
+  so the room zooms: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":"living","zoom":1.16,"names":["Hall","Living room"],"badges":["thermostat[21°] \"21 °C\"","router \"Router\" #4caf50","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+lamp on, router gone, heating: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+tap on the bedroom: {"state":"ready","view":"2d","floor":"first","style":"normal","room":"bedroom","zoom":1.16,"names":["Landing","Bedroom"],"badges":[],"stops":[]}
+tap on it again: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[],"stops":[]}
+landing zoomed, then the ground floor: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+living room zoomed, then Escape: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+Outline and Zoom in: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1.5,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+Reset view: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+3D: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[0,35,1,430,330,125.5],"slider":"54% hidden, Ground floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
 tap on the router badge in 3D: info binary_sensor.example_router
+Enter on the floor lamp, reached with the keyboard: call homeassistant.toggle {"entity_id":"light.example_corner"}
 controls in Solid: walls 1, lighting 1, time 1, doors 1, cube 1
-Roof and Outline: {"state":"ready","view":"3d","floor":"whole","style":"line-art","ready":true,"camera":[0,35,1,430,330,275],"slider":"0% hidden, Whole house","lower":true,"lighting":true,"doors":[],"room":null,"badges":[]}
+Roof and Outline: {"state":"ready","view":"3d","floor":"whole","style":"line-art","ready":true,"camera":[0,35,1,430,330,275],"slider":"0% hidden, Whole house","lower":true,"lighting":true,"doors":[],"room":null,"badges":[],"stops":[]}
 controls in Outline: walls 0, lighting 0, time 0, doors 1
-First keeps the angle: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[0,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":[]}
-two quarter turns and Zoom in: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":[]}
-the three switches: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[]}
-slider to the end with the keyboard: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[180,35,1.4,430,330,307],"slider":"99% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"]}
-slider to the top with the keyboard: {"state":"ready","view":"3d","floor":"whole","style":"solid","ready":true,"camera":[180,35,1.8,430,330,307],"slider":"0% hidden, Whole house","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[]}
-Ground, cube on Top: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[225,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"]}
-dragged a tenth of the width: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"]}
-tap on a room: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1,575,330,62.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":"living","badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"]}
-Escape: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"]}
-opened again: style, switches and view are remembered: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[]}
-Reset view: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[360,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":false,"doors":[],"room":null,"badges":[]}
-back to 2D: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[]}
+First keeps the angle: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[0,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":[],"stops":[]}
+two quarter turns and Zoom in: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":[],"stops":[]}
+the three switches: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[],"stops":[]}
+slider to the end with the keyboard: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[180,35,1.4,430,330,307],"slider":"99% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"],"stops":["light.example_corner","cover.example_front"]}
+slider to the top with the keyboard: {"state":"ready","view":"3d","floor":"whole","style":"solid","ready":true,"camera":[180,35,1.8,430,330,307],"slider":"0% hidden, Whole house","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[],"stops":[]}
+Ground, cube on Top: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[225,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"],"stops":["light.example_corner","cover.example_front"]}
+dragged a tenth of the width: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"],"stops":["light.example_corner","cover.example_front"]}
+tap on a room: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1,575,330,62.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":"living","badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"],"stops":["light.example_corner","cover.example_front"]}
+Escape: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[202.7,90,1.8,430,330,125.5],"slider":"54% hidden, Ground floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":["thermostat[19°] \"21 °C\"","router \"Router\" (dim) #e53935"],"stops":["light.example_corner","cover.example_front"]}
+opened again: style, switches and view are remembered: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[180,35,1.5,430,330,307],"slider":"38% hidden, First floor","lower":false,"lighting":false,"doors":["front-door","hall-door","bedroom-door"],"room":null,"badges":[],"stops":[]}
+Reset view: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[360,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":false,"doors":[],"room":null,"badges":[],"stops":[]}
+back to 2D: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"],"badges":[],"stops":[]}
 errors: none
 
 ## broken
@@ -40,6 +41,11 @@ The house cannot be shown
 /broken/newer.json: is format 2, this card reads up to format 1. Update the card
 /broken/devices.json: cannot be read (is not valid JSON)
 errors: none
+
+## no-webgl
+opens: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"],"badges":["thermostat (dim)","router \"Router\" (dim) #e53935","doorbell"],"stops":["light.example_corner","cover.example_front"]}
+3D button: off
+errors: THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context. | House card: 3D is switched off, 2D is shown.
 
 ## no-house
 The house cannot be shown

@@ -16,110 +16,114 @@ Contents:
 
 Every line is something the new card does as well, unless it is marked **drop** or **ask**. "The card" is Easy Floorplan, "the renderer" is our own 3D code.
 
+State after step 7: a ticked line is built. Most are covered by the text check, the picture comparison or a unit test, on the made-up house; pinching, touch, hovering over a door handle and the screen reader were not tried by anyone yet. An open box is not built or differs, with the reason behind it. Nothing ran on a real Home Assistant yet; that is step 8.
+
 ### Pointer and touch in 3D
 
-- [ ] Drag turns and tilts. A full width of the map is 220 degrees, a full height 130 degrees; tilt stays between 0 (from the side) and 90 (straight down). A move under 6 px is a tap, not a drag.
-- [ ] Before turning, the centre of rotation moves along the line of sight to the height of the floor that is shown.
-- [ ] Drag with the middle button, with Shift, or with two fingers moves the view. The centre stays inside the box around the house.
-- [ ] Wheel zooms towards the pointer; with Ctrl (a pinch on a touchpad) it zooms faster. Two fingers pinch and move at once. Zoom stays between 0.3 and 10.
-- [ ] The view is drawn on fewer pixels while it moves and sharp again 0.2 s later.
-- [ ] The cursor is a hand, a closed hand while dragging, and a pointer over something that reacts.
-- [ ] A click right after a drag or a pinch does nothing.
-- [ ] Tap on a room zooms to it; a tap on the room again, or Escape, goes back to the view from before. Escape without a zoomed room returns to the start view of the floor.
-- [ ] Tap on a piece of furniture with an entity runs its action. A piece without an entity lets the tap through to the room it stands in, measured at the place of the piece, not of the pointer.
-- [ ] A detail on an outer wall without an entity lets the tap through to what is behind it.
-- [ ] Tap on a window with a shutter opens the details of the shutter, also from the other side of the house, and not through a part that the slider has cut away.
-- [ ] Only things of the floor that is shown react.
-- [ ] Hold (500 ms) runs the hold action. Double tap (within 250 ms) runs the double tap action; a single tap waits for those 250 ms only when a double tap is configured. Neither is armed when nothing is configured for it.
-- [ ] A door opens and closes with a tap on its handle, which turns green under the pointer. Doors without a handle (sliding door, cabinet door, a cupboard door seen from inside) react as a whole. A handle that is hidden behind something does not react. On a touch screen the handle is easier to hit.
+- [x] Drag turns and tilts. A full width of the map is 220 degrees, a full height 130 degrees; tilt stays between 0 (from the side) and 90 (straight down). A move under 6 px is a tap, not a drag.
+- [x] Before turning, the centre of rotation moves along the line of sight to the height of the floor that is shown.
+- [x] Drag with the middle button, with Shift, or with two fingers moves the view. The centre stays inside the box around the house.
+- [x] Wheel zooms towards the pointer; with Ctrl (a pinch on a touchpad) it zooms faster. Two fingers pinch and move at once. Zoom stays between 0.3 and 10.
+- [x] The view is drawn on fewer pixels while it moves and sharp again 0.2 s later.
+- [x] The cursor is a hand, a closed hand while dragging, and a pointer over something that reacts.
+- [x] A click right after a drag or a pinch does nothing.
+- [x] Tap on a room zooms to it; a tap on the room again, or Escape, goes back to the view from before. Escape without a zoomed room returns to the start view of the floor.
+- [x] Tap on a piece of furniture with an entity runs its action. A piece without an entity lets the tap through to the room it stands in, measured at the place of the piece, not of the pointer.
+- [x] A detail on an outer wall without an entity lets the tap through to what is behind it.
+- [x] Tap on a window with a shutter opens the details of the shutter, also from the other side of the house, and not through a part that the slider has cut away.
+- [x] Only things of the floor that is shown react.
+- [x] Hold (500 ms) runs the hold action. Double tap (within 250 ms) runs the double tap action; a single tap waits for those 250 ms only when a double tap is configured. Neither is armed when nothing is configured for it.
+- [x] A door opens and closes with a tap on its handle, which turns green under the pointer. Doors without a handle (sliding door, cabinet door, a cupboard door seen from inside) react as a whole. A handle that is hidden behind something does not react. On a touch screen the handle is easier to hit.
 
 ### Pointer and touch in 2D
 
-- [ ] Tap on a room zooms to it in 0.4 s, a second tap or the zoom-out button goes back. Escape goes back.
-- [ ] While zoomed: drag moves the drawing, Ctrl with the wheel and a pinch zoom about the pointer. A plain wheel and one finger on the whole plan scroll the page.
-- [ ] Tap and hold on badges, on furniture with an entity and on windows with a shutter, as in 3D.
-- [ ] Zooming must be smooth in Firefox beside the sidebar of Home Assistant. Today that takes a picture of the drawing that is moved frame by frame (ADR-0061). The new card reaches it by drawing on a canvas; the measurement is in [step 3](#4-steps).
+- [x] Tap on a room zooms to it in 0.4 s, a second tap or the zoom-out button goes back. Escape goes back.
+- [x] While zoomed: drag moves the drawing, Ctrl with the wheel and a pinch zoom about the pointer. A plain wheel on the whole plan scrolls the page.
+- [ ] One finger on the whole plan scrolls the page. **Differs**: the map takes every touch, since it fills the page and there is nothing to scroll to.
+- [x] Tap and hold on badges, on furniture with an entity and on windows with a shutter, as in 3D.
+- [x] Zooming must be smooth in Firefox beside the sidebar of Home Assistant. The new card draws on a canvas. Measured by the HomeAssistant agent in the installed Firefox: 23 to 26 frames per zoom of a room, the longest gap 17 to 25 ms, where the current map had gaps up to 67 ms.
 
 ### Controls
 
 All controls float over the map; the icons are Material Design Icons from Home Assistant. Names stay as they are.
 
-- [ ] **2D, 3D** and the styles, bottom left. In 3D: **Solid** (the start), **Transparent**, **Outline**, **Wireframe**. In 2D: **Normal**, **Outline**.
-- [ ] **Zoom in, Zoom out** in steps of 1.5, and **Reset view**, on the right.
-- [ ] **Rotate left, Rotate right**: to the next quarter turn.
-- [ ] **View cube**, only in 3D: turns with the house. A click on a side looks at that side, Top looks straight down, an upper edge at 45 degrees, an upper corner diagonally at 35 degrees, an upright edge at two sides at eye level. Bottom edges and corners count as the part above them. Dragging the cube turns and tilts. Left and Right are as seen from the street.
-- [ ] **Slider**, only in 3D: cuts off the top of the house and picks the floor at once. It follows the pointer without stops. A label (Roof and one per floor) glides in 0.45 s to that floor's fixed height and centres it. The floor that is cut open has the lit label, shows its badges and room names, and reacts to taps. After the view was moved by hand, dragging leaves the view where it is; a label centres it again. Changing floors keeps the angle.
-- [ ] **Floor names** in 2D, without Roof. From Roof, 2D opens the top floor and 3D returns to Roof.
-- [ ] **Lower walls**, only in Solid, not on Roof: lowers the outer walls between viewer and rooms to half height.
-- [ ] **Lighting**, only in Solid and Transparent: sun and lamps on or off.
-- [ ] **Time button** above the styles, only with Lighting on: shows "Now" or the chosen moment with a sun or moon, and opens sliders for the time (steps of 5 minutes) and the day, plus "Back to now".
-- [ ] **Open doors**, in every 3D style: opens all doors, or closes them when at least one is open.
-- [ ] **Reset view**: start view of the floor that is shown, Solid, walls lowered, doors closed, time back to now, the nearest whole turn.
-- [ ] A spinner in the middle of the map while Firefox compiles the textures.
+- [x] **2D, 3D** and the styles, bottom left. In 3D: **Solid** (the start), **Transparent**, **Outline**, **Wireframe**. In 2D: **Normal**, **Outline**.
+- [x] **Zoom in, Zoom out** in steps of 1.5, and **Reset view**, on the right.
+- [x] **Rotate left, Rotate right**: to the next quarter turn, in 3D.
+- [ ] The same two buttons in 2D. **Not built**: the 2D drawing follows the `rotation` of the house and cannot be turned by hand yet.
+- [x] **View cube**, only in 3D: turns with the house. A click on a side looks at that side, Top looks straight down, an upper edge at 45 degrees, an upper corner diagonally at 35 degrees, an upright edge at two sides at eye level. Bottom edges and corners count as the part above them. Dragging the cube turns and tilts. Left and Right are as seen from the street.
+- [x] **Slider**, only in 3D: cuts off the top of the house and picks the floor at once. It follows the pointer without stops. A label (Roof and one per floor) glides in 0.45 s to that floor's fixed height and centres it. The floor that is cut open has the lit label, shows its badges and room names, and reacts to taps. After the view was moved by hand, dragging leaves the view where it is; a label centres it again. Changing floors keeps the angle.
+- [x] **Floor names** in 2D, without Roof. From Roof, 2D opens the top floor and 3D returns to Roof.
+- [x] **Lower walls**, only in Solid, not on Roof: lowers the outer walls between viewer and rooms to half height.
+- [x] **Lighting**, only in Solid and Transparent: sun and lamps on or off.
+- [x] **Time button** above the styles, only with Lighting on: shows "Now" or the chosen moment with a sun or moon, and opens sliders for the time (steps of 5 minutes) and the day, plus "Back to now".
+- [x] **Open doors**, in every 3D style: opens all doors, or closes them when at least one is open.
+- [x] **Reset view**: start view of the floor that is shown, Solid, walls lowered, doors closed, time back to now, the nearest whole turn.
+- [x] A spinner in the middle of the map while Firefox compiles the textures.
 
 ### Keyboard and screen readers
 
-- [ ] Every control is a button with a name; switches say on or off, style buttons say which is pressed, the floor labels say which is current, the time button says whether its panel is open.
-- [ ] The slider knob is a slider: arrow keys 2%, Page Up and Down 10%, Home and End to the ends. It reads "34% hidden, First floor".
-- [ ] In 3D every thing that reacts on the floor that is shown has an invisible button at its place, with its name, that follows it on screen. Tab reaches it, Enter or Space is a tap, the focus ring shows where it is.
-- [ ] In 2D badges, rooms with an action, windows with a shutter and furniture with an entity are buttons with a name; Enter or Space is a tap. `+`, `-` and Escape zoom.
-- [ ] Hold and double tap need a pointer.
-- [ ] The view cube is hidden from screen readers; the rotate buttons do its work.
-- [ ] The spinner announces "Loading the textures".
-- [ ] With "reduce motion" on: the camera, the slider and the doors jump instead of glide, and the spinner stands still.
+- [x] Every control is a button with a name; switches say on or off, style buttons say which is pressed, the floor labels say which is current, the time button says whether its panel is open.
+- [x] The slider knob is a slider: arrow keys 2%, Page Up and Down 10%, Home and End to the ends. It reads "34% hidden, First floor".
+- [x] In 3D every thing that reacts on the floor that is shown has an invisible button at its place, with its name, that follows it on screen. Tab reaches it, Enter or Space is a tap, the focus ring shows where it is.
+- [x] In 2D badges, rooms with an action, windows with a shutter and furniture with an entity are buttons with a name; Enter or Space is a tap. `+`, `-` and Escape zoom.
+- [x] Hold and double tap need a pointer.
+- [x] The view cube is hidden from screen readers; the rotate buttons do its work.
+- [x] The spinner announces "Loading the textures".
+- [x] With "reduce motion" on: the camera, the slider and the doors jump instead of glide, and the spinner stands still.
 
 ### Badges, labels and actions
 
-- [ ] A badge is round with an icon; its label sits on the right, in one size and colour, and shows a name, a value, or both. Values are formatted by Home Assistant.
-- [ ] Colour by state: a list of state and colour whose last entry is the fallback, and an entry may change the icon. A simpler on-colour for lights and fans, a fixed colour for plain sensors.
-- [ ] Extra readings from attributes behind the state (shutter position, set temperature).
-- [ ] A badge that shows a value instead of an icon (the thermostat).
-- [ ] State text that hides for certain states (the 3D printer when unavailable). An unavailable entity is dimmed.
-- [ ] A badge without an entity shows icon and name and does nothing.
-- [ ] A badge on an outer wall only shows from the side that wall faces.
-- [ ] In 3D a label hides while it would cover another badge or label; values go before names, and a name also gives way to a room name. Badges and labels are HTML moved with `translate`.
-- [ ] Room names in one size, hanging at a set height above the floor in 3D, adjustable per room.
-- [ ] On a phone badges and room names are twice as large.
-- [ ] Actions: `more-info`, `toggle`, `navigate`, `call-service`, on tap, hold and double tap. Double tap is not configured anywhere today.
-- [ ] Two badges pulse on the test page of today, none was seen doing so on the live map. **Ask** in step 6, once the rule of the current card is found.
-- [ ] In 2D badges and labels overlap in crowded corners. **Changes**: as many labels as possible stay readable, by turning crowded ones to an angle; variants are shown in step 6.
+- [x] A badge is round with an icon; its label sits on the right, in one size and colour, and shows a name, a value, or both. Values are formatted by Home Assistant.
+- [x] Colour by state: a list of state and colour whose last entry is the fallback, and an entry may change the icon. A simpler on-colour for lights and fans, a fixed colour for plain sensors.
+- [x] Extra readings from attributes behind the state (shutter position, set temperature).
+- [x] A badge that shows a value instead of an icon (the thermostat).
+- [x] State text that hides for certain states (the 3D printer when unavailable). An unavailable entity is dimmed.
+- [x] A badge without an entity shows icon and name and does nothing.
+- [x] A badge on an outer wall only shows from the side that wall faces.
+- [x] In 3D a label hides while it would cover another badge or label; values go before names, and a name also gives way to a room name. Badges and labels are HTML moved with `translate`.
+- [x] Room names in one size, hanging at a set height above the floor in 3D, adjustable per room.
+- [x] On a phone badges and room names are twice as large.
+- [x] Actions: `more-info`, `toggle`, `navigate`, `call-service`, on tap, hold and double tap. Double tap is not configured anywhere today.
+- [ ] Two badges pulse on the test page of today, none was seen doing so on the live map. **Not built**; the rule of the old card was not looked up. Ask at the trial whether anything is missed.
+- [x] In 2D badges and labels overlap in crowded corners. **Changes**: as many labels as possible stay readable, by turning crowded ones to an angle; variants are shown in step 6.
 
 ### What the house shows
 
-- [ ] The four 3D styles as they look now: closed walls with brick outside and wall colour inside, cut tops that show what a wall is made of, the gap in outer walls, hollow chimneys; see-through walls merged into one shape; lines only, with a line on every seam; every edge of every triangle.
-- [ ] Lowered walls with inner walls that slope down to them, and everything that hangs on a wall lowered or hidden with it.
-- [ ] The cut of the slider: everything above it pressed flat onto it, slanted parts ending where they are at that height, hanging lamps kept.
-- [ ] Things that turn see-through while the viewer looks straight at what is behind them.
-- [ ] Shutters closed as far as they really are. Furniture with an entity in its on-colour while it runs; for heating the activity counts, not only the state.
-- [ ] Lighting: the sun where it stands, from the location in Home Assistant and the compass direction of the front; weaker under clouds; only through the windows of a floor that is cut open; kept out by a closed shutter. Lamps with an entity follow it, others are on from sunset to midnight. A readable night. Shadows of sun and lamps, moving with doors and shutters.
-- [ ] Textures as formulas, fading in over half a second once compiled; plain colours until then.
-- [ ] Glass that bends what is behind it, privacy foil, a mirror that reflects the room.
-- [ ] Doors that swing or slide, with the light through the opening moving along.
-- [ ] The 2D style of today: solid fills in the card's tint mixed with the floor colour under them, coloured outlines, walls as one shape at their true thickness, windows as two thin lines, furniture drawn from low to high by its largest surface, shutter position in the window in blue with slats, door swings drawn still. Details on outer walls never show in 2D.
-- [ ] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible. Today the upper floor shows an empty hole.
-- [ ] Colours follow the theme of Home Assistant: background and ink of Outline come from the page.
-- [ ] The map fills the height of the page under the header.
+- [x] The four 3D styles as they look now: closed walls with brick outside and wall colour inside, cut tops that show what a wall is made of, the gap in outer walls, hollow chimneys; see-through walls merged into one shape; lines only, with a line on every seam; every edge of every triangle.
+- [x] Lowered walls with inner walls that slope down to them, and everything that hangs on a wall lowered or hidden with it.
+- [x] The cut of the slider: everything above it pressed flat onto it, slanted parts ending where they are at that height, hanging lamps kept.
+- [x] Things that turn see-through while the viewer looks straight at what is behind them.
+- [x] Shutters closed as far as they really are. Furniture with an entity in its on-colour while it runs; for heating the activity counts, not only the state.
+- [x] Lighting: the sun where it stands, from the location in Home Assistant and the compass direction of the front; weaker under clouds; only through the windows of a floor that is cut open; kept out by a closed shutter. Lamps with an entity follow it, others are on from sunset to midnight. A readable night. Shadows of sun and lamps, moving with doors and shutters.
+- [x] Textures as formulas, fading in over half a second once compiled; plain colours until then.
+- [x] Glass that bends what is behind it, privacy foil, a mirror that reflects the room.
+- [x] Doors that swing or slide, with the light through the opening moving along.
+- [x] The 2D style of today: solid fills in the card's tint mixed with the floor colour under them, coloured outlines, walls as one shape at their true thickness, windows as two thin lines, furniture drawn from low to high by its largest surface, shutter position in the window in blue with slats, door swings drawn still. Details on outer walls never show in 2D.
+- [x] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible. Today the upper floor shows an empty hole.
+- [x] Colours follow the theme of Home Assistant: background and ink of Outline come from the page.
+- [x] The map fills the height of the page under the header.
 
 ### Phone and small maps
 
-- [ ] Up to 600 px wide: styles in the top left corner, larger buttons, and the house keeps clear of the slider.
-- [ ] Under 450 px wide: "Wireframe" is shortened to "Wire".
-- [ ] A touch screen up to 600 px wide or 500 px high: badges and names twice as large. Lamp shadows are smaller on a touch screen.
+- [x] Up to 600 px wide: styles in the top left corner, larger buttons, and the house keeps clear of the slider.
+- [x] Under 450 px wide: "Wireframe" is shortened to "Wire".
+- [x] A touch screen up to 600 px wide or 500 px high: badges and names twice as large. Lamp shadows are smaller on a touch screen.
 
 ### Loading and failing
 
-- [ ] The first picture has the floors up to the one the map opens with; the rest is made in idle moments, or at once when it is needed.
-- [ ] A change of a shutter or of an entity of a piece rebuilds only what changed.
-- [ ] Without WebGL the map shows 2D only.
-- [ ] When 3D fails while drawing, the map falls back to 2D and writes the reason to the console. Today the fallback is the card's own 3D; that one is **dropped**.
-- [ ] After the graphics card was lost and returned, the map draws again.
+- [x] The first picture has the floors up to the one the map opens with; the rest is made in idle moments, or at once when it is needed.
+- [x] A change of a shutter or of an entity of a piece rebuilds only what changed.
+- [x] Without WebGL the map shows 2D only.
+- [x] When 3D fails while drawing, the map falls back to 2D and writes the reason to the console. Today the fallback is the card's own 3D; that one is **dropped**.
+- [x] After the graphics card was lost and returned, the map draws again.
 
 ### Remembered between visits
 
 Per dashboard path, in the browser:
 
-- [ ] the style, Lower walls, Lighting, which doors are open
-- [ ] the view of each floor: turn, tilt, zoom and centre
+- [x] the style, Lower walls, Lighting, which doors are open
+- [x] the view of each floor: turn, tilt, zoom and centre
 
 Not remembered, as today: the floor (the map opens on its start floor), 2D or 3D, and a chosen time.
 
@@ -236,7 +240,7 @@ Each step ends with something the owner can look at, and nothing goes to Home As
 | 4. 3D picture (built) | The renderer taken over and reading the new format, all four styles, lighting, textures. 24 views of a real house equal the current map in every pixel | The picture comparison per floor and style |
 | 5. 3D controls (built) | Camera, slider, cube, lower walls, time, doors, reset, memory | The test page to try by hand; the behaviour check |
 | 6. Devices (built) | Badges, labels, label hiding in 3D and angled labels in 2D, actions with tap, hold and double tap, live state of shutters, furniture and lamps | The test page with fake entities that can be switched; variants of the crowded 2D corners |
-| 7. Everything else | Keyboard and screen reader, phone layout, without WebGL, reduce motion, lost graphics card | Phone-sized pictures; a walk through the list of section 1, every line ticked or explained |
+| 7. Everything else (built) | Keyboard and screen reader, phone layout, without WebGL, reduce motion, lost graphics card | Phone-sized pictures; a walk through the list of section 1, every line ticked or explained |
 | 8. Trial | After a go: the HomeAssistant agent puts the card on a second dashboard next to the live one | The real house on the real Home Assistant, on laptop and phone |
 | 9. Switch | After approval: the House dashboard moves to the new card, Easy Floorplan and the old renderer are removed by the HomeAssistant agent | |
 

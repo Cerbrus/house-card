@@ -4,8 +4,8 @@ import { CASES, EXAMPLE_HASS, open } from "./stage.ts";
 const EXPECTED = new URL("./check.txt", import.meta.url);
 const lines: string[] = [];
 
-for (const { name, config, files } of CASES) {
-  const stage = await open({ files });
+for (const { name, config, files, init } of CASES) {
+  const stage = await open({ files, init });
   if (name === "example") await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
   await stage.show(config);
   lines.push(`## ${name}`);
@@ -58,6 +58,9 @@ for (const { name, config, files } of CASES) {
     await note("3D");
     await stage.page.locator('house-card .badge[data-id="router"]').click();
     await acted("tap on the router badge in 3D");
+    await stage.page.locator('house-card .stop[aria-label="light.example_corner"]').focus();
+    await stage.page.keyboard.press("Enter");
+    await acted("Enter on the floor lamp, reached with the keyboard");
     lines.push(`controls in Solid: walls ${await shown(".orbit-walls")}, lighting ${await shown(".orbit-light")}, time ${await shown(".orbit-time .chip")}, doors ${await shown(".orbit-doors")}, cube ${await shown(".view-cube")}`);
     await stage.press("Roof");
     await stage.press("Outline");
@@ -107,8 +110,11 @@ for (const { name, config, files } of CASES) {
     await note("Reset view");
     await stage.press("2D");
     await note("back to 2D");
+  } else if (name === "no-webgl") {
+    await stage.settle();
+    lines.push(`opens: ${await stage.probe()}`, `3D button: ${(await stage.page.locator("house-card button", { hasText: "3D" }).isDisabled()) ? "off" : "on"}`);
   } else lines.push(await stage.text());
-  lines.push(`errors: ${stage.errors.filter((error) => !/404/.test(error)).join(" | ") || "none"}`, "");
+  lines.push(`errors: ${stage.errors.filter((error) => !/404/.test(error)).map((error) => error.split("\n")[0]!.replace(/\. .*$/, ".")).join(" | ") || "none"}`, "");
   await stage.browser.close();
 }
 

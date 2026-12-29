@@ -95,3 +95,11 @@ describe("cardConfig", () => {
     expect(() => cardConfig({ house: "/a.json", floor: 1 })).toThrow(/"floor"/);
   });
 });
+
+describe("the view the card opens with", () => {
+  it("is 2d or 3d", () => {
+    expect(cardConfig({ house: "/a.json", view: "2d" }).view).toBe("2d");
+    expect(cardConfig({ house: "/a.json" }).view).toBeUndefined();
+    expect(() => cardConfig({ house: "/a.json", view: "4d" })).toThrow(/"view"/);
+  });
+});

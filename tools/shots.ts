@@ -30,7 +30,19 @@ if (house) {
   process.exit(0);
 }
 
-for (const { name, config, files } of CASES) {
+{
+  const stage = await open({ engine, width: 390, height: 780, touch: true });
+  await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
+  await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" });
+  await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 60000 });
+  await stage.settle();
+  await stage.page.screenshot({ path: fileURLToPath(new URL("phone-3d.png", folder)) });
+  await stage.press("2D");
+  await stage.page.screenshot({ path: fileURLToPath(new URL("phone-2d.png", folder)) });
+  await stage.browser.close();
+}
+
+for (const { name, config, files } of CASES.filter((one) => !one.init)) {
   const stage = await open({ files, engine });
   if (name === "example") await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
   await stage.show(config);
