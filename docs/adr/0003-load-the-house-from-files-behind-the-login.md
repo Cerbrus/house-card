@@ -1,6 +1,6 @@
 # ADR-0003: Load the house from files behind the login of Home Assistant
 
-- **Status:** The goal is accepted, the route is open: the media folder does not work (see Outcome)
+- **Status:** Superseded by [ADR-0006](0006-load-the-house-from-open-files-in-www.md): the media folder does not work (see Outcome)
 - **Date:** 2026-12-29
 
 ## Context
