@@ -22,7 +22,7 @@ floor: ground
 view: 3d
 ```
 
-A badge shows its `icon` in a round marker and, to its right, a label of its `name` (with `showName`), its state (with `showState`) and the attributes in `readings`. Its colour is the first entry of `stateColor` with the entity's state, else the entry without a state, else `activeColor` while the entity runs, else `color`. `badgeContent: "value"` puts the state, or the `attribute`, in the marker instead of the icon. `hideStateMatch` leaves the state out of the label while it has that value, and `facing` hides a badge on an outer wall in 3D while that wall faces away.
+A badge shows its `icon` in a round marker and, to its right, a label of its `name` (with `showName`), its state (with `showState`) and the attributes in `readings`. Its colour is the first entry of `stateColor` with the entity's state, else the entry without a state, else `activeColor` (yellow without one) while the entity is active, else plain. Active is on, open, home or playing; for heating it is every mode but off, whatever it does at the moment. `color` is accepted and not used. `size` (34) and `labelSize` (14, and 15 for the `labelSize` of a room name) are in plan units: they grow and shrink with the map, not with zooming, and count double on a phone. `badgeContent: "value"` puts the state, or the `attribute`, in the marker instead of the icon. `hideStateMatch` leaves the state out of the label while it has that value, and `facing` hides a badge on an outer wall in 3D while that wall faces away.
 
 Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assistant's own cards, with `more-info`, `toggle`, `navigate`, `call-service` or `perform-action`, and `none`. A badge with an entity and no `tap_action` toggles a light, switch, fan or helper and opens the details of anything else; furniture does nothing without one; a window with a `shutterEntity` opens its details.
 
@@ -79,7 +79,7 @@ Once, for the map that Easy Floorplan and the old renderer showed. `config.json`
 
 - Keys that are ours keep their name, their place and their value.
 - Entities and actions move to the devices: `entity`, `activeColor` and the actions of furniture, `shutterEntity` and the actions of openings, `entity` of lamps, the weather entity of the lighting. Markers become badges.
-- Keys that only the old card read are dropped, and the report counts them: the card's own options, `showShutterIcon`, `labelSize` of rooms, and of markers `kind`, `size`, `labelPosition`, `labelSize`, `disableLabelColor` and the switch of `hideStateMatch`.
+- Keys that only the old card read are dropped, and the report counts them: the card's own options, `showShutterIcon`, and of markers `kind`, `labelPosition`, `disableLabelColor` and the switch of `hideStateMatch`.
 - A model gets a `symbol` only when the old symbol was more than a rectangle. A type that only the old card knew keeps its 3D shape and loses its 2D symbol.
 - A key the converter does not know is passed on untouched, so the build refuses it and names it.
 

@@ -44,6 +44,7 @@ export interface Plan {
   shapes: Shape[];
   walls: Point[][];
   leaves: [Point, Point][];
+  swung: { id: string; leaf: [Point, Point] }[];
   arcs: Point[][];
   doors: string[];
   panes: [Point, Point][];
@@ -54,6 +55,7 @@ export interface Plan {
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
+const STEP_EDGE = 0.65;
 const SLATS = 6;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
@@ -93,11 +95,11 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   };
   const stepped = (piece: Furniture, model: Model, own: string, upwards: boolean) => {
     const steps = stepsOf(piece, model);
-    const stroke = tinted(piece, own);
-    const ground = groundAt(piece.x, piece.y);
-    steps.forEach((points, step) => {
+    const tint = tinted(piece, own);
+    steps.forEach(({ points, color }, step) => {
       const share = steps.length > 1 ? step / (steps.length - 1) : 0;
-      shapes.push({ points, closed: true, fill: mix(stroke, ground, FILL_SHARE), stroke, alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
+      const material = color === undefined ? tint : rgb(color);
+      shapes.push({ points, closed: true, fill: material, stroke: mix(material, [0, 0, 0], STEP_EDGE), alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
     });
   };
   for (const piece of floor.furniture ?? []) {
@@ -125,6 +127,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const panes: [Point, Point][] = [];
   const shutters: Shutter[] = [];
   const arcs: Point[][] = [];
+  const swung: Plan["swung"] = [];
   const doors: string[] = [];
   const openings: Plan["openings"] = [];
   const seen = new Set<string>();
@@ -158,14 +161,16 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
         });
         arcs.push(arc);
         leaves.push([pivot, arc.at(-1)!]);
+        swung.push({ id: opening.id, leaf: [pivot, arc.at(-1)!] });
       } else if (opening.type === "door" && opening.slide !== undefined) {
         doors.push(opening.id);
         const long = Math.hypot(ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]) || 1;
         const shift = open.has(opening.id) ? opening.slide / long : 0;
         const moved = ([x, y]: Point): Point => [x + (ends[1][0] - ends[0][0]) * shift, y + (ends[1][1] - ends[0][1]) * shift];
         leaves.push([moved(ends[0]), moved(ends[1])]);
+        if (shift) swung.push({ id: opening.id, leaf: [moved(ends[0]), moved(ends[1])] });
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, arcs, doors, panes, shutters, openings };
+  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters, openings };
 }

@@ -10,10 +10,10 @@ const ACTIONS = ["tap_action", "hold_action", "double_tap_action"];
 const RULES = {
   walls: { dropped: [], moved: [] },
   openings: { dropped: ["showShutterIcon"], moved: ["shutterEntity", ...ACTIONS] },
-  areas: { dropped: ["labelSize"], moved: [] },
+  areas: { dropped: [], moved: [] },
   furniture: { dropped: [], moved: ["entity", "activeColor", ...ACTIONS] },
   lamps: { dropped: [], moved: ["entity"] },
-  items: { dropped: ["kind", "size", "labelPosition", "labelSize", "disableLabelColor", "enableHideStateByEntity"], moved: [] },
+  items: { dropped: ["kind", "labelPosition", "disableLabelColor", "enableHideStateByEntity"], moved: [] },
 } as const;
 type ListName = keyof typeof RULES;
 const LISTS = Object.keys(RULES) as ListName[];

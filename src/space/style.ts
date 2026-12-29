@@ -49,4 +49,6 @@ export const TOOLS_STYLE = `
   .orbit-tools .orbit-time { bottom: 0; }
   .orbit-time .panel { width: 210px; }
 }
-${CUBE_STYLE}`;
+${CUBE_STYLE}
+.tools > .orbit-tools { inset: 0; }
+.orbit-time { bottom: 44px; }`;

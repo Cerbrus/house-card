@@ -75,7 +75,8 @@ describe("furniture", () => {
   it("gives the steps of stairs from the lowest to the highest", () => {
     const steps = stepsOf(example.house.floors[0]!.furniture![0]!, example.models.models.stairs!);
     expect(steps).toHaveLength(14);
-    expect(steps[0]![0]![1]).toBeGreaterThan(steps[13]![0]![1]);
+    expect(steps[0]!.points[0]![1]).toBeGreaterThan(steps[13]!.points[0]![1]);
+    expect(steps[0]!.color).toBe("#b98a54");
   });
 });
 

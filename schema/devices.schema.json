@@ -219,6 +219,12 @@
         },
         "double_tap_action": {
           "$ref": "#/$defs/action"
+        },
+        "size": {
+          "type": "number"
+        },
+        "labelSize": {
+          "type": "number"
         }
       }
     },

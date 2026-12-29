@@ -808,6 +808,9 @@
         },
         "nameHeight": {
           "type": "number"
+        },
+        "labelSize": {
+          "type": "number"
         }
       }
     },

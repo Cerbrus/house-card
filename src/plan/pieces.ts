@@ -15,6 +15,7 @@ interface Footprint {
   points: Point[];
   top: number;
   flat: boolean;
+  color?: string;
 }
 
 const circle = (cx: number, cy: number, rx: number, ry = rx): Point[] => Array.from({ length: ROUND }, (_, at) => [cx + rx * Math.cos((at / ROUND) * 2 * Math.PI), cy + ry * Math.sin((at / ROUND) * 2 * Math.PI)]);
@@ -37,9 +38,9 @@ function footprints(model: Model): Footprint[] {
       found.push({ points: rectangle(Math.min(...xs), from, Math.max(...xs) - Math.min(...xs), to - from), top: Math.max(...upright.map(([, v]) => v + z)), flat: false });
     } else if (part.box ?? part.soft) {
       const [w, d, h] = (part.box ?? part.soft)!;
-      found.push({ points: rectangle(x, y, w, d), top: z + h, flat: true });
-    } else if (part.cylinder) found.push({ points: circle(x, y, part.cylinder.radius), top: z + part.cylinder.height, flat: true });
-    else if (part.extrude) found.push({ points: part.extrude.polygon.map(([u, v]) => [u + x, v + y]), top: z + part.extrude.height, flat: true });
+      found.push({ points: rectangle(x, y, w, d), top: z + h, flat: true, ...(part.color !== undefined && { color: part.color }) });
+    } else if (part.cylinder) found.push({ points: circle(x, y, part.cylinder.radius), top: z + part.cylinder.height, flat: true, ...(part.color !== undefined && { color: part.color }) });
+    else if (part.extrude) found.push({ points: part.extrude.polygon.map(([u, v]) => [u + x, v + y]), top: z + part.extrude.height, flat: true, ...(part.color !== undefined && { color: part.color }) });
   };
   for (const part of model.parts) add(part, [0, 0, 0]);
   return found;
@@ -99,7 +100,7 @@ export function outlinesOf(piece: Furniture, model: Model): Outline[] {
   return [{ points: body.map(place), closed: true, filled: true }];
 }
 
-export function stepsOf(piece: Furniture, model: Model): Point[][] {
+export function stepsOf(piece: Furniture, model: Model): { points: Point[]; color?: string }[] {
   const place = placer(piece, model.size.width, model.size.depth);
-  return footprints(model).filter(({ flat }) => flat).sort((a, b) => a.top - b.top).map(({ points }) => points.map(place));
+  return footprints(model).filter(({ flat }) => flat).sort((a, b) => a.top - b.top).map(({ points, color }) => ({ points: points.map(place), ...(color !== undefined && { color }) }));
 }

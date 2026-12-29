@@ -24,6 +24,12 @@ export function centroid(points: Point[]): Point {
   return area ? [x / (3 * area), y / (3 * area)] : (points[0] ?? [0, 0]);
 }
 
+export function distanceTo([x, y]: Point, [[ax, ay], [bx, by]]: [Point, Point]) {
+  const [dx, dy] = [bx - ax, by - ay];
+  const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - dx * along, y - ay - dy * along);
+}
+
 export function boundsOf(points: Point[]): [number, number, number, number] {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);

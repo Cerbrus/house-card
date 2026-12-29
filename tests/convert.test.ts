@@ -41,13 +41,13 @@ describe("convert", () => {
     const floor = files["floors/only.json"] as any;
     expect(floor.openings[0]).toEqual({ id: "o1", type: "window", x: 200, y: 0, length: 120.75, angle: 0, motion: "fixed", sill: 0.32, openingHeight: 0.56, shutterOffset: 14 });
     expect(floor.furniture[1]).toEqual({ id: "f2", type: "lamp", x: 350.5, y: 250, w: 30, h: 30, height3d: 160, color: "#333333", elevation: { from: 0 }, lamp: "l1" });
-    expect(floor.areas[0].labelSize).toBeUndefined();
+    expect(floor.areas[0].labelSize).toBe(14);
     const devices = files["devices/only.json"] as any;
     expect(devices.furniture).toEqual({ f2: { entity: "light.old_example", activeColor: "#ffd54a", tap_action: { action: "toggle" }, hold_action: { action: "more-info" } } });
     expect(devices.openings).toEqual({ o1: { shutterEntity: "cover.old_example", tap_action: { action: "more-info" } } });
     expect(devices.lamps).toEqual({ l1: { entity: "light.old_example" } });
     expect(devices.badges[0].hideStateMatch).toBe("unavailable");
-    expect(devices.badges[1]).toEqual({ id: "i2", x: 50, y: 50, elevation: { from: 100 }, icon: "mdi:hub", name: "Hub", showState: false });
+    expect(devices.badges[1]).toEqual({ id: "i2", x: 50, y: 50, elevation: { from: 100 }, icon: "mdi:hub", name: "Hub", size: 34, showState: false, labelSize: 12 });
   });
 
   it("carries a 2D symbol only when it is more than a rectangle", () => {

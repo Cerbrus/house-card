@@ -14,7 +14,7 @@ if (house) {
   const states = option("--states") ? JSON.parse(readFileSync(option("--states")!, "utf8")) : undefined;
   const stage = await open({ house, engine });
   if (states) await stage.page.evaluate((states) => Object.assign(window, { states }), states);
-  await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" });
+  await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json", view: "2d" });
   await stage.settle();
   for (const style of ["Normal", "Outline"]) {
     await stage.press(style);

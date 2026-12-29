@@ -12,11 +12,12 @@ type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "
 type Mode = "2d" | "3d";
 
 const TAG = "house-card";
+const SPACE_BOX = { wide: 0.8935, tall: 0.7497 };
 const PLAN_STYLES: [string, string, string?][] = [["normal", "Normal"], ["outline", "Outline"]];
 const SPACE_STYLES: [string, string, string?][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wire", "frame"]];
 const STYLE = `
 :host { display: block; }
-ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: var(--house-card-height, calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 16px)); min-height: 240px; --step: 34px; --name: 12px; }
+ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: var(--house-card-height, calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))); min-height: 240px; --step: 34px; --name: 12px; }
 ha-card.loading, ha-card.failed { height: auto; min-height: 0; padding: 16px; }
 h2 { margin: 0 0 8px; font: 500 18px sans-serif; }
 p, li { font: 14px/1.5 sans-serif; margin: 0; }
@@ -222,10 +223,9 @@ class HouseCard extends HTMLElement {
           open("2d", loaded.house.floors.find(({ id }) => id === view.floor)?.whole ? storeys.at(-1)?.id : view.floor);
         };
       }
-      const quarter = Math.round((loaded.house.rotation ?? 0) / 90) % 2;
-      const wide = quarter ? loaded.house.height : loaded.house.width;
+      const span = (loaded.house.width + loaded.house.height) * SPACE_BOX.wide;
       view.onDraw = () => {
-        layer.resize(stage.clientWidth / wide);
+        layer.resize(view instanceof PlanView ? view.unit : Math.min(stage.clientWidth / span, stage.clientHeight / (span * SPACE_BOX.tall)));
         if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
         else layer.place({ mode: "2d", project: ([x, y]) => view.project([x, y]), seen: (floor) => floor === view.floor });
       };

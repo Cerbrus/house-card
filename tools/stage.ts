@@ -14,7 +14,7 @@ const PAGE = `<!doctype html>
   aside { flex: 0 0 256px; background: #1c1c1c; border-right: 1px solid var(--divider-color); }
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   header { flex: 0 0 var(--header-height); background: #1c1c1c; border-bottom: 1px solid var(--divider-color); }
-  section { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
+  section { flex: 1; min-height: 0; overflow: auto; }
 </style>
 <aside></aside>
 <main><header></header><section></section></main>

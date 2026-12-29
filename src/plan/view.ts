@@ -1,7 +1,7 @@
 import type { Loaded } from "../load.ts";
 import { rgb } from "./colour.ts";
 import { type PlanStyle, drawPlan } from "./draw.ts";
-import { type Point, boundsOf, inside } from "./geometry.ts";
+import { type Point, boundsOf, distanceTo, inside } from "./geometry.ts";
 import type { Control } from "../devices/actions.ts";
 import { type Plan, type States, type Theme, planOf } from "./scene.ts";
 
@@ -15,13 +15,14 @@ const ZOOM_RANGE: [number, number] = [1, 10];
 const ZOOM_STEP = 1.5;
 const GLIDE_MS = 400;
 const HOLD_MS = 500;
+const LEAF_REACH = { plan: 6, screen: 9 };
 const DOUBLE_MS = 250;
 const THRESHOLD = 6;
 const MARGIN = { left: 8, top: 8, right: 76, bottom: 60 };
 const NARROW = 600;
 const SHEET: Theme = { paper: [255, 255, 255], ink: [33, 37, 41] };
 const ROOM_MARGIN = 30;
-const NAME_SIZE = 14;
+const PHONE = "(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)";
 
 const within = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const DOORS_KEY = () => `house-card-doors:${location.pathname}`;
@@ -39,10 +40,11 @@ export const PLAN_STYLE = `
 .plan { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
 .plan canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .plan.zoomed { cursor: grab; }
+.plan[target] { cursor: pointer; }
 .plan.dragging { cursor: grabbing; }
 .plan .names { position: absolute; inset: 0; pointer-events: none; }
 .plan.outline { --plan-paper: #fff; --plan-ink: #212529; background: #fff; }
-.plan .name { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 var(--name-size, 13px) var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--plan-ink) 72%, transparent); text-shadow: 0 0 3px var(--plan-paper), 0 0 3px var(--plan-paper); will-change: translate; }`;
+.plan .name { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 calc(var(--ls) * var(--name-unit, 1) * 1px) / 1 inherit; letter-spacing: 0.02em; text-transform: uppercase; color: var(--plan-ink); opacity: 0.7; text-shadow: 0 1px 2px var(--plan-paper), 0 -1px 2px var(--plan-paper); will-change: translate; }`;
 
 export class PlanView {
   readonly el = Object.assign(document.createElement("div"), { className: "plan", tabIndex: 0 });
@@ -94,6 +96,10 @@ export class PlanView {
 
   get zoom() {
     return this.goal.zoom;
+  }
+
+  get unit() {
+    return this.fit;
   }
 
   private get quarter() {
@@ -203,6 +209,7 @@ export class PlanView {
 
   private build() {
     this.plan = planOf(this.loaded, this.floor, this.states, this.colours, this.doors);
+    const sizes = new Map(this.storeys.flatMap(({ areas = [] }) => areas).map(({ id, labelSize }) => [id, labelSize]));
     const wanted = new Map(this.plan.rooms.map((room) => [room.id, room.name]));
     for (const [id, label] of this.labels) {
       if (wanted.get(id) === label.textContent) continue;
@@ -212,6 +219,7 @@ export class PlanView {
     for (const [id, name] of wanted) {
       if (this.labels.has(id)) continue;
       const label = Object.assign(document.createElement("div"), { className: "name", textContent: name });
+      if (sizes.get(id) !== undefined) label.style.setProperty("--ls", String(sizes.get(id)));
       this.labels.set(id, label);
       this.names.append(label);
     }
@@ -256,7 +264,7 @@ export class PlanView {
     const [bx, by] = this.project([0, 1]).map((v) => v * ratio) as Point;
     ctx.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
     drawPlan(ctx, this.plan, this.style, this.colours);
-    this.el.style.setProperty("--name-size", `${within(NAME_SIZE * this.fit, 9, 18).toFixed(1)}px`);
+    this.el.style.setProperty("--name-unit", (this.unit * (matchMedia(PHONE).matches ? 2 : 1)).toFixed(4));
     for (const room of this.plan.rooms) {
       const label = this.labels.get(room.id);
       if (!label) continue;
@@ -321,9 +329,14 @@ export class PlanView {
       const control = this.resolve({ kind: "furniture", ref: { id: shape.id } }, this.floor);
       if (control) return control;
     }
+    const toggle = (id: string): Control => ({ run: () => this.openDoors(this.doors.has(id) ? [...this.doors].filter((open) => open !== id) : [...this.doors, id]) });
+    const reach = Math.max(LEAF_REACH.plan, LEAF_REACH.screen / (this.fit * this.camera.zoom));
+    for (const { id, leaf } of this.plan.swung) {
+      if (distanceTo([x, y], leaf) <= reach) return toggle(id);
+    }
     for (const { id, ring } of this.plan.openings) {
       if (!inside(ring, x, y)) continue;
-      return this.resolve({ kind: "opening", ref: { id } }, this.floor) ?? (this.plan.doors.includes(id) ? { run: () => this.openDoors(this.doors.has(id) ? [...this.doors].filter((open) => open !== id) : [...this.doors, id]) } : undefined);
+      return this.resolve({ kind: "opening", ref: { id } }, this.floor) ?? (this.plan.doors.includes(id) ? toggle(id) : undefined);
     }
     return undefined;
   }
@@ -375,7 +388,10 @@ export class PlanView {
   }
 
   private pointermove(ev: PointerEvent) {
-    if (!this.pointers.has(ev.pointerId)) return;
+    if (!this.pointers.has(ev.pointerId)) {
+      if (ev.pointerType === "mouse") this.el.toggleAttribute("target", this.controlAt(this.local(ev)) !== undefined);
+      return;
+    }
     if (this.pinching) {
       const spread = () => {
         const [a, b] = [...this.pointers.values()] as [Point, Point];

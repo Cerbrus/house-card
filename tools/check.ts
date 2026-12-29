@@ -23,6 +23,13 @@ for (const { name, config, files, init } of CASES) {
     await note("  it goes through to the front door behind it");
     await stage.tap(790, 590);
     await acted("tap on the floor lamp");
+    await stage.tap(330, 230);
+    const leaf = await stage.page.evaluate(() => (document.querySelector("house-card") as unknown as { locate(x: number, y: number): [number, number] }).locate(371, 271));
+    await stage.page.mouse.move(leaf[0], leaf[1]);
+    lines.push(`cursor over the leaf of the opened hall door: ${await stage.page.locator("house-card .plan").evaluate((plan) => getComputedStyle(plan).cursor)}`);
+    await stage.page.mouse.click(leaf[0], leaf[1]);
+    await stage.settle();
+    await note("a tap on that leaf closes the door");
     await stage.hold(790, 590);
     await acted("hold on the floor lamp");
     await stage.tap(580, 630);
