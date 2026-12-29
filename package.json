@@ -1,7 +1,8 @@
 {
   "name": "house-card",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "schema": "node tools/schema.ts",
@@ -14,7 +15,11 @@
     "house": "node tools/build-house.ts",
     "convert": "node tools/convert.ts",
     "perf": "npm run build && npm run example && node tools/perf.ts",
-    "compare": "npm run build && node tools/compare.ts"
+    "compare": "npm run build && node tools/compare.ts",
+    "dist": "npm run schema && esbuild src/house-card.ts --bundle --minify --legal-comments=eof --format=esm --target=es2022 --outfile=dist/house-card.js --log-level=warning"
+  },
+  "dependencies": {
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
@@ -23,8 +28,5 @@
     "playwright": "1.62.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
-  },
-  "dependencies": {
-    "three": "0.188.0"
   }
 }

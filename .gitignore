@@ -4,3 +4,4 @@ build/
 .claude/settings.local.json
 .claude/worktrees/
 src/generated/
+dist/
