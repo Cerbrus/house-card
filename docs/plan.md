@@ -137,7 +137,7 @@ Not used by the owner's map: the editor, history replay, room scan and room tour
 | [houseplan-card](https://github.com/Matysh/houseplan-card) | An own integration with storage and a websocket API | A downloadable catalogue of annotated SVG | Fingerprinted addresses for everything fetched. An integration and several version numbers are heavy for one house |
 | [ha-diorama](https://github.com/CarlesRojas/ha-diorama) | Inline in the card's configuration | Primitives in code, or glTF reduced to geometry inside the configuration | A model defined once and placed many times. A dashboard is saved in one message of at most 4 MB, so it needs size limits |
 
-None of them loads a house file from `/local`, none has a 2D view next to 3D outside an editor, and none has configurable tap, hold and double tap. So there is no example to follow for our route; the reasons for it are below and in [ADR-0006](adr/0006-load-the-house-from-open-files-in-www.md).
+None of them loads a house file from `/local`, none has a 2D view next to 3D outside an editor, and none has configurable tap, hold and double tap. So there is no example to follow for our route; the reasons for it are below and in [ADR-0003](adr/0003-load-the-house-from-open-files-in-www.md).
 
 ### Principles
 
@@ -147,7 +147,7 @@ None of them loads a house file from `/local`, none has a 2D view next to 3D out
   - the **house**: floors, walls, openings, rooms, pieces of furniture, lamps, roof, materials. No entity ids
   - the **models**: one or more files, each a list of named models
   - the **devices**: badges, and which entity and actions belong to which piece, opening or lamp
-- **Loaded by the card at runtime**, so new furniture needs no new version of the card. The files sit in the `www` folder of Home Assistant, open without login ([ADR-0006](adr/0006-load-the-house-from-open-files-in-www.md)); a media folder behind the login was tried first and does not serve JSON. The card fetches with revalidation, so a changed file shows after a reload, and it also takes the content itself, so the made-up house and the tests need no Home Assistant.
+- **Loaded by the card at runtime**, so new furniture needs no new version of the card. The files sit in the `www` folder of Home Assistant, open without login ([ADR-0003](adr/0003-load-the-house-from-open-files-in-www.md)); a media folder behind the login was tried first and does not serve JSON. The card fetches with revalidation, so a changed file shows after a reload, and it also takes the content itself, so the made-up house and the tests need no Home Assistant.
 - **A source folder, combined by a build** ([ADR-0002](adr/0002-json-source-folder-combined-by-a-build.md)): the card reads three result files, people and agents edit many small ones. See [The source folder](#the-source-folder).
 - **`format: 1` in every file.** The card refuses a higher number with a clear message on the card, and converts lower ones once there is a 2.
 - **A JSON Schema per kind of file** in `schema/`, as the single description of the format. The build turns the schemas into small checking functions that ship in the card. A file that fails shows what is wrong and where, on the card, instead of a half-drawn house. References that point nowhere (a device for a piece that does not exist) are reported the same way.
@@ -347,7 +347,7 @@ Decided by the owner on 2026-12-29:
 | --- | --- | --- |
 | Who does what | This session builds the card. The HomeAssistant agent keeps the house data, runs the converter and the build on the real house, and publishes to Home Assistant | [ADR-0001](adr/0001-card-here-house-data-with-the-homeassistant-agent.md) |
 | Source of the house | JSON in a source folder with one file per model, Python only for repetition, combined by a build | [ADR-0002](adr/0002-json-source-folder-combined-by-a-build.md) |
-| Where the files live | In `www`, open without login. Behind the login was the first choice; the media folder for it does not serve JSON | [ADR-0006](adr/0006-load-the-house-from-open-files-in-www.md) |
+| Where the files live | In `www`, open without login. Behind the login was the first choice; the media folder for it does not serve JSON | [ADR-0003](adr/0003-load-the-house-from-open-files-in-www.md) |
 | Language | All TypeScript, the taken-over renderer included | [ADR-0004](adr/0004-typescript-for-all-code.md) |
 | Angled walls, other roofs | Not in version 1; a house file with them is refused with a clear message | [ADR-0005](adr/0005-straight-walls-and-a-gable-roof-in-version-1.md) |
 | Stairs in 2D | All steps on both floors, fading step by step towards the far end | Section 1, step 3 |
