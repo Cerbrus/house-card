@@ -47,7 +47,7 @@ models/**/<name>.py     a script that prints {"<name>": model, ...}, for models 
 - The name of a model is the name of its file. A script may print several models.
 - A model is described in its own size: `x` from 0 to its `width`, `y` from 0 to its `depth`, with its front towards `+y`. A piece stretches it to its own `w`, `h` and `height3d`, and turns it by its `angle` around its middle.
 - In 2D a piece is a rectangle of its size, or a circle when its model is one cylinder. A `symbol` replaces that: shapes in a square of 100 by 100 that is stretched over the piece, where a part with `role: "line"` is drawn without a fill.
-- A model with `stairs: true` is drawn in 2D as its steps, from its parts that lie flat, on its own floor and on the floor above when it reaches it. Each step is fainter than the one before; the faintest is the one farthest from the floor that is shown.
+- A model with `stairs: true` is drawn in 2D as its steps, from its parts that lie flat, on its own floor and on the floor above when it rises at least three quarters of the way to it. Each step is fainter than the one before; the faintest is the one farthest from the floor that is shown.
 - A file or folder whose name starts with `_` is skipped, for helpers of the scripts.
 - What a script prints is never edited by hand.
 - A floor in a folder is the sum of its files: lists are joined in the order of the file names, and a single value may be set in one file only.

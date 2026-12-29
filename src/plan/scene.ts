@@ -44,6 +44,8 @@ export interface Plan {
   shapes: Shape[];
   walls: Point[][];
   leaves: [Point, Point][];
+  arcs: Point[][];
+  doors: string[];
   panes: [Point, Point][];
   shutters: Shutter[];
   openings: { id: string; ring: Point[] }[];
@@ -53,6 +55,9 @@ const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_ho
 const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
 const SLATS = 6;
+const REACHES = 0.75;
+const ARC_STEPS = 12;
+const RAD = Math.PI / 180;
 
 const activity = (entity: EntityState | undefined) => (entity?.attributes.hvac_action as string | undefined) ?? entity?.state;
 export const running = (entity: EntityState | undefined) => entity !== undefined && !IDLE.has(activity(entity) ?? "off");
@@ -69,7 +74,7 @@ function shutterOf([from, to]: [Point, Point], normal: Point, closed: number): S
   return { line: [from, to], slats, closed };
 }
 
-export function planOf({ house, models, devices }: Loaded, floorId: string, states: States, { paper }: Theme): Plan {
+export function planOf({ house, models, devices }: Loaded, floorId: string, states: States, { paper }: Theme, open: ReadonlySet<string> = new Set()): Plan {
   const storeys = storeysOf(house.floors);
   const at = Math.max(0, storeys.findIndex(({ id }) => id === floorId));
   const floor = storeys[at] ?? house.floors[0]!;
@@ -111,7 +116,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   for (const piece of below?.furniture ?? []) {
     const model = models[piece.type];
     const top = (piece.elevation?.from ?? 0) + (piece.height3d ?? model?.size.height ?? 0);
-    if (model?.stairs && !piece.outside && top >= (below?.storey ?? Infinity) - 1) stepped(piece, model, below!.id, false);
+    if (model?.stairs && !piece.outside && top >= (below?.storey ?? Infinity) * REACHES) stepped(piece, model, below!.id, false);
   }
   shapes.sort((a, b) => a.level - b.level);
 
@@ -119,6 +124,8 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const leaves: [Point, Point][] = [];
   const panes: [Point, Point][] = [];
   const shutters: Shutter[] = [];
+  const arcs: Point[][] = [];
+  const doors: string[] = [];
   const openings: Plan["openings"] = [];
   const seen = new Set<string>();
   for (const { holes } of cuts) {
@@ -135,8 +142,30 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
           const closed = typeof position === "number" ? 1 - position / 100 : state.state === "closed" ? 1 : 0;
           shutters.push(shutterOf(ends, normal, Math.min(1, Math.max(0, closed))));
         }
+      } else if (opening.type === "door" && opening.swing) {
+        doors.push(opening.id);
+        if (!open.has(opening.id)) {
+          leaves.push(ends);
+          continue;
+        }
+        const { hinge, side, turn = 90 } = opening.swing;
+        const [pivot, free] = hinge > 0 ? [ends[1], ends[0]] : [ends[0], ends[1]];
+        const start = Math.atan2(free[1] - pivot[1], free[0] - pivot[0]);
+        const sweep = turn * RAD * (Math.sign((free[0] - pivot[0]) * normal[1] * side - (free[1] - pivot[1]) * normal[0] * side) || 1);
+        const arc = Array.from({ length: ARC_STEPS + 1 }, (_, step): Point => {
+          const angle = start + (sweep * step) / ARC_STEPS;
+          return [pivot[0] + Math.cos(angle) * opening.length, pivot[1] + Math.sin(angle) * opening.length];
+        });
+        arcs.push(arc);
+        leaves.push([pivot, arc.at(-1)!]);
+      } else if (opening.type === "door" && opening.slide !== undefined) {
+        doors.push(opening.id);
+        const long = Math.hypot(ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]) || 1;
+        const shift = open.has(opening.id) ? opening.slide / long : 0;
+        const moved = ([x, y]: Point): Point => [x + (ends[1][0] - ends[0][0]) * shift, y + (ends[1][1] - ends[0][1]) * shift];
+        leaves.push([moved(ends[0]), moved(ends[1])]);
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, panes, shutters, openings };
+  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, arcs, doors, panes, shutters, openings };
 }

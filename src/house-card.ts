@@ -33,7 +33,7 @@ ul { margin: 0; padding-left: 20px; }
 .segment button:disabled { opacity: 0.35; cursor: default; }
 .segment small { font: inherit; }
 @container card (max-width: 449px) { .segment small { display: none; } .segment button { padding: 0 9px; } }
-.side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; --halo: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff), 0 0 5px var(--card-background-color, #fff); }
 .floors { display: flex; flex-direction: column-reverse; }
 .floors button { min-height: 30px; padding: 0 4px; border: 0; background: none; text-align: right; font: 500 14px sans-serif; opacity: 0.8; text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); }
 .floors button[aria-current="true"] { opacity: 1; font-weight: 700; color: var(--primary-color, #03a9f4); }
@@ -113,6 +113,7 @@ class HouseCard extends HTMLElement {
       floor: view.floor,
       style: view.style,
       room: view.room ?? null,
+      doors: [...view.doors],
       zoom: Math.round(view.zoom * 100) / 100,
       names: [...this.card.querySelectorAll(".name")].map((name) => name.textContent),
       badges,
@@ -221,7 +222,10 @@ class HouseCard extends HTMLElement {
           open("2d", loaded.house.floors.find(({ id }) => id === view.floor)?.whole ? storeys.at(-1)?.id : view.floor);
         };
       }
+      const quarter = Math.round((loaded.house.rotation ?? 0) / 90) % 2;
+      const wide = quarter ? loaded.house.height : loaded.house.width;
       view.onDraw = () => {
+        layer.resize(stage.clientWidth / wide);
         if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
         else layer.place({ mode: "2d", project: ([x, y]) => view.project([x, y]), seen: (floor) => floor === view.floor });
       };
@@ -264,11 +268,15 @@ class HouseCard extends HTMLElement {
       further.addEventListener("click", () => view.zoomBy(-1));
       home.addEventListener("click", () => view.reset());
       steps.append(closer, further, home);
+      const doors = make("button", { type: "button", className: "orbit-switch", role: "switch", textContent: "Open doors" });
+      doors.append(make("i"));
+      doors.addEventListener("click", () => view instanceof PlanView && view.openDoors(view.doors.size ? [] : view.allDoors));
       const side = make("div", { className: "side" });
-      side.append(floors, steps);
+      side.append(floors, doors, steps);
       tools.replaceChildren(segments, view instanceof SpaceView ? view.tools : side);
 
       this.refresh = () => {
+        doors.setAttribute("aria-checked", String(view.doors.size !== 0));
         for (const [style, button] of lookButtons) pressed(button, style === view.style);
         for (const [id, button] of floorButtons) button.setAttribute("aria-current", String(id === view.floor));
       };

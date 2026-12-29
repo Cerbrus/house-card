@@ -39,14 +39,18 @@ const HOLD_MS = 500;
 const DOUBLE_MS = 250;
 const ROOM_NAME_HEIGHT = 200;
 const UNAVAILABLE = new Set(["unavailable", "unknown"]);
+const BADGE = { size: 34, smallest: 16 };
+const LABEL = { size: 12, smallest: 9 };
+const ROOM = { size: 14, smallest: 9 };
+const PHONE = "(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)";
+const PHONE_FACTOR = 2;
 
 export const DEVICES_STYLE = `
 .devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --badge: 34px; }
-@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) { .devices { --badge: 52px; --label: 15px; } .devices .room { font-size: 20px; } }
 .badge { position: absolute; left: 0; top: 0; width: var(--badge); height: var(--badge); margin: calc(var(--badge) / -2); padding: 0; border: 2px solid var(--card-background-color, #fff); border-radius: 50%; display: grid; place-items: center; background: var(--tone, color-mix(in srgb, var(--primary-text-color) 12%, var(--card-background-color, #fff))); color: #fff; font: 700 13px sans-serif; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--badge) * 0.56); transition: scale 0.1s; }
 .badge:not([toned]) { color: var(--primary-text-color); }
-.badge[inert] { cursor: default; }
-.badge:active:not([inert]) { scale: 0.92; }
+.badge[idle] { pointer-events: none; }
+.badge:active { scale: 0.92; }
 .badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
 .badge[dim] { opacity: 0.5; }
 .badge .label { position: absolute; left: calc(100% + 6px); top: 50%; translate: 0 -50%; transform-origin: calc(var(--badge) / -2 - 6px) 50%; padding: 2px 7px; border-radius: 9px; white-space: nowrap; font: 500 var(--label, 12px) sans-serif; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
@@ -55,7 +59,7 @@ export const DEVICES_STYLE = `
 .badge .label[angled] { rotate: -32deg; }
 .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .stop:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
-.room { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 13px var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--primary-text-color) 72%, transparent); text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); will-change: translate; }`;
+.room { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 var(--room, 13px) var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--primary-text-color) 72%, transparent); text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); will-change: translate; }`;
 
 const overlap = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
@@ -121,7 +125,7 @@ export class DeviceLayer {
         el.append(icon, value, label);
         el.dataset.id = badge.id;
         const control = controlOf(el, hass, badge, badge.entity, defaultTap(badge.entity));
-        el.toggleAttribute("inert", !control);
+        el.toggleAttribute("idle", !control);
         if (!control) el.tabIndex = -1;
         const marker: Marker = { badge, floor: floor.id, el, icon, value, label, at: [badge.x, badge.y, base + (badge.elevation?.from ?? 0)], ...(control && { control }) };
         this.listen(marker);
@@ -181,6 +185,14 @@ export class DeviceLayer {
       if (label.textContent !== text) label.textContent = text;
       el.setAttribute("aria-label", [badge.name, text !== badge.name ? text : ""].filter((part) => part).join(", "));
     }
+  }
+
+  resize(scale: number) {
+    const factor = scale * (matchMedia(PHONE).matches ? PHONE_FACTOR : 1);
+    const fitted = ({ size, smallest }: { size: number; smallest: number }) => `${Math.max(smallest, Math.min(size, size * factor)).toFixed(1)}px`;
+    this.el.style.setProperty("--badge", fitted(BADGE));
+    this.el.style.setProperty("--label", fitted(LABEL));
+    this.el.style.setProperty("--room", fitted(ROOM));
   }
 
   place({ project, seen, mode }: Placement) {

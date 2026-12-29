@@ -56,6 +56,8 @@ for (const { name, config, files } of CASES.filter((one) => !one.init)) {
     await shoot("example-first");
     await stage.press("Ground");
     await shoot("example-ground");
+    await stage.tap(330, 230);
+    await shoot("example-door-open");
     await stage.tap(575, 330);
     await shoot("example-living-room");
     await stage.press("Reset view");

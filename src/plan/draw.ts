@@ -60,6 +60,12 @@ export function drawPlan(ctx: CanvasRenderingContext2D, plan: Plan, style: PlanS
     trace(ctx, leaf, false);
     ctx.stroke();
   }
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = css(ink, 0.45);
+  for (const arc of plan.arcs) {
+    trace(ctx, arc, false);
+    ctx.stroke();
+  }
   for (const shutter of plan.shutters) {
     ctx.strokeStyle = css(outline ? ink : SHUTTER);
     ctx.lineWidth = 4;

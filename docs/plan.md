@@ -41,6 +41,7 @@ State after step 7: a ticked line is built. Most are covered by the text check, 
 - [x] While zoomed: drag moves the drawing, Ctrl with the wheel and a pinch zoom about the pointer. A plain wheel on the whole plan scrolls the page.
 - [ ] One finger on the whole plan scrolls the page. **Differs**: the map takes every touch, since it fills the page and there is nothing to scroll to.
 - [x] Tap and hold on badges, on furniture with an entity and on windows with a shutter, as in 3D.
+- [x] **New**, an idea of the owner: a tap on a door opens and closes it in 2D as well, drawn with its leaf turned and an arc, and 2D has the Open doors switch too. The open doors are the same ones as in 3D and are remembered. Reset view closes them.
 - [x] Zooming must be smooth in Firefox beside the sidebar of Home Assistant. The new card draws on a canvas. Measured by the HomeAssistant agent in the installed Firefox: 23 to 26 frames per zoom of a room, the longest gap 17 to 25 ms, where the current map had gaps up to 67 ms.
 
 ### Controls

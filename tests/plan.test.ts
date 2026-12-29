@@ -89,6 +89,11 @@ describe("the plan of a floor", () => {
     expect(steps("first")[0]).toBe(0.08);
     expect(steps("first")[13]).toBe(1);
     expect(planOf(loaded, "first", {}, theme).shapes).toHaveLength(15);
+    const lower = structuredClone(example.house);
+    lower.floors[0]!.furniture![0]!.height3d = 245;
+    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(15);
+    lower.floors[0]!.furniture![0]!.height3d = 120;
+    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(1);
   });
 
   it("draws low furniture first, and leaves out what hangs on the outside", () => {
@@ -118,8 +123,15 @@ describe("the plan of a floor", () => {
     expect(running(undefined)).toBe(false);
   });
 
-  it("has every door once, drawn closed", () => {
+  it("has every door once, drawn closed, and open with an arc when asked", () => {
     const plan = planOf(loaded, "ground", {}, theme);
+    const open = planOf(loaded, "ground", {}, theme, new Set(["hall-door"]));
+    expect(plan.doors).toEqual(["front-door", "hall-door"]);
+    expect(plan.arcs).toEqual([]);
+    expect(open.arcs).toHaveLength(1);
+    const [pivot, tip] = open.leaves.find((leaf) => !plan.leaves.some((closed) => JSON.stringify(closed) === JSON.stringify(leaf)))!;
+    expect(Math.round(Math.hypot(tip[0] - pivot[0], tip[1] - pivot[1]))).toBe(83);
+    expect(Math.round(Math.abs(tip[0] - pivot[0]))).toBe(83);
     expect(plan.leaves).toHaveLength(2);
     expect(plan.panes).toHaveLength(2);
   });

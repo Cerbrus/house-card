@@ -24,6 +24,15 @@ const ROOM_MARGIN = 30;
 const NAME_SIZE = 14;
 
 const within = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+const DOORS_KEY = () => `house-card-doors:${location.pathname}`;
+const storedDoors = (): string[] => {
+  try {
+    const doors: unknown = JSON.parse(localStorage.getItem(DOORS_KEY()) ?? "[]");
+    return Array.isArray(doors) ? doors.filter((door) => typeof door === "string") : [];
+  } catch {
+    return [];
+  }
+};
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const PLAN_STYLE = `
@@ -42,6 +51,7 @@ export class PlanView {
   room: string | undefined;
   resolve: (pick: { kind: "furniture" | "opening"; ref: { id: string } }, floor: string) => Control | undefined = () => undefined;
   onDraw: () => void = () => {};
+  doors: Set<string>;
   private waiting: ReturnType<typeof setTimeout> | undefined;
   private canvas = document.createElement("canvas");
   private names = Object.assign(document.createElement("div"), { className: "names" });
@@ -66,6 +76,7 @@ export class PlanView {
     this.changed = changed;
     const storeys = this.storeys;
     this.floor = (storeys.find(({ id }) => id === floor) ?? storeys[0] ?? loaded.house.floors[0]!).id;
+    this.doors = new Set(storedDoors());
     this.el.append(this.canvas, this.names);
     this.camera = this.home();
     this.el.addEventListener("pointerdown", (ev) => this.pointerdown(ev));
@@ -167,6 +178,17 @@ export class PlanView {
     this.changed();
   }
 
+  get allDoors() {
+    return this.loaded.house.floors.flatMap(({ openings = [] }) => openings).filter(({ type, swing, slide }) => type === "door" && (swing || slide !== undefined)).map(({ id }) => id);
+  }
+
+  openDoors(doors: Iterable<string>) {
+    this.doors = new Set(doors);
+    localStorage.setItem(DOORS_KEY(), JSON.stringify([...this.doors]));
+    this.build();
+    this.changed();
+  }
+
   zoomBy(steps: number) {
     this.glide({ ...this.goal, zoom: within(this.goal.zoom * ZOOM_STEP ** steps, ...ZOOM_RANGE) });
   }
@@ -174,12 +196,13 @@ export class PlanView {
   reset() {
     this.room = undefined;
     this.before = undefined;
+    if (this.doors.size) this.openDoors([]);
     this.glide(this.home());
     this.changed();
   }
 
   private build() {
-    this.plan = planOf(this.loaded, this.floor, this.states, this.colours);
+    this.plan = planOf(this.loaded, this.floor, this.states, this.colours, this.doors);
     const wanted = new Map(this.plan.rooms.map((room) => [room.id, room.name]));
     for (const [id, label] of this.labels) {
       if (wanted.get(id) === label.textContent) continue;
@@ -299,7 +322,8 @@ export class PlanView {
       if (control) return control;
     }
     for (const { id, ring } of this.plan.openings) {
-      if (inside(ring, x, y)) return this.resolve({ kind: "opening", ref: { id } }, this.floor);
+      if (!inside(ring, x, y)) continue;
+      return this.resolve({ kind: "opening", ref: { id } }, this.floor) ?? (this.plan.doors.includes(id) ? { run: () => this.openDoors(this.doors.has(id) ? [...this.doors].filter((open) => open !== id) : [...this.doors, id]) } : undefined);
     }
     return undefined;
   }
