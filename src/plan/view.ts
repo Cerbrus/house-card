@@ -14,7 +14,9 @@ const ZOOM_RANGE: [number, number] = [1, 10];
 const ZOOM_STEP = 1.5;
 const GLIDE_MS = 400;
 const THRESHOLD = 6;
-const PADDING = 8;
+const MARGIN = { left: 8, top: 8, right: 76, bottom: 60 };
+const NARROW = 600;
+const SHEET: Theme = { paper: [255, 255, 255], ink: [33, 37, 41] };
 const ROOM_MARGIN = 30;
 const NAME_SIZE = 14;
 
@@ -27,6 +29,7 @@ export const PLAN_STYLE = `
 .plan.zoomed { cursor: grab; }
 .plan.dragging { cursor: grabbing; }
 .plan .names { position: absolute; inset: 0; pointer-events: none; }
+.plan.outline { --plan-paper: #fff; --plan-ink: #212529; background: #fff; }
 .plan .name { position: absolute; left: 0; top: 0; white-space: nowrap; font: 700 var(--name-size, 13px) var(--ha-font-family-body, Roboto, sans-serif); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--plan-ink) 72%, transparent); text-shadow: 0 0 3px var(--plan-paper), 0 0 3px var(--plan-paper); will-change: translate; }`;
 
 export class PlanView {
@@ -92,7 +95,22 @@ export class PlanView {
   private get fit() {
     const [w, h] = this.size;
     const [wide, tall] = this.extent;
-    return Math.max(0.01, Math.min((w - 2 * PADDING) / wide, (h - 2 * PADDING) / tall));
+    const { left, top, right, bottom } = this.margin;
+    return Math.max(0.01, Math.min((w - left - right) / wide, (h - top - bottom) / tall));
+  }
+
+  private get margin() {
+    return this.size[0] <= NARROW ? { ...MARGIN, top: MARGIN.bottom, bottom: MARGIN.top } : MARGIN;
+  }
+
+  private get middle(): Point {
+    const [w, h] = this.size;
+    const { left, top, right, bottom } = this.margin;
+    return [(left + w - right) / 2, (top + h - bottom) / 2];
+  }
+
+  private get colours(): Theme {
+    return this.style === "outline" ? SHEET : this.theme;
   }
 
   private home(): Camera {
@@ -113,12 +131,12 @@ export class PlanView {
   project(point: Point, camera = this.camera): Point {
     const [x, y] = this.turned(point);
     const scale = this.fit * camera.zoom;
-    return [this.size[0] / 2 + (x - camera.x) * scale, this.size[1] / 2 + (y - camera.y) * scale];
+    return [this.middle[0] + (x - camera.x) * scale, this.middle[1] + (y - camera.y) * scale];
   }
 
   private unproject([left, top]: Point): Point {
     const scale = this.fit * this.camera.zoom;
-    return this.unturned([this.camera.x + (left - this.size[0] / 2) / scale, this.camera.y + (top - this.size[1] / 2) / scale]);
+    return this.unturned([this.camera.x + (left - this.middle[0]) / scale, this.camera.y + (top - this.middle[1]) / scale]);
   }
 
   setStates(states: States) {
@@ -128,7 +146,8 @@ export class PlanView {
 
   setStyle(style: PlanStyle) {
     this.style = style;
-    this.schedule();
+    this.el.classList.toggle("outline", style === "outline");
+    this.build();
     this.changed();
   }
 
@@ -154,7 +173,7 @@ export class PlanView {
   }
 
   private build() {
-    this.plan = planOf(this.loaded, this.floor, this.states, this.theme);
+    this.plan = planOf(this.loaded, this.floor, this.states, this.colours);
     const wanted = new Map(this.plan.rooms.map((room) => [room.id, room.name]));
     for (const [id, label] of this.labels) {
       if (wanted.get(id) === label.textContent) continue;
@@ -207,7 +226,7 @@ export class PlanView {
     const [ax, ay] = this.project([1, 0]).map((v) => v * ratio) as Point;
     const [bx, by] = this.project([0, 1]).map((v) => v * ratio) as Point;
     ctx.setTransform(ax - ox, ay - oy, bx - ox, by - oy, ox, oy);
-    drawPlan(ctx, this.plan, this.style, this.theme);
+    drawPlan(ctx, this.plan, this.style, this.colours);
     this.el.style.setProperty("--name-size", `${within(NAME_SIZE * this.fit, 9, 18).toFixed(1)}px`);
     for (const room of this.plan.rooms) {
       const label = this.labels.get(room.id);
@@ -255,7 +274,7 @@ export class PlanView {
     const zoom = within(this.camera.zoom * factor, ...ZOOM_RANGE);
     const before = this.fit * this.camera.zoom;
     const after = this.fit * zoom;
-    const [dx, dy] = [left - this.size[0] / 2, top - this.size[1] / 2];
+    const [dx, dy] = [left - this.middle[0], top - this.middle[1]];
     this.camera = this.clamp({ x: this.camera.x + dx / before - dx / after, y: this.camera.y + dy / before - dy / after, zoom });
     if (zoom <= 1.001) this.camera = this.home();
   }

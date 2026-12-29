@@ -2,7 +2,7 @@
 
 A Home Assistant dashboard card that shows a house in 3D and 2D, with its devices on it. No editor: the house and its furniture are JSON files.
 
-In preparation: the card loads a house, checks it and draws it in 2D, with floors, zoom to a room and two styles. 3D, badges and actions follow. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
+In preparation: the card loads a house, checks it and draws it in 2D and in 3D, with floors and styles; in 3D it turns and zooms. The other 3D controls, badges and actions follow. Start with [docs/handoff.md](docs/handoff.md), then [docs/plan.md](docs/plan.md); the decisions are in [docs/adr/](docs/adr/), the files of a house in [docs/format.md](docs/format.md).
 
 ## Working on it
 
@@ -16,6 +16,7 @@ Needs Node.js 24, and Python 3 for models that are scripts. Once: `npm install` 
 | `npm test` | Unit tests |
 | `npm run check` | Opens the card on a page shaped like Home Assistant, in a headless browser, and compares what it shows with `tools/check.txt`. After an intended change: `npm run check -- --update` |
 | `npm run shots` | Pictures of the same cases in `build/shots/`; add `-- firefox` for Firefox. With `-- --house <result folder> --out <folder>` it draws every floor of any built house, and `--states <file>` gives it entity states |
+| `npm run compare -- --house <result folder> --old <folder> --out <folder>` | Draws the 3D views listed in `<old>/shots.json` and compares each with the old picture of the same name, pixel by pixel, into a page with old, new and difference |
 | `npm run perf` | Measures the 2D zoom at 2880 x 1800: frames, the longest gap between two, and the time to draw a floor. Add `-- firefox`, and `--house <result folder> --room <x,y>` for another house |
 
 | `npm run house -- <source folder> <result folder>` | Combines a source folder into the three files the card reads, or lists what is wrong |

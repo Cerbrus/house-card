@@ -21,7 +21,7 @@ const PAGE = `<!doctype html>
   customElements.define("ha-card", class extends HTMLElement {
     constructor() {
       super();
-      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: block; overflow: hidden; border-radius: 12px; border: 1px solid var(--divider-color); background: var(--card-background-color); }</style><slot></slot>';
+      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: block; overflow: hidden; border-radius: 12px; border: var(--ha-card-border-width, 1px) solid var(--divider-color); background: var(--card-background-color); }</style><slot></slot>';
     }
   });
   customElements.define("ha-icon", class extends HTMLElement {
@@ -53,7 +53,7 @@ export interface StageOptions {
 }
 
 export async function open({ width = 1310, height = 760, engine = "chromium", files = {}, house, scale = 1 }: StageOptions = {}): Promise<Stage> {
-  const browser = await (engine === "firefox" ? firefox : chromium).launch();
+  const browser = await (engine === "firefox" ? firefox.launch({ firefoxUserPrefs: { "widget.windows.window_occlusion_tracking.enabled": false, "privacy.reduceTimerPrecision": false } }) : chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"] }));
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -79,8 +79,13 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
       const card = document.createElement("house-card") as HTMLElement & { setConfig(config: object): void };
       card.setConfig(config);
       document.querySelector("section")!.replaceChildren(card);
-      const states = (window as unknown as { states?: object }).states;
-      if (states) (card as unknown as { hass: object }).hass = { states };
+      const { states, hass, cardSize } = window as unknown as { states?: object; hass?: object; cardSize?: [number, number] };
+      if (cardSize) {
+        card.style.width = `${cardSize[0]}px`;
+        card.style.setProperty("--house-card-height", `${cardSize[1]}px`);
+        card.style.setProperty("--ha-card-border-width", "0px");
+      }
+      if (hass ?? states) (card as unknown as { hass: object }).hass = hass ?? { states };
     }, config);
     await page.waitForFunction(() => !document.querySelector("house-card")!.shadowRoot!.querySelector("ha-card.loading"));
   };

@@ -48,6 +48,17 @@ for (const { name, config, files } of CASES) {
     await stage.press("Reset view");
     await stage.press("Outline");
     await shoot("example-outline");
+    await stage.press("3D");
+    await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 60000 });
+    for (const style of ["Solid", "Transparent", "Outline", "Wireframe"]) {
+      await stage.press(style);
+      await stage.page.waitForTimeout(800);
+      await shoot(`example-3d-${style.toLowerCase()}`);
+    }
+    await stage.press("Solid");
+    await stage.press("Roof");
+    await stage.page.waitForTimeout(800);
+    await shoot("example-3d-roof");
   } else await shoot(name);
   await stage.browser.close();
 }

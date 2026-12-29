@@ -20,3 +20,7 @@ Everything in this repo is TypeScript. The renderer is converted while it is tak
 
 - Taking over the renderer changes every file, so a difference can slip in. The picture comparison per floor and style, and the behaviour check, have to pass before the port counts as done.
 - The types of the format and the JSON Schemas describe the same thing and must come from one source.
+
+## State after step 4
+
+The renderer (`src/render/`, taken from `tools/house-map/src` of the HomeAssistant repo at commit 213fcf4) was moved without changing a line of its drawing code, so that the pictures could be compared first: 24 views of a real house are equal in every pixel. Its files are TypeScript files that the compiler does not check yet (`@ts-nocheck`), and it still gets the house in the shape of the old card, made by `src/space/legacy.ts`. Typing it, and letting it read the format directly, is done file by file with the picture comparison as the guard.

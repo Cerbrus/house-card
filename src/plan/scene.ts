@@ -43,7 +43,6 @@ export interface Plan {
   shapes: Shape[];
   walls: Point[][];
   leaves: [Point, Point][];
-  arcs: Point[][];
   panes: [Point, Point][];
   shutters: Shutter[];
 }
@@ -51,19 +50,14 @@ export interface Plan {
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
-const ARC_STEPS = 12;
 const SLATS = 6;
-const RAD = Math.PI / 180;
 
 const activity = (entity: EntityState | undefined) => (entity?.attributes.hvac_action as string | undefined) ?? entity?.state;
 export const running = (entity: EntityState | undefined) => entity !== undefined && !IDLE.has(activity(entity) ?? "off");
 
 const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
 
-function shutterOf(ends: [Point, Point], normal: Point, offset: number, closed: number): Shutter {
-  const towards = normal[1] < 0 ? -1 : 1;
-  const shift = ([x, y]: Point): Point => [x + normal[0] * towards * offset, y + normal[1] * towards * offset];
-  const [from, to] = [shift(ends[0]), shift(ends[1])];
+function shutterOf([from, to]: [Point, Point], normal: Point, closed: number): Shutter {
   const count = Math.round(closed * SLATS);
   const slats = Array.from({ length: count }, (_, at): [Point, Point] => {
     const share = (at + 1) / (count + 1);
@@ -121,7 +115,6 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
 
   const cuts = (floor.walls ?? []).map((wall) => cutsOf(wall, floor.openings ?? []));
   const leaves: [Point, Point][] = [];
-  const arcs: Point[][] = [];
   const panes: [Point, Point][] = [];
   const shutters: Shutter[] = [];
   const seen = new Set<string>();
@@ -136,21 +129,10 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
         if (state) {
           const position = state.attributes.current_position;
           const closed = typeof position === "number" ? 1 - position / 100 : state.state === "closed" ? 1 : 0;
-          shutters.push(shutterOf(ends, normal, opening.shutterOffset ?? 0, Math.min(1, Math.max(0, closed))));
+          shutters.push(shutterOf(ends, normal, Math.min(1, Math.max(0, closed))));
         }
-      } else if (opening.type === "door" && opening.swing) {
-        const { hinge, side, turn = 90 } = opening.swing;
-        const [pivot, free] = hinge > 0 ? [ends[1], ends[0]] : [ends[0], ends[1]];
-        const start = Math.atan2(free[1] - pivot[1], free[0] - pivot[0]);
-        const sweep = turn * RAD * (Math.sign((free[0] - pivot[0]) * normal[1] * side - (free[1] - pivot[1]) * normal[0] * side) || 1);
-        const arc = Array.from({ length: ARC_STEPS + 1 }, (_, step): Point => {
-          const angle = start + (sweep * step) / ARC_STEPS;
-          return [pivot[0] + Math.cos(angle) * opening.length, pivot[1] + Math.sin(angle) * opening.length];
-        });
-        arcs.push(arc);
-        leaves.push([pivot, arc.at(-1)!]);
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, arcs, panes, shutters };
+  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, panes, shutters };
 }

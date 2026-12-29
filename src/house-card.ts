@@ -1,20 +1,24 @@
 import { type CardConfig, cardConfig } from "./config.ts";
 import { type Loaded, Unreadable, load } from "./load.ts";
-import type { PlanStyle } from "./plan/draw.ts";
 import type { States } from "./plan/scene.ts";
 import { PLAN_STYLE, PlanView } from "./plan/view.ts";
+import { SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
 
 interface Hass {
   states?: States;
+  config?: { latitude?: number; longitude?: number };
 }
 
+type Mode = "2d" | "3d";
+
 const TAG = "house-card";
-const STYLES: [PlanStyle, string][] = [["normal", "Normal"], ["outline", "Outline"]];
+const PLAN_STYLES: [string, string][] = [["normal", "Normal"], ["outline", "Outline"]];
+const SPACE_STYLES: [string, string][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wireframe"]];
 const STYLE = `
 :host { display: block; }
-ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 16px); min-height: 240px; --step: 34px; --name: 12px; }
+ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: var(--house-card-height, calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 16px)); min-height: 240px; --step: 34px; --name: 12px; }
 ha-card.loading, ha-card.failed { height: auto; min-height: 0; padding: 16px; }
 h2 { margin: 0 0 8px; font: 500 18px sans-serif; }
 p, li { font: 14px/1.5 sans-serif; margin: 0; }
@@ -42,7 +46,9 @@ ul { margin: 0; padding-left: 20px; }
   .side { justify-content: flex-end; }
 }
 .stage { position: absolute; inset: 0; container: card / inline-size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
-${PLAN_STYLE}`;
+.holder { position: absolute; inset: 0; }
+${PLAN_STYLE}
+${SPACE_STYLE}`;
 
 const make = <K extends keyof HTMLElementTagNameMap>(name: K, properties: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(name), properties);
 
@@ -57,7 +63,8 @@ class HouseCard extends HTMLElement {
   private state: State = { kind: "loading" };
   private attempt = 0;
   private card = document.createElement("ha-card");
-  private view?: PlanView;
+  private view?: PlanView | SpaceView;
+  private flatOnly = false;
   private refresh = () => {};
   private known?: Hass;
 
@@ -74,7 +81,9 @@ class HouseCard extends HTMLElement {
   set hass(hass: Hass | undefined) {
     const changed = hass?.states !== this.known?.states;
     this.known = hass;
-    if (changed) this.view?.setStates(hass?.states ?? {});
+    if (!changed) return;
+    if (this.view instanceof SpaceView) this.view.setStates(hass?.states ?? {}, hass?.config ?? {});
+    else this.view?.setStates(hass?.states ?? {});
   }
 
   get hass() {
@@ -88,8 +97,10 @@ class HouseCard extends HTMLElement {
   probe() {
     const { view, state } = this;
     if (!view) return { state: state.kind };
+    if (view instanceof SpaceView) return { state: state.kind, view: "3d", floor: view.floor, style: view.style, ready: view.ready, camera: [view.camera.turn, view.camera.tilt, view.camera.zoom, ...view.camera.target].map((value) => Math.round(value * 10) / 10) };
     return {
       state: state.kind,
+      view: "2d",
       floor: view.floor,
       style: view.style,
       room: view.room ?? null,
@@ -102,10 +113,27 @@ class HouseCard extends HTMLElement {
     this.view?.redraw();
   }
 
+  picture() {
+    this.view?.redraw();
+    return this.card.querySelector("canvas")?.toDataURL("image/png") ?? "";
+  }
+
   locate(x: number, y: number): [number, number] {
-    const box = this.view!.el.getBoundingClientRect();
-    const [left, top] = this.view!.project([x, y]);
+    const { view } = this;
+    if (!(view instanceof PlanView)) return [0, 0];
+    const box = view.el.getBoundingClientRect();
+    const [left, top] = view.project([x, y]);
     return [box.left + left, box.top + top];
+  }
+
+  pose(pose: Partial<Pose> & { time?: string | null; lighting?: boolean; lower?: boolean }) {
+    const { view } = this;
+    if (!(view instanceof SpaceView)) return;
+    const { time, lighting, lower, ...camera } = pose;
+    if (time !== undefined) view.moment = time === null ? undefined : new Date(time);
+    if (lighting !== undefined) view.bright = lighting;
+    if (lower !== undefined) view.lower = lower;
+    view.pose(camera);
   }
 
   private async read(config: CardConfig) {
@@ -134,52 +162,80 @@ class HouseCard extends HTMLElement {
   }
 
   private mount(loaded: Loaded) {
-    const view = new PlanView(loaded, this.config?.floor ?? loaded.house.floor, () => this.refresh());
-    this.view = view;
-    view.setStates(this.known?.states ?? {});
-
-    const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
-    const flat = make("button", { type: "button", textContent: "2D" });
-    const solid = make("button", { type: "button", textContent: "3D", disabled: true, title: "3D comes in a later step" });
-    pressed(flat, true);
-    pressed(solid, false);
-    const views = make("div", { className: "segment", role: "group", ariaLabel: "View" });
-    views.append(flat, solid);
-    const looks = make("div", { className: "segment", role: "group", ariaLabel: "Appearance" });
-    const lookButtons = STYLES.map(([style, name]) => {
-      const button = make("button", { type: "button", textContent: name });
-      button.addEventListener("click", () => view.setStyle(style));
-      return [style, button] as const;
-    });
-    looks.append(...lookButtons.map(([, button]) => button));
-    const segments = make("div", { className: "segments" });
-    segments.append(views, looks);
-
-    const floors = make("div", { className: "floors", role: "group", ariaLabel: "Select floor" });
-    const floorButtons = view.storeys.map((floor) => {
-      const button = make("button", { type: "button", textContent: floor.short ?? floor.name });
-      button.addEventListener("click", () => view.setFloor(floor.id));
-      return [floor.id, button] as const;
-    });
-    floors.append(...floorButtons.map(([, button]) => button));
-    const steps = make("div", { className: "steps" });
-    const [closer, further, home] = [icon("plus", "Zoom in"), icon("minus", "Zoom out"), icon("home-outline", "Reset view")];
-    closer.addEventListener("click", () => view.zoomBy(1));
-    further.addEventListener("click", () => view.zoomBy(-1));
-    home.addEventListener("click", () => view.reset());
-    steps.append(closer, further, home);
-    const side = make("div", { className: "side" });
-    side.append(floors, steps);
-
-    const tools = make("div", { className: "tools" });
-    tools.append(segments, side);
     const stage = make("div", { className: "stage" });
-    stage.append(view.el, tools);
-    this.refresh = () => {
-      for (const [style, button] of lookButtons) pressed(button, style === view.style);
-      for (const [id, button] of floorButtons) button.setAttribute("aria-current", String(id === view.floor));
+    const tools = make("div", { className: "tools" });
+    const holder = make("div", { className: "holder" });
+    stage.append(holder, tools);
+    const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
+    const states = () => this.known?.states ?? {};
+    const place = () => this.known?.config ?? {};
+
+    const open = (mode: Mode, floor: string | undefined) => {
+      this.view?.disconnect();
+      const refresh = () => this.refresh();
+      let view: PlanView | SpaceView;
+      if (mode === "3d") {
+        try {
+          view = new SpaceView(loaded, floor, refresh);
+        } catch (error) {
+          console.warn(`House card: 3D is switched off, 2D is shown. ${error instanceof Error ? (error.stack ?? error.message) : error}`);
+          this.flatOnly = true;
+          view = new PlanView(loaded, floor, refresh);
+        }
+      } else view = new PlanView(loaded, floor, refresh);
+      this.view = view;
+      if (view instanceof SpaceView) view.setStates(states(), place());
+      else view.setStates(states());
+      holder.replaceChildren(view.el);
+
+      const views = make("div", { className: "segment", role: "group", ariaLabel: "View" });
+      const modes = (["2d", "3d"] as const).map((name) => {
+        const button = make("button", { type: "button", textContent: name.toUpperCase(), disabled: name === "3d" && this.flatOnly });
+        pressed(button, (view instanceof SpaceView) === (name === "3d"));
+        button.addEventListener("click", () => {
+          if ((view instanceof SpaceView) === (name === "3d")) return;
+          const storeys = loaded.house.floors.filter(({ whole }) => !whole);
+          const whole = loaded.house.floors.find(({ id }) => id === view.floor)?.whole;
+          open(name, whole ? storeys.at(-1)?.id : view.floor);
+        });
+        return button;
+      });
+      views.append(...modes);
+      const looks = make("div", { className: "segment", role: "group", ariaLabel: "Appearance" });
+      const lookButtons = (view instanceof SpaceView ? SPACE_STYLES : PLAN_STYLES).map(([style, name]) => {
+        const button = make("button", { type: "button", textContent: name });
+        button.addEventListener("click", () => (view as { setStyle(style: string): void }).setStyle(style));
+        return [style, button] as const;
+      });
+      looks.append(...lookButtons.map(([, button]) => button));
+      const segments = make("div", { className: "segments" });
+      segments.append(views, looks);
+
+      const floors = make("div", { className: "floors", role: "group", ariaLabel: "Select floor" });
+      const shown = view instanceof SpaceView ? loaded.house.floors : loaded.house.floors.filter(({ whole }) => !whole);
+      const floorButtons = shown.map((floor) => {
+        const button = make("button", { type: "button", textContent: floor.short ?? floor.name });
+        button.addEventListener("click", () => view.setFloor(floor.id));
+        return [floor.id, button] as const;
+      });
+      floors.append(...floorButtons.map(([, button]) => button));
+      const steps = make("div", { className: "steps" });
+      const [closer, further, home] = [icon("plus", "Zoom in"), icon("minus", "Zoom out"), icon("home-outline", "Reset view")];
+      closer.addEventListener("click", () => view.zoomBy(1));
+      further.addEventListener("click", () => view.zoomBy(-1));
+      home.addEventListener("click", () => view.reset());
+      steps.append(closer, further, home);
+      const side = make("div", { className: "side" });
+      side.append(floors, steps);
+      tools.replaceChildren(segments, side);
+
+      this.refresh = () => {
+        for (const [style, button] of lookButtons) pressed(button, style === view.style);
+        for (const [id, button] of floorButtons) button.setAttribute("aria-current", String(id === view.floor));
+      };
+      this.refresh();
     };
-    this.refresh();
+    open("2d", this.config?.floor ?? loaded.house.floor);
     this.card.replaceChildren(stage);
   }
 }

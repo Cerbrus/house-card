@@ -28,6 +28,17 @@ for (const { name, config, files } of CASES) {
     await note("Outline and Zoom in");
     await stage.press("Reset view");
     await note("Reset view");
+    await stage.press("3D");
+    await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 120000 });
+    await note("3D");
+    await stage.press("Roof");
+    await stage.press("Transparent");
+    await note("Roof and Transparent");
+    await stage.press("First");
+    await stage.press("Reset view");
+    await note("First and Reset view");
+    await stage.press("2D");
+    await note("back to 2D");
   } else lines.push(await stage.text());
   lines.push(`errors: ${stage.errors.filter((error) => !/404/.test(error)).join(" | ") || "none"}`, "");
   await stage.browser.close();

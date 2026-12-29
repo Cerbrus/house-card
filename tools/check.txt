@@ -1,11 +1,15 @@
 ## example
-opens: {"state":"ready","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
-tap on the bedroom: {"state":"ready","floor":"first","style":"normal","room":"bedroom","zoom":1.07,"names":["Landing","Bedroom"]}
-tap on it again: {"state":"ready","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
-landing zoomed, then the ground floor: {"state":"ready","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"]}
-living room zoomed, then Escape: {"state":"ready","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"]}
-Outline and Zoom in: {"state":"ready","floor":"ground","style":"outline","room":null,"zoom":1.5,"names":["Hall","Living room"]}
-Reset view: {"state":"ready","floor":"ground","style":"outline","room":null,"zoom":1,"names":["Hall","Living room"]}
+opens: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
+tap on the bedroom: {"state":"ready","view":"2d","floor":"first","style":"normal","room":"bedroom","zoom":1.16,"names":["Landing","Bedroom"]}
+tap on it again: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
+landing zoomed, then the ground floor: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"]}
+living room zoomed, then Escape: {"state":"ready","view":"2d","floor":"ground","style":"normal","room":null,"zoom":1,"names":["Hall","Living room"]}
+Outline and Zoom in: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1.5,"names":["Hall","Living room"]}
+Reset view: {"state":"ready","view":"2d","floor":"ground","style":"outline","room":null,"zoom":1,"names":["Hall","Living room"]}
+3D: {"state":"ready","view":"3d","floor":"ground","style":"solid","ready":true,"camera":[0,35,1,430,330,125.5]}
+Roof and Transparent: {"state":"ready","view":"3d","floor":"whole","style":"normal","ready":true,"camera":[0,35,1,430,330,275]}
+First and Reset view: {"state":"ready","view":"3d","floor":"first","style":"solid","ready":true,"camera":[0,35,1,430,330,307]}
+back to 2D: {"state":"ready","view":"2d","floor":"first","style":"normal","room":null,"zoom":1,"names":["Landing","Bedroom"]}
 errors: none
 
 ## broken

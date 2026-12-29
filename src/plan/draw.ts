@@ -8,7 +8,6 @@ const SHUTTER: Rgb = [47, 143, 224];
 const PIECE_LINE = 2;
 const LEAF_LINE = 2.5;
 const PANE_LINE = 1.5;
-const WALL_LINE = 1.5;
 
 function trace(ctx: CanvasRenderingContext2D, points: Point[], closed: boolean) {
   ctx.beginPath();
@@ -48,16 +47,8 @@ export function drawPlan(ctx: CanvasRenderingContext2D, plan: Plan, style: PlanS
     ring.forEach(([x, y], at) => (at ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
   }
-  if (outline) {
-    ctx.fillStyle = css(paper);
-    ctx.fill();
-    ctx.strokeStyle = css(ink);
-    ctx.lineWidth = WALL_LINE;
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = css(ink);
-    ctx.fill();
-  }
+  ctx.fillStyle = css(ink);
+  ctx.fill();
   ctx.strokeStyle = css(ink);
   ctx.lineWidth = PANE_LINE;
   for (const pane of plan.panes) {
@@ -69,15 +60,9 @@ export function drawPlan(ctx: CanvasRenderingContext2D, plan: Plan, style: PlanS
     trace(ctx, leaf, false);
     ctx.stroke();
   }
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = css(ink, 0.35);
-  for (const arc of plan.arcs) {
-    trace(ctx, arc, false);
-    ctx.stroke();
-  }
   for (const shutter of plan.shutters) {
-    ctx.strokeStyle = css(outline ? ink : SHUTTER, 0.35 + 0.65 * shutter.closed);
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = css(outline ? ink : SHUTTER);
+    ctx.lineWidth = 4;
     trace(ctx, shutter.line, false);
     ctx.stroke();
     ctx.strokeStyle = css(outline ? paper : [255, 255, 255]);

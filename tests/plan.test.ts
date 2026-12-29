@@ -109,6 +109,7 @@ describe("the plan of a floor", () => {
     expect(off.shutters).toEqual([]);
     expect(on.shutters[0]!.closed).toBe(0.75);
     expect(on.shutters[0]!.slats).toHaveLength(5);
+    expect(on.shutters[0]!.line.map(([, y]) => y)).toEqual([630, 630]);
   });
 
   it("counts heating as on by what it does", () => {
@@ -117,10 +118,9 @@ describe("the plan of a floor", () => {
     expect(running(undefined)).toBe(false);
   });
 
-  it("has every door once, with its leaf", () => {
+  it("has every door once, drawn closed", () => {
     const plan = planOf(loaded, "ground", {}, theme);
     expect(plan.leaves).toHaveLength(2);
-    expect(plan.arcs).toHaveLength(2);
     expect(plan.panes).toHaveLength(2);
   });
 });

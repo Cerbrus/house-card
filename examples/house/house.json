@@ -4,6 +4,7 @@
   "width": 860,
   "height": 660,
   "wallHeight": 250,
+  "wallOpacity": 0.35,
   "rotation": 0,
   "lighting": { "front": 180 },
   "floor": "ground",
