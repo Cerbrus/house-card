@@ -1,0 +1,22 @@
+# ADR-0004: All code is TypeScript, the taken-over renderer included
+
+- **Status:** Accepted
+- **Date:** 2026-12-29
+
+## Context
+
+The renderer that is taken over is about 4,600 lines of JavaScript. The new card reads a file format with many optional keys, where a misspelled key shows as a wrong picture instead of an error.
+
+## Decision
+
+Everything in this repo is TypeScript. The renderer is converted while it is taken over. No framework.
+
+## Alternatives considered
+
+- **TypeScript for new code, the renderer stays JavaScript until touched** (the recommendation): the 3D port would be a move without changes, at the price of an untyped half.
+- **All JavaScript**: as today, without checking of the format in the code.
+
+## Consequences
+
+- Taking over the renderer changes every file, so a difference can slip in. The picture comparison per floor and style, and the behaviour check, have to pass before the port counts as done.
+- The types of the format and the JSON Schemas describe the same thing and must come from one source.
