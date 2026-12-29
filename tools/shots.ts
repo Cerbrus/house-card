@@ -1,16 +1,53 @@
-import { mkdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, readFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { CASES, open } from "./stage.ts";
 
-const engine = process.argv[2] === "firefox" ? "firefox" : "chromium";
-const folder = new URL("../build/shots/", import.meta.url);
+const args = process.argv.slice(2);
+const option = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const engine = args.includes("firefox") ? "firefox" : "chromium";
+const house = option("--house");
+const folder = option("--out") ? pathToFileURL(`${option("--out")}/`) : new URL("../build/shots/", import.meta.url);
 mkdirSync(folder, { recursive: true });
+
+if (house) {
+  const { floors } = JSON.parse(readFileSync(`${house}/house.json`, "utf8")) as { floors: { id: string; name: string; short?: string; whole?: boolean }[] };
+  const states = option("--states") ? JSON.parse(readFileSync(option("--states")!, "utf8")) : undefined;
+  const stage = await open({ house, engine });
+  if (states) await stage.page.evaluate((states) => Object.assign(window, { states }), states);
+  await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" });
+  await stage.settle();
+  for (const style of ["Normal", "Outline"]) {
+    await stage.press(style);
+    for (const floor of floors.filter(({ whole }) => !whole)) {
+      await stage.press(floor.short ?? floor.name);
+      const path = fileURLToPath(new URL(`${floor.id}-${style.toLowerCase()}.png`, folder));
+      await stage.page.screenshot({ path });
+      console.log(path);
+    }
+  }
+  console.log(`errors: ${stage.errors.join(" | ") || "none"}`);
+  await stage.browser.close();
+  process.exit(0);
+}
 
 for (const { name, config, files } of CASES) {
   const stage = await open({ files, engine });
   await stage.show(config);
-  const path = fileURLToPath(new URL(`${name}.png`, folder));
-  await stage.page.screenshot({ path });
-  console.log(path);
+  const shoot = async (label: string) => {
+    const path = fileURLToPath(new URL(`${label}.png`, folder));
+    await stage.page.screenshot({ path });
+    console.log(path);
+  };
+  if (name === "example") {
+    await stage.settle();
+    await shoot("example-first");
+    await stage.press("Ground");
+    await shoot("example-ground");
+    await stage.tap(575, 330);
+    await shoot("example-living-room");
+    await stage.press("Reset view");
+    await stage.press("Outline");
+    await shoot("example-outline");
+  } else await shoot(name);
   await stage.browser.close();
 }

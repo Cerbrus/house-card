@@ -87,6 +87,9 @@
             "$ref": "#/$defs/symbolPart"
           },
           "minItems": 1
+        },
+        "stairs": {
+          "type": "boolean"
         }
       }
     },

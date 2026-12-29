@@ -1,8 +1,8 @@
 {
   "format": 1,
   "name": "Example house",
-  "width": 800,
-  "height": 600,
+  "width": 860,
+  "height": 660,
   "wallHeight": 250,
   "rotation": 0,
   "lighting": { "front": 180 },

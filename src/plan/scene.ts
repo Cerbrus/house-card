@@ -1,0 +1,156 @@
+import type { Floor, Furniture, Model } from "../format.ts";
+import type { Loaded } from "../load.ts";
+import { type Rgb, mix, rgb } from "./colour.ts";
+import { type Point, centroid, cutsOf, inside } from "./geometry.ts";
+import { outlinesOf, stepsOf, surfaceOf } from "./pieces.ts";
+
+export interface EntityState {
+  state: string;
+  attributes: Record<string, unknown>;
+}
+export type States = Record<string, EntityState | undefined>;
+
+export interface Theme {
+  paper: Rgb;
+  ink: Rgb;
+}
+
+export interface Shape {
+  points: Point[];
+  closed: boolean;
+  fill?: Rgb;
+  stroke: Rgb;
+  alpha: number;
+}
+
+export interface Room {
+  id: string;
+  name: string;
+  points: Point[];
+  centre: Point;
+  fill: Rgb;
+}
+
+export interface Shutter {
+  line: [Point, Point];
+  slats: [Point, Point][];
+  closed: number;
+}
+
+export interface Plan {
+  id: string;
+  rooms: Room[];
+  shapes: Shape[];
+  walls: Point[][];
+  leaves: [Point, Point][];
+  arcs: Point[][];
+  panes: [Point, Point][];
+  shutters: Shutter[];
+}
+
+const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
+const FILL_SHARE = 0.12;
+const FAINTEST = 0.08;
+const ARC_STEPS = 12;
+const SLATS = 6;
+const RAD = Math.PI / 180;
+
+const activity = (entity: EntityState | undefined) => (entity?.attributes.hvac_action as string | undefined) ?? entity?.state;
+export const running = (entity: EntityState | undefined) => entity !== undefined && !IDLE.has(activity(entity) ?? "off");
+
+const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
+
+function shutterOf(ends: [Point, Point], normal: Point, offset: number, closed: number): Shutter {
+  const towards = normal[1] < 0 ? -1 : 1;
+  const shift = ([x, y]: Point): Point => [x + normal[0] * towards * offset, y + normal[1] * towards * offset];
+  const [from, to] = [shift(ends[0]), shift(ends[1])];
+  const count = Math.round(closed * SLATS);
+  const slats = Array.from({ length: count }, (_, at): [Point, Point] => {
+    const share = (at + 1) / (count + 1);
+    const [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+    return [[x - normal[0] * 3, y - normal[1] * 3], [x + normal[0] * 3, y + normal[1] * 3]];
+  });
+  return { line: [from, to], slats, closed };
+}
+
+export function planOf({ house, models, devices }: Loaded, floorId: string, states: States, { paper }: Theme): Plan {
+  const storeys = storeysOf(house.floors);
+  const at = Math.max(0, storeys.findIndex(({ id }) => id === floorId));
+  const floor = storeys[at] ?? house.floors[0]!;
+  const bound = devices?.floors?.[floor.id];
+
+  const rooms: Room[] = (floor.areas ?? []).map((area) => {
+    const points = area.points.map(({ x, y }): Point => [x, y]);
+    return { id: area.id, name: area.name, points, centre: centroid(points), fill: mix(rgb(area.color), paper, area.opacity ?? 1) };
+  });
+  const groundAt = (x: number, y: number) => rooms.find(({ points }) => inside(points, x, y))?.fill ?? paper;
+
+  const shapes: (Shape & { level: number })[] = [];
+  const tinted = (piece: Furniture, own = floor.id) => {
+    const entity = devices?.floors?.[own]?.furniture?.[piece.id];
+    return rgb((entity && running(states[entity.entity]) && entity.activeColor) || piece.color || "#9e9e9e");
+  };
+  const stepped = (piece: Furniture, model: Model, own: string, upwards: boolean) => {
+    const steps = stepsOf(piece, model);
+    const stroke = tinted(piece, own);
+    const ground = groundAt(piece.x, piece.y);
+    steps.forEach((points, step) => {
+      const share = steps.length > 1 ? step / (steps.length - 1) : 0;
+      shapes.push({ points, closed: true, fill: mix(stroke, ground, FILL_SHARE), stroke, alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
+    });
+  };
+  for (const piece of floor.furniture ?? []) {
+    const model = models[piece.type];
+    if (!model || piece.outside) continue;
+    if (model.stairs) {
+      stepped(piece, model, floor.id, true);
+      continue;
+    }
+    const stroke = tinted(piece);
+    const fill = mix(stroke, groundAt(piece.x, piece.y), FILL_SHARE);
+    const level = surfaceOf(piece, model);
+    for (const outline of outlinesOf(piece, model)) shapes.push({ points: outline.points, closed: outline.closed, ...(outline.filled && { fill }), stroke, alpha: 1, level });
+  }
+  const below = storeys[at - 1];
+  for (const piece of below?.furniture ?? []) {
+    const model = models[piece.type];
+    const top = (piece.elevation?.from ?? 0) + (piece.height3d ?? model?.size.height ?? 0);
+    if (model?.stairs && !piece.outside && top >= (below?.storey ?? Infinity) - 1) stepped(piece, model, below!.id, false);
+  }
+  shapes.sort((a, b) => a.level - b.level);
+
+  const cuts = (floor.walls ?? []).map((wall) => cutsOf(wall, floor.openings ?? []));
+  const leaves: [Point, Point][] = [];
+  const arcs: Point[][] = [];
+  const panes: [Point, Point][] = [];
+  const shutters: Shutter[] = [];
+  const seen = new Set<string>();
+  for (const { holes } of cuts) {
+    for (const { opening, ends, normal } of holes) {
+      if (seen.has(opening.id)) continue;
+      seen.add(opening.id);
+      if (opening.type === "window") {
+        panes.push(ends);
+        const entity = bound?.openings?.[opening.id]?.shutterEntity;
+        const state = entity ? states[entity] : undefined;
+        if (state) {
+          const position = state.attributes.current_position;
+          const closed = typeof position === "number" ? 1 - position / 100 : state.state === "closed" ? 1 : 0;
+          shutters.push(shutterOf(ends, normal, opening.shutterOffset ?? 0, Math.min(1, Math.max(0, closed))));
+        }
+      } else if (opening.type === "door" && opening.swing) {
+        const { hinge, side, turn = 90 } = opening.swing;
+        const [pivot, free] = hinge > 0 ? [ends[1], ends[0]] : [ends[0], ends[1]];
+        const start = Math.atan2(free[1] - pivot[1], free[0] - pivot[0]);
+        const sweep = turn * RAD * (Math.sign((free[0] - pivot[0]) * normal[1] * side - (free[1] - pivot[1]) * normal[0] * side) || 1);
+        const arc = Array.from({ length: ARC_STEPS + 1 }, (_, step): Point => {
+          const angle = start + (sweep * step) / ARC_STEPS;
+          return [pivot[0] + Math.cos(angle) * opening.length, pivot[1] + Math.sin(angle) * opening.length];
+        });
+        arcs.push(arc);
+        leaves.push([pivot, arc.at(-1)!]);
+      } else if (opening.type === "door") leaves.push(ends);
+    }
+  }
+  return { id: floor.id, rooms, shapes, walls: cuts.flatMap(({ rings }) => rings), leaves, arcs, panes, shutters };
+}

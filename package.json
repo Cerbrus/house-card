@@ -12,7 +12,8 @@
     "check": "npm run build && npm run example && node tools/check.ts",
     "shots": "npm run build && npm run example && node tools/shots.ts",
     "house": "node tools/build-house.ts",
-    "convert": "node tools/convert.ts"
+    "convert": "node tools/convert.ts",
+    "perf": "npm run build && npm run example && node tools/perf.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

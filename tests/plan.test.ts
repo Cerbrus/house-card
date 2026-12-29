@@ -1,0 +1,126 @@
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import type { Furniture, Model, Opening, Wall } from "../src/format.ts";
+import { mix, rgb } from "../src/plan/colour.ts";
+import { centroid, cutsOf, inside } from "../src/plan/geometry.ts";
+import { outlinesOf, stepsOf, surfaceOf } from "../src/plan/pieces.ts";
+import { planOf, running } from "../src/plan/scene.ts";
+import { readSource } from "../tools/lib/source.ts";
+
+const example = readSource(fileURLToPath(new URL("../examples/house", import.meta.url)));
+const theme = { paper: rgb("#1c1c1c"), ink: rgb("#e1e1e1") };
+const rounded = (points: number[][]) => points.map((point) => point.map((value) => Math.round(value * 10) / 10));
+
+describe("colours", () => {
+  it("reads hex and rgb, and mixes", () => {
+    expect(rgb("#fff")).toEqual([255, 255, 255]);
+    expect(rgb("#102030")).toEqual([16, 32, 48]);
+    expect(rgb("rgb(1, 2, 3)")).toEqual([1, 2, 3]);
+    expect(rgb("nonsense", [9, 9, 9])).toEqual([9, 9, 9]);
+    expect(mix([200, 100, 0], [0, 100, 200], 0.25)).toEqual([50, 100, 150]);
+  });
+});
+
+describe("walls", () => {
+  const wall: Wall = { id: "w", x1: 0, y1: 0, x2: 400, y2: 0, thickness: 30 };
+  const window: Opening = { id: "window", type: "window", x: 100, y: 0, length: 80, angle: 0 };
+  const door: Opening = { id: "door", type: "door", x: 300, y: 4, length: 90, angle: 0 };
+  const elsewhere: Opening = { id: "elsewhere", type: "door", x: 300, y: 80, length: 90, angle: 0 };
+  const across: Opening = { id: "across", type: "door", x: 200, y: 0, length: 90, angle: 90 };
+
+  it("are cut at their own openings, at true thickness", () => {
+    const { rings, holes } = cutsOf(wall, [door, window, elsewhere, across]);
+    expect(holes.map(({ opening }) => opening.id)).toEqual(["window", "door"]);
+    expect(rings.slice(0, 3).map(rounded)).toEqual([
+      [[-15, -15], [60, -15], [60, 15], [-15, 15]],
+      [[140, -15], [255, -15], [255, 15], [140, 15]],
+      [[345, -15], [415, -15], [415, 15], [345, 15]],
+    ]);
+    expect(rings.slice(3).map(rounded)).toEqual([
+      [[60, -15], [140, -15], [140, -13.5], [60, -13.5]],
+      [[60, 13.5], [140, 13.5], [140, 15], [60, 15]],
+    ]);
+  });
+
+  it("know what lies inside a room", () => {
+    const room: [number, number][] = [[0, 0], [100, 0], [100, 50], [0, 50]];
+    expect(inside(room, 50, 25)).toBe(true);
+    expect(inside(room, 150, 25)).toBe(false);
+    expect(centroid(room)).toEqual([50, 25]);
+  });
+});
+
+describe("furniture", () => {
+  const table: Model = { size: { width: 100, depth: 60, height: 75 }, parts: [{ box: [100, 60, 4], position: [0, 0, 71] }, { repeat: 2, step: [90, 0, 0], part: { box: [5, 50, 71], position: [2, 5, 0] } }] };
+  const chair: Model = { size: { width: 45, depth: 45, height: 90 }, parts: [{ box: [45, 45, 4], position: [0, 0, 43] }, { box: [45, 4, 45], position: [0, 0, 45] }] };
+  const piece = (extra: Partial<Furniture> = {}): Furniture => ({ id: "p", type: "t", x: 200, y: 100, w: 100, h: 60, ...extra });
+
+  it("lies as high as its largest surface, so a chair goes under the table", () => {
+    expect(surfaceOf(piece(), table)).toBe(75);
+    expect(surfaceOf(piece(), chair)).toBe(47);
+    expect(surfaceOf(piece({ height3d: 150, elevation: { from: 10 } }), table)).toBe(160);
+    expect(surfaceOf(piece({ height3d: 40 }), undefined)).toBe(40);
+  });
+
+  it("is a rectangle of its size, turned and placed, unless it has a symbol or is round", () => {
+    expect(rounded(outlinesOf(piece(), table)[0]!.points)).toEqual([[150, 70], [250, 70], [250, 130], [150, 130]]);
+    expect(rounded(outlinesOf(piece({ angle: 90 }), table)[0]!.points)).toEqual([[230, 50], [230, 150], [170, 150], [170, 50]]);
+    const symbol = outlinesOf(piece(), { ...table, symbol: [{ rect: [0, 0, 100, 50] }, { line: [0, 50, 100, 50] }] });
+    expect(symbol.map(({ closed, filled }) => [closed, filled])).toEqual([[true, true], [false, false]]);
+    expect(rounded(symbol[1]!.points)).toEqual([[150, 100], [250, 100]]);
+    const round: Model = { size: { width: 40, depth: 40, height: 50 }, parts: [{ cylinder: { radius: 20, height: 50 }, position: [20, 20, 0] }] };
+    expect(outlinesOf(piece({ w: 40, h: 40 }), round)[0]!.points.length).toBeGreaterThan(20);
+  });
+
+  it("gives the steps of stairs from the lowest to the highest", () => {
+    const steps = stepsOf(example.house.floors[0]!.furniture![0]!, example.models.models.stairs!);
+    expect(steps).toHaveLength(14);
+    expect(steps[0]![0]![1]).toBeGreaterThan(steps[13]![0]![1]);
+  });
+});
+
+describe("the plan of a floor", () => {
+  const loaded = { house: example.house, models: example.models.models, devices: example.devices };
+
+  it("fades the stairs upwards on their own floor and downwards on the floor above", () => {
+    const steps = (floor: string) => planOf(loaded, floor, {}, theme).shapes.slice(0, 14).map(({ alpha }) => Math.round(alpha * 100) / 100);
+    expect(steps("ground")[0]).toBe(1);
+    expect(steps("ground")[13]).toBe(0.08);
+    expect(steps("first")[0]).toBe(0.08);
+    expect(steps("first")[13]).toBe(1);
+    expect(planOf(loaded, "first", {}, theme).shapes).toHaveLength(15);
+  });
+
+  it("draws low furniture first, and leaves out what hangs on the outside", () => {
+    const house = structuredClone(example.house);
+    house.floors[0]!.furniture!.push({ id: "tap", type: "bookcase", x: 20, y: 20, outside: true });
+    const plan = planOf({ ...loaded, house }, "ground", {}, theme);
+    expect(plan.shapes).toHaveLength(14 + 5 + 1 + 2);
+    expect(plan.rooms.map(({ name }) => name)).toEqual(["Hall", "Living room"]);
+  });
+
+  it("colours a piece that is on, and closes a shutter as far as it is", () => {
+    const off = planOf(loaded, "ground", { "light.example_corner": { state: "off", attributes: {} } }, theme);
+    const on = planOf(loaded, "ground", { "light.example_corner": { state: "on", attributes: {} }, "cover.example_front": { state: "open", attributes: { current_position: 25 } } }, theme);
+    const strokes = (plan: typeof off) => plan.shapes.map(({ stroke }) => stroke.join());
+    expect(strokes(off)).toContain(rgb("#333333").join());
+    expect(strokes(off)).not.toContain(rgb("#ffd54a").join());
+    expect(strokes(on)).toContain(rgb("#ffd54a").join());
+    expect(off.shutters).toEqual([]);
+    expect(on.shutters[0]!.closed).toBe(0.75);
+    expect(on.shutters[0]!.slats).toHaveLength(5);
+  });
+
+  it("counts heating as on by what it does", () => {
+    expect(running({ state: "heat", attributes: { hvac_action: "idle" } })).toBe(false);
+    expect(running({ state: "heat", attributes: { hvac_action: "heating" } })).toBe(true);
+    expect(running(undefined)).toBe(false);
+  });
+
+  it("has every door once, with its leaf", () => {
+    const plan = planOf(loaded, "ground", {}, theme);
+    expect(plan.leaves).toHaveLength(2);
+    expect(plan.arcs).toHaveLength(2);
+    expect(plan.panes).toHaveLength(2);
+  });
+});

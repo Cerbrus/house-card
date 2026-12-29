@@ -5,30 +5,129 @@
   "base": 0,
   "storey": 275,
   "walls": [
-    { "id": "back", "x1": 0, "y1": 0, "x2": 800, "y2": 0, "thickness": 30 },
-    { "id": "right", "x1": 800, "y1": 0, "x2": 800, "y2": 600, "thickness": 30 },
-    { "id": "front", "x1": 800, "y1": 600, "x2": 0, "y2": 600, "thickness": 30 },
-    { "id": "left", "x1": 0, "y1": 600, "x2": 0, "y2": 0, "thickness": 30, "shared": true },
-    { "id": "hall", "x1": 300, "y1": 0, "x2": 300, "y2": 600, "thickness": 10, "finishes": [{ "side": "left", "color": "#6f8f7a", "top": 170 }] }
+    { "id": "back", "x1": 30, "y1": 30, "x2": 830, "y2": 30, "thickness": 30 },
+    { "id": "right", "x1": 830, "y1": 30, "x2": 830, "y2": 630, "thickness": 30 },
+    { "id": "front", "x1": 830, "y1": 630, "x2": 30, "y2": 630, "thickness": 30 },
+    { "id": "left", "x1": 30, "y1": 630, "x2": 30, "y2": 30, "thickness": 30, "shared": true },
+    {
+      "id": "hall",
+      "x1": 330,
+      "y1": 30,
+      "x2": 330,
+      "y2": 630,
+      "thickness": 10,
+      "finishes": [{ "side": "left", "color": "#6f8f7a", "top": 170 }]
+    }
   ],
   "openings": [
-    { "id": "front-door", "type": "door", "x": 150, "y": 600, "length": 93, "angle": 0, "swing": { "hinge": 1, "side": -1 } },
-    { "id": "front-window", "type": "window", "x": 550, "y": 600, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 0.56, "shutterOffset": 14 },
-    { "id": "hall-door", "type": "door", "x": 300, "y": 200, "length": 83, "angle": 90, "swing": { "hinge": 1, "side": -1 } },
-    { "id": "back-window", "type": "window", "x": 550, "y": 0, "length": 240, "angle": 0, "sill": 0.1, "openingHeight": 0.8 }
+    {
+      "id": "front-door",
+      "type": "door",
+      "x": 180,
+      "y": 630,
+      "length": 93,
+      "angle": 0,
+      "swing": { "hinge": 1, "side": -1 }
+    },
+    {
+      "id": "front-window",
+      "type": "window",
+      "x": 580,
+      "y": 630,
+      "length": 180,
+      "angle": 0,
+      "sill": 0.32,
+      "openingHeight": 0.56,
+      "shutterOffset": 14
+    },
+    {
+      "id": "hall-door",
+      "type": "door",
+      "x": 330,
+      "y": 230,
+      "length": 83,
+      "angle": 90,
+      "swing": { "hinge": 1, "side": -1 }
+    },
+    {
+      "id": "back-window",
+      "type": "window",
+      "x": 580,
+      "y": 30,
+      "length": 240,
+      "angle": 0,
+      "sill": 0.1,
+      "openingHeight": 0.8
+    }
   ],
   "areas": [
-    { "id": "hall", "name": "Hall", "points": [{ "x": 15, "y": 15 }, { "x": 295, "y": 15 }, { "x": 295, "y": 585 }, { "x": 15, "y": 585 }], "color": "#b8b2a7", "texture": "tiles" },
-    { "id": "living", "name": "Living room", "points": [{ "x": 305, "y": 15 }, { "x": 785, "y": 15 }, { "x": 785, "y": 585 }, { "x": 305, "y": 585 }], "color": "#c9a877", "texture": "planks" }
+    {
+      "id": "hall",
+      "name": "Hall",
+      "points": [{ "x": 45, "y": 45 }, { "x": 325, "y": 45 }, { "x": 325, "y": 615 }, { "x": 45, "y": 615 }],
+      "color": "#b8b2a7",
+      "texture": "tiles"
+    },
+    {
+      "id": "living",
+      "name": "Living room",
+      "points": [{ "x": 335, "y": 45 }, { "x": 815, "y": 45 }, { "x": 815, "y": 615 }, { "x": 335, "y": 615 }],
+      "color": "#c9a877",
+      "texture": "planks"
+    }
   ],
   "furniture": [
-    { "id": "stairs", "type": "stairs", "x": 70, "y": 250, "w": 90, "h": 300, "height3d": 275, "color": "#d8d2c4", "elevation": { "from": 0 } },
-    { "id": "sofa", "type": "sofa", "x": 730, "y": 300, "w": 200, "h": 90, "height3d": 80, "angle": 270, "color": "#5b6c7d", "elevation": { "from": 0 }, "texture": "fabric" },
-    { "id": "bookcase", "type": "bookcase", "x": 320, "y": 420, "w": 120, "h": 30, "height3d": 200, "angle": 90, "color": "#a07a4f", "elevation": { "from": 0 } },
-    { "id": "floor-lamp", "type": "floor-lamp", "x": 760, "y": 560, "w": 30, "h": 30, "height3d": 160, "color": "#333333", "elevation": { "from": 0 }, "lamp": "corner" }
+    {
+      "id": "stairs",
+      "type": "stairs",
+      "x": 100,
+      "y": 280,
+      "w": 90,
+      "h": 300,
+      "height3d": 275,
+      "color": "#d8d2c4",
+      "elevation": { "from": 0 }
+    },
+    {
+      "id": "sofa",
+      "type": "sofa",
+      "x": 760,
+      "y": 330,
+      "w": 200,
+      "h": 90,
+      "height3d": 80,
+      "angle": 270,
+      "color": "#5b6c7d",
+      "elevation": { "from": 0 },
+      "texture": "fabric"
+    },
+    {
+      "id": "bookcase",
+      "type": "bookcase",
+      "x": 350,
+      "y": 450,
+      "w": 120,
+      "h": 30,
+      "height3d": 200,
+      "angle": 90,
+      "color": "#a07a4f",
+      "elevation": { "from": 0 }
+    },
+    {
+      "id": "floor-lamp",
+      "type": "floor-lamp",
+      "x": 790,
+      "y": 590,
+      "w": 30,
+      "h": 30,
+      "height3d": 160,
+      "color": "#333333",
+      "elevation": { "from": 0 },
+      "lamp": "corner"
+    }
   ],
   "lamps": [
-    { "id": "corner", "at": [760, 560, 150], "color": "#ffd9a0", "power": 1, "reach": 350 },
-    { "id": "hall-ceiling", "at": [150, 300, 245], "color": "#fff1d6", "power": 1, "reach": 400 }
+    { "id": "corner", "at": [790, 590, 150], "color": "#ffd9a0", "power": 1, "reach": 350 },
+    { "id": "hall-ceiling", "at": [180, 330, 245], "color": "#fff1d6", "power": 1, "reach": 400 }
   ]
 }

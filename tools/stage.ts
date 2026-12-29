@@ -37,6 +37,10 @@ export interface Stage {
   errors: string[];
   show: (config: object) => Promise<void>;
   text: () => Promise<string>;
+  probe: () => Promise<string>;
+  tap: (x: number, y: number) => Promise<void>;
+  press: (name: string) => Promise<void>;
+  settle: () => Promise<void>;
 }
 
 export interface StageOptions {
@@ -44,11 +48,13 @@ export interface StageOptions {
   height?: number;
   engine?: "chromium" | "firefox";
   files?: Record<string, unknown>;
+  house?: string;
+  scale?: number;
 }
 
-export async function open({ width = 1310, height = 760, engine = "chromium", files = {} }: StageOptions = {}): Promise<Stage> {
+export async function open({ width = 1310, height = 760, engine = "chromium", files = {}, house, scale = 1 }: StageOptions = {}): Promise<Stage> {
   const browser = await (engine === "firefox" ? firefox : chromium).launch();
-  const page = await browser.newPage({ viewport: { width, height } });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => /error|warn/.test(message.type()) && errors.push(message.text().slice(0, 300)));
@@ -59,7 +65,8 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     const file = path === "/house-card.js" ? "build/house-card.js" : path.startsWith("/house/") ? `build/example${path.slice("/house".length)}` : undefined;
     try {
       if (!file) throw new Error("unknown");
-      return route.fulfill({ contentType: TYPES[file.split(".").at(-1) ?? ""] ?? "text/plain", body: readFileSync(new URL(file, ROOT)) });
+      const body = house && path.startsWith("/house/") ? readFileSync(`${house}${path.slice("/house".length)}`) : readFileSync(new URL(file, ROOT));
+      return route.fulfill({ contentType: TYPES[file.split(".").at(-1) ?? ""] ?? "text/plain", body });
     } catch {
       return route.fulfill({ status: 404, body: "Not found" });
     }
@@ -72,6 +79,8 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
       const card = document.createElement("house-card") as HTMLElement & { setConfig(config: object): void };
       card.setConfig(config);
       document.querySelector("section")!.replaceChildren(card);
+      const states = (window as unknown as { states?: object }).states;
+      if (states) (card as unknown as { hass: object }).hass = { states };
     }, config);
     await page.waitForFunction(() => !document.querySelector("house-card")!.shadowRoot!.querySelector("ha-card.loading"));
   };
@@ -79,7 +88,27 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     const card = document.querySelector("house-card")!.shadowRoot!.querySelector("ha-card")!;
     return [...card.querySelectorAll("h2, li, p")].map((line) => line.textContent).join("\n");
   });
-  return { browser, page, errors, show, text };
+  const probe = () => page.evaluate(() => JSON.stringify((document.querySelector("house-card") as unknown as { probe(): object }).probe()));
+  const settle = async () => {
+    await page.waitForFunction(() => {
+      const card = document.querySelector("house-card") as unknown as { probe(): object } & { last?: string };
+      const now = JSON.stringify(card.probe());
+      const same = now === card.last;
+      card.last = now;
+      return same;
+    }, undefined, { polling: 150 });
+    await page.waitForTimeout(450);
+  };
+  const tap = async (x: number, y: number) => {
+    const at = await page.evaluate(([x, y]) => (document.querySelector("house-card") as unknown as { locate(x: number, y: number): [number, number] }).locate(x!, y!), [x, y]);
+    await page.mouse.click(at[0], at[1]);
+    await settle();
+  };
+  const press = async (name: string) => {
+    await page.locator("house-card button", { hasText: name }).or(page.locator(`house-card button[aria-label="${name}"]`)).first().click();
+    await settle();
+  };
+  return { browser, page, errors, show, text, probe, tap, press, settle };
 }
 
 export const CASES: { name: string; config: object; files?: Record<string, unknown> }[] = [

@@ -7,7 +7,29 @@ const lines: string[] = [];
 for (const { name, config, files } of CASES) {
   const stage = await open({ files });
   await stage.show(config);
-  lines.push(`## ${name}`, await stage.text(), `errors: ${stage.errors.filter((error) => !/404/.test(error)).join(" | ") || "none"}`, "");
+  lines.push(`## ${name}`);
+  if (name === "example") {
+    await stage.settle();
+    const note = async (what: string) => lines.push(`${what}: ${await stage.probe()}`);
+    await note("opens");
+    await stage.tap(575, 330);
+    await note("tap on the bedroom");
+    await stage.tap(575, 330);
+    await note("tap on it again");
+    await stage.tap(180, 330);
+    await stage.press("Ground");
+    await note("landing zoomed, then the ground floor");
+    await stage.tap(575, 330);
+    await stage.page.keyboard.press("Escape");
+    await stage.settle();
+    await note("living room zoomed, then Escape");
+    await stage.press("Outline");
+    await stage.press("Zoom in");
+    await note("Outline and Zoom in");
+    await stage.press("Reset view");
+    await note("Reset view");
+  } else lines.push(await stage.text());
+  lines.push(`errors: ${stage.errors.filter((error) => !/404/.test(error)).join(" | ") || "none"}`, "");
   await stage.browser.close();
 }
 

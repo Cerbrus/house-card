@@ -1,22 +1,48 @@
 {
   "badges": [
     {
-      "id": "thermostat", "entity": "climate.example", "x": 310, "y": 400, "elevation": { "from": 150 }, "icon": "mdi:thermostat", "name": "Thermostat",
-      "badgeContent": "value", "attribute": "current_temperature", "readings": [{ "attribute": "temperature" }], "tap_action": { "action": "more-info" }
+      "id": "thermostat",
+      "entity": "climate.example",
+      "x": 340,
+      "y": 430,
+      "elevation": { "from": 150 },
+      "icon": "mdi:thermostat",
+      "name": "Thermostat",
+      "badgeContent": "value",
+      "attribute": "current_temperature",
+      "readings": [{ "attribute": "temperature" }],
+      "tap_action": { "action": "more-info" }
     },
     {
-      "id": "router", "entity": "binary_sensor.example_router", "x": 40, "y": 560, "elevation": { "from": 120 }, "icon": "mdi:router-wireless", "name": "Router", "showName": true,
-      "stateColor": [{ "state": "on", "color": "#4caf50" }, { "color": "#e53935" }], "tap_action": { "action": "more-info" }
+      "id": "router",
+      "entity": "binary_sensor.example_router",
+      "x": 70,
+      "y": 590,
+      "elevation": { "from": 120 },
+      "icon": "mdi:router-wireless",
+      "name": "Router",
+      "showName": true,
+      "stateColor": [{ "state": "on", "color": "#4caf50" }, { "color": "#e53935" }],
+      "tap_action": { "action": "more-info" }
     },
-    { "id": "doorbell", "x": 150, "y": 610, "elevation": { "from": 120 }, "icon": "mdi:doorbell", "name": "Doorbell", "facing": [0, 1] }
+    {
+      "id": "doorbell",
+      "x": 180,
+      "y": 640,
+      "elevation": { "from": 120 },
+      "icon": "mdi:doorbell",
+      "name": "Doorbell",
+      "facing": [0, 1]
+    }
   ],
   "furniture": {
-    "floor-lamp": { "entity": "light.example_corner", "activeColor": "#ffd54a", "tap_action": { "action": "toggle" }, "hold_action": { "action": "more-info" } }
+    "floor-lamp": {
+      "entity": "light.example_corner",
+      "activeColor": "#ffd54a",
+      "tap_action": { "action": "toggle" },
+      "hold_action": { "action": "more-info" }
+    }
   },
-  "openings": {
-    "front-window": { "shutterEntity": "cover.example_front", "tap_action": { "action": "more-info" } }
-  },
-  "lamps": {
-    "corner": { "entity": "light.example_corner" }
-  }
+  "openings": { "front-window": { "shutterEntity": "cover.example_front", "tap_action": { "action": "more-info" } } },
+  "lamps": { "corner": { "entity": "light.example_corner" } }
 }

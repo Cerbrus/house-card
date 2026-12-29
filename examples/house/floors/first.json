@@ -5,24 +5,62 @@
   "base": 275,
   "storey": 275,
   "walls": [
-    { "id": "back", "x1": 0, "y1": 0, "x2": 800, "y2": 0, "thickness": 30 },
-    { "id": "right", "x1": 800, "y1": 0, "x2": 800, "y2": 600, "thickness": 30 },
-    { "id": "front", "x1": 800, "y1": 600, "x2": 0, "y2": 600, "thickness": 30 },
-    { "id": "left", "x1": 0, "y1": 600, "x2": 0, "y2": 0, "thickness": 30, "shared": true },
-    { "id": "landing", "x1": 300, "y1": 0, "x2": 300, "y2": 600, "thickness": 10 }
+    { "id": "back", "x1": 30, "y1": 30, "x2": 830, "y2": 30, "thickness": 30 },
+    { "id": "right", "x1": 830, "y1": 30, "x2": 830, "y2": 630, "thickness": 30 },
+    { "id": "front", "x1": 830, "y1": 630, "x2": 30, "y2": 630, "thickness": 30 },
+    { "id": "left", "x1": 30, "y1": 630, "x2": 30, "y2": 30, "thickness": 30, "shared": true },
+    { "id": "landing", "x1": 330, "y1": 30, "x2": 330, "y2": 630, "thickness": 10 }
   ],
   "openings": [
-    { "id": "bedroom-door", "type": "door", "x": 300, "y": 480, "length": 83, "angle": 90, "swing": { "hinge": -1, "side": 1 } },
-    { "id": "bedroom-window", "type": "window", "x": 550, "y": 600, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 0.56 }
+    {
+      "id": "bedroom-door",
+      "type": "door",
+      "x": 330,
+      "y": 510,
+      "length": 83,
+      "angle": 90,
+      "swing": { "hinge": -1, "side": 1 }
+    },
+    {
+      "id": "bedroom-window",
+      "type": "window",
+      "x": 580,
+      "y": 630,
+      "length": 180,
+      "angle": 0,
+      "sill": 0.32,
+      "openingHeight": 0.56
+    }
   ],
   "areas": [
-    { "id": "landing", "name": "Landing", "points": [{ "x": 15, "y": 15 }, { "x": 295, "y": 15 }, { "x": 295, "y": 585 }, { "x": 15, "y": 585 }], "color": "#b8b2a7", "texture": "planks" },
-    { "id": "bedroom", "name": "Bedroom", "points": [{ "x": 305, "y": 15 }, { "x": 785, "y": 15 }, { "x": 785, "y": 585 }, { "x": 305, "y": 585 }], "color": "#c9a877", "texture": "planks" }
+    {
+      "id": "landing",
+      "name": "Landing",
+      "points": [{ "x": 45, "y": 45 }, { "x": 325, "y": 45 }, { "x": 325, "y": 615 }, { "x": 45, "y": 615 }],
+      "color": "#b8b2a7",
+      "texture": "planks"
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "points": [{ "x": 335, "y": 45 }, { "x": 815, "y": 45 }, { "x": 815, "y": 615 }, { "x": 335, "y": 615 }],
+      "color": "#c9a877",
+      "texture": "planks"
+    }
   ],
   "furniture": [
-    { "id": "bookcase", "type": "bookcase", "x": 770, "y": 300, "w": 120, "h": 30, "height3d": 200, "angle": 270, "color": "#e8e4da", "elevation": { "from": 0 } }
+    {
+      "id": "bookcase",
+      "type": "bookcase",
+      "x": 800,
+      "y": 330,
+      "w": 120,
+      "h": 30,
+      "height3d": 200,
+      "angle": 270,
+      "color": "#e8e4da",
+      "elevation": { "from": 0 }
+    }
   ],
-  "lamps": [
-    { "id": "bedroom-ceiling", "at": [545, 300, 245], "color": "#fff1d6", "power": 1, "reach": 400 }
-  ]
+  "lamps": [{ "id": "bedroom-ceiling", "at": [575, 330, 245], "color": "#fff1d6", "power": 1, "reach": 400 }]
 }

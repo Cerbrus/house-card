@@ -1,32 +1,69 @@
 import { type CardConfig, cardConfig } from "./config.ts";
 import { type Loaded, Unreadable, load } from "./load.ts";
+import type { PlanStyle } from "./plan/draw.ts";
+import type { States } from "./plan/scene.ts";
+import { PLAN_STYLE, PlanView } from "./plan/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
 
+interface Hass {
+  states?: States;
+}
+
 const TAG = "house-card";
+const STYLES: [PlanStyle, string][] = [["normal", "Normal"], ["outline", "Outline"]];
 const STYLE = `
 :host { display: block; }
-ha-card { padding: 16px; color: var(--primary-text-color); }
+ha-card { position: relative; overflow: hidden; color: var(--primary-text-color); height: calc(100dvh - var(--header-height, 56px) - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px) - 16px); min-height: 240px; --step: 34px; --name: 12px; }
+ha-card.loading, ha-card.failed { height: auto; min-height: 0; padding: 16px; }
 h2 { margin: 0 0 8px; font: 500 18px sans-serif; }
 p, li { font: 14px/1.5 sans-serif; margin: 0; }
 ul { margin: 0; padding-left: 20px; }
 .failed h2 { color: var(--error-color, #db4437); }
-.failed li { overflow-wrap: anywhere; }`;
+.failed li { overflow-wrap: anywhere; }
+.tools { position: absolute; inset: 8px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.tools button { pointer-events: auto; cursor: pointer; touch-action: manipulation; color: inherit; font: 500 var(--name) sans-serif; }
+.tools button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
+.segments { display: flex; flex-wrap: wrap; gap: 8px; }
+.segment { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--divider-color, #ccc); border-radius: 10px; background: var(--card-background-color, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.segment button { min-height: calc(var(--step) - 8px); padding: 0 12px; border: 0; border-radius: 7px; background: none; opacity: 0.75; }
+.segment button[aria-pressed="true"] { background: color-mix(in srgb, var(--primary-text-color) 14%, transparent); font-weight: 700; opacity: 1; }
+.segment button:disabled { opacity: 0.35; cursor: default; }
+.side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.floors { display: flex; flex-direction: column-reverse; }
+.floors button { min-height: 30px; padding: 0 4px; border: 0; background: none; text-align: right; font: 500 14px sans-serif; opacity: 0.8; text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); }
+.floors button[aria-current="true"] { opacity: 1; font-weight: 700; color: var(--primary-color, #03a9f4); }
+.steps { display: flex; flex-direction: column; gap: 4px; }
+.steps button { width: var(--step); height: var(--step); display: grid; place-items: center; padding: 0; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; background: var(--card-background-color, #fff); --mdc-icon-size: 20px; }
+@container card (max-width: 600px) {
+  ha-card { --step: 38px; --name: 13px; }
+  .tools { align-items: stretch; }
+  .segments { align-self: flex-start; }
+  .side { justify-content: flex-end; }
+}
+.stage { position: absolute; inset: 0; container: card / inline-size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
+${PLAN_STYLE}`;
 
-const make = <K extends keyof HTMLElementTagNameMap>(name: K, text?: string) => Object.assign(document.createElement(name), text === undefined ? {} : { textContent: text });
+const make = <K extends keyof HTMLElementTagNameMap>(name: K, properties: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(name), properties);
 
-const count = (amount: number, one: string, many = `${one}s`) => `${amount} ${amount === 1 ? one : many}`;
+const icon = (name: string, label: string) => {
+  const button = make("button", { type: "button", title: label, ariaLabel: label });
+  button.append(Object.assign(document.createElement("ha-icon"), { icon: `mdi:${name}` }));
+  return button;
+};
 
 class HouseCard extends HTMLElement {
   private config?: CardConfig;
   private state: State = { kind: "loading" };
   private attempt = 0;
   private card = document.createElement("ha-card");
-  hass?: unknown;
+  private view?: PlanView;
+  private refresh = () => {};
+  private known?: Hass;
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" }).append(make("style", STYLE), this.card);
+    this.attachShadow({ mode: "open" }).append(make("style", { textContent: STYLE }), this.card);
   }
 
   setConfig(raw: unknown) {
@@ -34,8 +71,41 @@ class HouseCard extends HTMLElement {
     void this.read(this.config);
   }
 
+  set hass(hass: Hass | undefined) {
+    const changed = hass?.states !== this.known?.states;
+    this.known = hass;
+    if (changed) this.view?.setStates(hass?.states ?? {});
+  }
+
+  get hass() {
+    return this.known;
+  }
+
   getCardSize() {
-    return 8;
+    return 12;
+  }
+
+  probe() {
+    const { view, state } = this;
+    if (!view) return { state: state.kind };
+    return {
+      state: state.kind,
+      floor: view.floor,
+      style: view.style,
+      room: view.room ?? null,
+      zoom: Math.round(view.zoom * 100) / 100,
+      names: [...this.card.querySelectorAll(".name")].map((name) => name.textContent),
+    };
+  }
+
+  redraw() {
+    this.view?.redraw();
+  }
+
+  locate(x: number, y: number): [number, number] {
+    const box = this.view!.el.getBoundingClientRect();
+    const [left, top] = this.view!.project([x, y]);
+    return [box.left + left, box.top + top];
   }
 
   private async read(config: CardConfig) {
@@ -50,31 +120,67 @@ class HouseCard extends HTMLElement {
 
   private show(state: State) {
     this.state = state;
+    this.view?.disconnect();
+    this.view = undefined;
     this.card.className = state.kind;
-    this.card.replaceChildren(...this.content());
+    this.card.toggleAttribute("role", false);
+    if (state.kind === "loading") this.card.replaceChildren(make("p", { textContent: "Loading the house" }));
+    else if (state.kind === "failed") {
+      const list = make("ul");
+      list.append(...state.problems.map((problem) => make("li", { textContent: problem })));
+      this.card.setAttribute("role", "alert");
+      this.card.replaceChildren(make("h2", { textContent: "The house cannot be shown" }), list);
+    } else this.mount(state.loaded);
   }
 
-  private content(): HTMLElement[] {
-    const { state } = this;
-    if (state.kind === "loading") return [make("p", "Loading the house")];
-    if (state.kind === "failed") {
-      const list = make("ul");
-      list.append(...state.problems.map((problem) => make("li", problem)));
-      this.card.setAttribute("role", "alert");
-      return [make("h2", "The house cannot be shown"), list];
-    }
-    this.card.removeAttribute("role");
-    const { house, models, devices } = state.loaded;
-    const floors = make("ul");
-    floors.append(...house.floors.map((floor) => make("li", `${floor.name}: ${count(floor.walls?.length ?? 0, "wall")}, ${count(floor.areas?.length ?? 0, "room")}, ${count(floor.furniture?.length ?? 0, "piece")} of furniture`)));
-    const wanted = this.config?.floor ?? house.floor;
-    const start = house.floors.find(({ id }) => id === wanted) ?? house.floors[0];
-    const badges = Object.values(devices?.floors ?? {}).reduce((sum, floor) => sum + (floor.badges?.length ?? 0), 0);
-    return [
-      make("h2", house.name ?? "House"),
-      floors,
-      make("p", `${count(Object.keys(models).length, "model")}, ${count(badges, "badge")}. Opens on ${start?.name}.`),
-    ];
+  private mount(loaded: Loaded) {
+    const view = new PlanView(loaded, this.config?.floor ?? loaded.house.floor, () => this.refresh());
+    this.view = view;
+    view.setStates(this.known?.states ?? {});
+
+    const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
+    const flat = make("button", { type: "button", textContent: "2D" });
+    const solid = make("button", { type: "button", textContent: "3D", disabled: true, title: "3D comes in a later step" });
+    pressed(flat, true);
+    pressed(solid, false);
+    const views = make("div", { className: "segment", role: "group", ariaLabel: "View" });
+    views.append(flat, solid);
+    const looks = make("div", { className: "segment", role: "group", ariaLabel: "Appearance" });
+    const lookButtons = STYLES.map(([style, name]) => {
+      const button = make("button", { type: "button", textContent: name });
+      button.addEventListener("click", () => view.setStyle(style));
+      return [style, button] as const;
+    });
+    looks.append(...lookButtons.map(([, button]) => button));
+    const segments = make("div", { className: "segments" });
+    segments.append(views, looks);
+
+    const floors = make("div", { className: "floors", role: "group", ariaLabel: "Select floor" });
+    const floorButtons = view.storeys.map((floor) => {
+      const button = make("button", { type: "button", textContent: floor.short ?? floor.name });
+      button.addEventListener("click", () => view.setFloor(floor.id));
+      return [floor.id, button] as const;
+    });
+    floors.append(...floorButtons.map(([, button]) => button));
+    const steps = make("div", { className: "steps" });
+    const [closer, further, home] = [icon("plus", "Zoom in"), icon("minus", "Zoom out"), icon("home-outline", "Reset view")];
+    closer.addEventListener("click", () => view.zoomBy(1));
+    further.addEventListener("click", () => view.zoomBy(-1));
+    home.addEventListener("click", () => view.reset());
+    steps.append(closer, further, home);
+    const side = make("div", { className: "side" });
+    side.append(floors, steps);
+
+    const tools = make("div", { className: "tools" });
+    tools.append(segments, side);
+    const stage = make("div", { className: "stage" });
+    stage.append(view.el, tools);
+    this.refresh = () => {
+      for (const [style, button] of lookButtons) pressed(button, style === view.style);
+      for (const [id, button] of floorButtons) button.setAttribute("aria-current", String(id === view.floor));
+    };
+    this.refresh();
+    this.card.replaceChildren(stage);
   }
 }
 

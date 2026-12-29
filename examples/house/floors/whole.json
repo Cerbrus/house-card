@@ -4,5 +4,11 @@
   "short": "Roof",
   "whole": true,
   "height": 550,
-  "roof": { "base": 550, "pitch": { "eave": 0, "ridge": 260, "from": 0, "to": 600 }, "sides": [0, 800], "overhang": 20, "thickness": 12 }
+  "roof": {
+    "base": 550,
+    "pitch": { "eave": 0, "ridge": 260, "from": 30, "to": 630 },
+    "sides": [30, 830],
+    "overhang": 20,
+    "thickness": 12
+  }
 }
