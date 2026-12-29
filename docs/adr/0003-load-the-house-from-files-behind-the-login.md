@@ -5,7 +5,7 @@
 
 ## Context
 
-The card loads the house, the models and the devices at runtime, so new furniture needs no new version of the card. Home Assistant offers two obvious places. Files in `www` are served at `/local` to anyone who can reach Home Assistant, without logging in, and the owner's Home Assistant is reachable from outside the home. The dashboard configuration is only sent to logged-in users, but has to be pasted on every change and is limited to 4 MB.
+The card loads the house, the models and the devices at runtime, so new furniture needs no new version of the card. Home Assistant offers two obvious places. Files in `www` are served at `/local` to anyone who can reach Home Assistant, without logging in, also from outside the home when Home Assistant is reachable from there. The dashboard configuration is only sent to logged-in users, but has to be pasted on every change and is limited to 4 MB.
 
 The owner asked whether the files could be limited to the home network.
 
