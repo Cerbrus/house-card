@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,6 +65,34 @@ describe("a source folder", () => {
     expect(problems[0]).toMatch(/^models\/stairs\/stairs\.py: failed \(/);
   });
 
+  it("takes a floor and its devices from a folder of files, and leaves notes out", () => {
+    const { house, devices, problems } = changed((folder) => {
+      const { walls, furniture, ...rest } = JSON.parse(readFileSync(join(folder, "floors/ground.json"), "utf8"));
+      rmSync(join(folder, "floors/ground.json"));
+      mkdirSync(join(folder, "floors/ground/furniture"), { recursive: true });
+      writeFileSync(join(folder, "floors/ground/floor.json"), JSON.stringify({ ...rest, note: "measured in March" }));
+      writeFileSync(join(folder, "floors/ground/walls.json"), JSON.stringify({ walls: walls.map((wall: object) => ({ ...wall, note: "from the drawing" })) }));
+      writeFileSync(join(folder, "floors/ground/furniture/hall.json"), JSON.stringify({ furniture: furniture.slice(0, 1) }));
+      writeFileSync(join(folder, "floors/ground/furniture/living.json"), JSON.stringify({ furniture: furniture.slice(1) }));
+      edit(join(folder, "models/seating/sofa.json"), (model) => (model.parts[0].note = "seat"));
+    });
+    expect(problems).toEqual([]);
+    expect(house.floors[0]).toEqual(readSource(EXAMPLE).house.floors[0]);
+    expect(devices).toEqual(readSource(EXAMPLE).devices);
+    expect(JSON.stringify(house)).not.toContain("note");
+  });
+
+  it("names the folder of a mistake, and a key that two files of a floor set", () => {
+    const { problems } = changed((folder) => {
+      const floor = JSON.parse(readFileSync(join(folder, "floors/first.json"), "utf8"));
+      rmSync(join(folder, "floors/first.json"));
+      mkdirSync(join(folder, "floors/first"));
+      writeFileSync(join(folder, "floors/first/a.json"), JSON.stringify({ ...floor, base: "275" }));
+      writeFileSync(join(folder, "floors/first/b.json"), JSON.stringify({ name: "Upstairs" }));
+    });
+    expect(problems).toEqual(['floors/first/b.json: "name" is set in another file of floors/first already']);
+  });
+
   it("reports what points nowhere", () => {
     const { problems } = changed((folder) => edit(join(folder, "floors/ground.json"), (floor) => (floor.furniture[3].lamp = "ceiling")));
     expect(problems).toEqual(['floor "ground": furniture "floor-lamp" belongs to lamp "ceiling", which does not exist']);
@@ -77,6 +105,7 @@ describe("pretty", () => {
     const text = pretty(value);
     expect(JSON.parse(text)).toEqual(value);
     expect(text).toContain('"at": [1, 2.5, -3]');
+    expect(text.split("\n").length).toBeLessThan(20);
     expect(Math.max(...text.split("\n").map((line) => line.length))).toBeLessThanOrEqual(110);
   });
 });

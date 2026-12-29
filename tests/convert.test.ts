@@ -57,6 +57,19 @@ describe("convert", () => {
     expect(files["models/unused.json"]).toBeUndefined();
   });
 
+  it("notices values that swapped places or changed order", () => {
+    const { files } = convert(old("config.json"), old("models.json"));
+    const floor = files["floors/only.json"] as any;
+    [floor.walls[0].x2, floor.walls[0].y2] = [floor.walls[0].y2, floor.walls[0].x2];
+    floor.furniture.reverse();
+    floor.areas[0].points.reverse();
+    expect(differences(old("config.json"), old("models.json"), written(files))).toEqual([
+      'floor "only": walls "w1": lost x2=400, y2=0; gained x2=0, y2=400',
+      'floor "only": areas "a1": lost points[0].y=15, points[1].y=15, points[2].y=285, points[3].y=285; gained points[0].y=285, points[1].y=285, points[2].y=15, points[3].y=15',
+      'floor "only": the furniture are in another order',
+    ]);
+  });
+
   it("notices a value that changed on the way", () => {
     const { files } = convert(old("config.json"), old("models.json"));
     (files["floors/only.json"] as any).walls[0].thickness = 30;
@@ -65,7 +78,7 @@ describe("convert", () => {
     expect(differences(old("config.json"), old("models.json"), written(files))).toEqual([
       'floor "only": walls "w1": lost thickness=30.5; gained thickness=30',
       'floor "only": lamps "l1": lost entity="light.old_example"',
-      'model "lamp": lost height=130.5; gained height=130',
+      'model "lamp": lost parts[0].cylinder.height=130.5; gained parts[0].cylinder.height=130',
     ]);
   });
 });

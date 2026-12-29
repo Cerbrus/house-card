@@ -33,7 +33,8 @@ The schemas are the exact description: every key, its type, and which keys are r
 house.json              everything of the house except its floors; "floors" lists their ids, in order
 devices.json            optional: what belongs to no floor, such as the weather entity for the clouds
 floors/<id>.json        one floor: walls, openings, areas, furniture, lamps
-devices/<id>.json       the badges and entities of that floor
+floors/<id>/**/*.json   or the same floor spread over files, for example walls.json and furniture/<room>.json
+devices/<id>.json       the badges and entities of that floor; may be a folder in the same way
 models/**/<name>.json   one model; the folders in between are free, for themes
 models/**/<name>.py     a script that prints {"<name>": model, ...}, for models with much repetition
 ```
@@ -41,6 +42,8 @@ models/**/<name>.py     a script that prints {"<name>": model, ...}, for models 
 - The name of a model is the name of its file. A script may print several models.
 - A file or folder whose name starts with `_` is skipped, for helpers of the scripts.
 - What a script prints is never edited by hand.
+- A floor in a folder is the sum of its files: lists are joined in the order of the file names, and a single value may be set in one file only.
+- `note` is allowed on anything, for where a number comes from ("measured", "from a photo"). The build leaves notes out of the result.
 - `examples/house/` is a small made-up house in this layout.
 
 ## Building
@@ -72,4 +75,4 @@ Once, for the map that Easy Floorplan and the old renderer showed. `config.json`
 - A model gets a `symbol` only when the old symbol was more than a rectangle. A type that only the old card knew keeps its 3D shape and loses its 2D symbol.
 - A key the converter does not know is passed on untouched, so the build refuses it and names it.
 
-After writing, the converter reads the new folder back and compares it with the old map, element by element: every value of the old map must be there, under the same key, and nothing may be added. Numbers are never rounded. It ends with an error when a value differs or the build would refuse the folder.
+After writing, the converter reads the new folder back and compares it with the old map, element by element: every value of the old map must be there, at the same place and in the same order, and nothing may be added. Numbers are never rounded. The converter can be run again at any time, into a new folder. It ends with an error when a value differs or the build would refuse the folder.

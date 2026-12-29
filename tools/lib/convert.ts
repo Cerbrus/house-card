@@ -114,11 +114,13 @@ export function convert(config: unknown, oldModels: unknown, themes: Record<stri
   return { files, report };
 }
 
-function tokens(value: unknown, key = ""): string[] {
-  if (Array.isArray(value)) return value.flatMap((item) => tokens(item, key));
-  if (isObject(value)) return Object.entries(value).flatMap(([inner, item]) => tokens(item, inner));
-  return [`${key}=${JSON.stringify(value)}`];
+function tokens(value: unknown, path = ""): string[] {
+  if (Array.isArray(value)) return value.length ? value.flatMap((item, at) => tokens(item, `${path}[${at}]`)) : [`${path}=[]`];
+  if (isObject(value)) return Object.entries(value).flatMap(([key, item]) => tokens(item, path ? `${path}.${key}` : key));
+  return [`${path}=${JSON.stringify(value)}`];
 }
+
+const order = (list: Json[]) => list.map(({ id }) => id).join(" ");
 
 function difference(was: unknown, now: unknown): string | undefined {
   const [before, after] = [tokens(was).sort(), tokens(now).sort()];
@@ -142,7 +144,10 @@ export function differences(config: unknown, oldModels: unknown, { house, models
     if (differs) found.push(`${what}: ${differs}`);
   };
   const { defaultFloor, ...top } = without(card, [...CARD_DROPPED, "floors", "symbols"]);
-  compare("the house", { ...top, ...(defaultFloor !== undefined && { floor: defaultFloor }) }, [without(house as unknown as Json, ["format", "floors", "models"]), without(devices as unknown as Json, ["format", "floors"])]);
+  const general = without(devices as unknown as Json, ["format", "floors"]);
+  const kept = without(house as unknown as Json, ["format", "floors", "models"]);
+  compare("the house", { ...top, ...(defaultFloor !== undefined && { floor: defaultFloor }) }, { ...kept, ...general, lighting: { ...(kept.lighting as Json), ...(general.lighting as Json) } });
+  if (order(listOf(card.floors)) !== order(house.floors as unknown as Json[])) found.push("the house: the floors are in another order");
 
   const oldFloors = listOf(card.floors);
   if (oldFloors.length !== house.floors.length) found.push(`the house: ${oldFloors.length} floors became ${house.floors.length}`);
@@ -159,11 +164,12 @@ export function differences(config: unknown, oldModels: unknown, { house, models
       const before = listOf(floor[list]);
       const after = listOf(list === "items" ? bound.badges : now[list]);
       if (before.length !== after.length) found.push(`${on}: ${before.length} ${list} became ${after.length}`);
+      else if (order(before) !== order(after)) found.push(`${on}: the ${list} are in another order`);
       for (const element of before) {
         const same = after.find(({ id }) => id === element.id);
         const extra = list in DEVICE_LIST && isObject(bound[list]) ? (bound[list] as Json)[String(element.id)] : undefined;
         if (!same) found.push(`${on}: ${list} "${element.id}" is gone`);
-        else compare(`${on}: ${list} "${element.id}"`, without(element, droppedFrom(list, element)), [same, extra ?? {}]);
+        else compare(`${on}: ${list} "${element.id}"`, without(element, droppedFrom(list, element)), { ...same, ...(extra as Json | undefined) });
       }
     }
   }
