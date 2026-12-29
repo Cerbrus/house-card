@@ -1,9 +1,1 @@
-{
-  "format": 1,
-  "badges": [
-    { "id": "thermostat", "floor": "ground", "at": [310, 400, 150], "entity": "climate.example", "icon": "mdi:thermostat", "tap_action": { "action": "more-info" } }
-  ],
-  "furniture": {
-    "floor-lamp": { "entity": "light.example_corner", "activeColor": "#ffd54a", "tap_action": { "action": "toggle" } }
-  }
-}
+{ "format": 1, "lighting": { "clouds": "weather.example" } }

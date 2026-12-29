@@ -1,8 +1,9 @@
 ## example
 Example house
-Ground floor: 5 walls, 2 rooms, 1 piece of furniture
-First floor: 4 walls, 1 room, 0 pieces of furniture
-1 model, 1 badge. Opens on First floor.
+Ground floor: 5 walls, 2 rooms, 4 pieces of furniture
+First floor: 5 walls, 2 rooms, 1 piece of furniture
+Whole house: 0 walls, 0 rooms, 0 pieces of furniture
+4 models, 3 badges. Opens on First floor.
 errors: none
 
 ## broken
@@ -15,6 +16,13 @@ errors: none
 ## no-house
 The house cannot be shown
 /nowhere/house.json: cannot be read (answered 404)
+errors: none
+
+## mistakes
+The house cannot be shown
+/mistakes/house.json: the file misses "wallHeight"
+/mistakes/house.json: floors/0/walls/0/x2 must be number
+/mistakes/house.json: floors/0/walls/0 has an unknown key "colour"
 errors: none
 
 ## configuration without a house

@@ -56,7 +56,7 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: TYPES.html, body: PAGE });
     if (path in files) return route.fulfill({ contentType: TYPES.json, body: typeof files[path] === "string" ? (files[path] as string) : JSON.stringify(files[path]) });
-    const file = path === "/house-card.js" ? "build/house-card.js" : path.startsWith("/house/") ? `examples${path}` : undefined;
+    const file = path === "/house-card.js" ? "build/house-card.js" : path.startsWith("/house/") ? `build/example${path.slice("/house".length)}` : undefined;
     try {
       if (!file) throw new Error("unknown");
       return route.fulfill({ contentType: TYPES[file.split(".").at(-1) ?? ""] ?? "text/plain", body: readFileSync(new URL(file, ROOT)) });
@@ -88,10 +88,17 @@ export const CASES: { name: string; config: object; files?: Record<string, unkno
     name: "broken",
     config: { type: "custom:house-card", house: "/broken/house.json", devices: "/broken/devices.json" },
     files: {
-      "/broken/house.json": { format: 1, name: "Broken house", models: ["missing.json", "newer.json"], floors: [{ id: "ground", name: "Ground floor" }] },
+      "/broken/house.json": { format: 1, name: "Broken house", width: 800, height: 600, wallHeight: 250, models: ["missing.json", "newer.json"], floors: [{ id: "ground", name: "Ground floor" }] },
       "/broken/newer.json": { format: 2, models: {} },
       "/broken/devices.json": "{ not json",
     },
   },
   { name: "no-house", config: { type: "custom:house-card", house: "/nowhere/house.json" } },
+  {
+    name: "mistakes",
+    config: { type: "custom:house-card", house: "/mistakes/house.json" },
+    files: {
+      "/mistakes/house.json": { format: 1, width: 800, height: 600, floors: [{ id: "ground", name: "Ground floor", walls: [{ id: "front", x1: 0, y1: 0, x2: "800", y2: 0, thickness: 30, colour: "#fff" }] }] },
+    },
+  },
 ];

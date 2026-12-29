@@ -150,7 +150,7 @@ None of them loads a house file from `/local`, none has a 2D view next to 3D out
 - **Loaded by the card at runtime**, so new furniture needs no new version of the card. The files sit in the `www` folder of Home Assistant, open without login ([ADR-0003](adr/0003-load-the-house-from-open-files-in-www.md)); a media folder behind the login was tried first and does not serve JSON. The card fetches with revalidation, so a changed file shows after a reload, and it also takes the content itself, so the made-up house and the tests need no Home Assistant.
 - **A source folder, combined by a build** ([ADR-0002](adr/0002-json-source-folder-combined-by-a-build.md)): the card reads three result files, people and agents edit many small ones. See [The source folder](#the-source-folder).
 - **`format: 1` in every file.** The card refuses a higher number with a clear message on the card, and converts lower ones once there is a 2.
-- **A JSON Schema per kind of file** in `schema/`, as the single description of the format. The build turns the schemas into small checking functions that ship in the card. A file that fails shows what is wrong and where, on the card, instead of a half-drawn house. References that point nowhere (a device for a piece that does not exist) are reported the same way.
+- **A JSON Schema per kind of file** in `schema/`, as the single description of the format. The card carries the schemas and a small checker for them, and its types are generated from them. A file that fails shows what is wrong and where, on the card, instead of a half-drawn house. References that point nowhere (a device for a piece that does not exist) are reported the same way.
 - **The 2D shape of a piece follows from its model**: the outline of its parts seen from above, sorted by the height of its largest surface. A model may carry a `symbol` of its own where that looks better.
 - **What fits only one house becomes data.** The build-up of walls (bricks, wool, studs), the colours of bricks, roof tiles and shutters, the height of door handles and the heights where the slider stops move from constants in the renderer to `materials` and the floors in the house file, with today's values as defaults.
 
@@ -181,106 +181,9 @@ house/
 
 A build tool from this repo combines them into the three result files, runs the scripts, checks everything against the schemas and names the source file of every mistake. What a script writes is never edited by hand. The made-up house in `examples/` has the same layout.
 
-### Sketch, with a made-up house
+### The files as built
 
-The house, shortened:
-
-```json
-{
-  "format": 1,
-  "name": "Example house",
-  "size": [800, 600],
-  "wallHeight": 250,
-  "front": 180,
-  "models": ["models/furniture.json"],
-  "materials": {
-    "brick": { "color": "#a4553a", "course": 6.5 },
-    "outerWall": { "layers": ["brick", "gap", "blocks"] }
-  },
-  "floors": [
-    {
-      "id": "ground",
-      "name": "Ground floor",
-      "short": "Ground",
-      "base": 0,
-      "storey": 275,
-      "walls": [
-        { "id": "front", "x1": 0, "y1": 600, "x2": 800, "y2": 600, "thickness": 30 },
-        { "id": "hall", "x1": 300, "y1": 0, "x2": 300, "y2": 600, "thickness": 10 }
-      ],
-      "openings": [
-        { "id": "front-window", "type": "window", "x": 550, "y": 600, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 0.56, "shutter": true },
-        { "id": "hall-door", "type": "door", "x": 300, "y": 200, "length": 83, "angle": 90, "swing": { "hinge": 1, "side": -1 } }
-      ],
-      "areas": [
-        { "id": "living", "name": "Living room", "points": [[305, 15], [785, 15], [785, 585], [305, 585]], "color": "#c9a877", "texture": "planks" }
-      ],
-      "furniture": [
-        { "id": "sofa", "type": "sofa", "x": 700, "y": 300, "angle": 270, "color": "#5b6c7d" },
-        { "id": "floor-lamp", "type": "floor-lamp", "x": 760, "y": 560, "lamp": "corner" }
-      ],
-      "lamps": [
-        { "id": "corner", "at": [760, 560, 150], "color": "#ffd9a0", "power": 1, "reach": 350 }
-      ]
-    }
-  ],
-  "roof": { "type": "gable", "ridge": "x", "pitch": 40 }
-}
-```
-
-A model file:
-
-```json
-{
-  "format": 1,
-  "models": {
-    "floor-lamp": {
-      "size": { "width": 30, "depth": 30, "height": 160 },
-      "parts": [
-        { "cylinder": { "radius": 12, "height": 2 }, "color": "#333333" },
-        { "cylinder": { "radius": 1.5, "height": 130 }, "position": [0, 0, 2], "color": "#333333" },
-        { "cylinder": { "radius": 14, "height": 26 }, "position": [0, 0, 132], "taper": 0.7, "glow": true }
-      ],
-      "symbol": [{ "circle": [0, 0, 14] }]
-    }
-  }
-}
-```
-
-The devices:
-
-```json
-{
-  "format": 1,
-  "lighting": { "clouds": "weather.example" },
-  "badges": [
-    {
-      "id": "thermostat",
-      "floor": "ground",
-      "at": [310, 400, 150],
-      "entity": "climate.example",
-      "icon": "mdi:thermostat",
-      "content": "value",
-      "attribute": "current_temperature",
-      "readings": [{ "attribute": "temperature" }],
-      "tap_action": { "action": "more-info" }
-    }
-  ],
-  "furniture": {
-    "floor-lamp": { "entity": "light.example_corner", "activeColor": "#ffd54a", "tap_action": { "action": "toggle" }, "hold_action": { "action": "more-info" } }
-  },
-  "openings": {
-    "front-window": { "shutter": "cover.example_front", "tap_action": { "action": "more-info" } }
-  },
-  "lamps": {
-    "corner": { "entity": "light.example_corner" }
-  }
-}
-```
-
-Actions have the names and shape Home Assistant uses on its own cards (`tap_action`, `hold_action`, `double_tap_action`).
-
-The made-up house gets two floors and a roof, an inner and an outer door, a window with a shutter, a staircase, a lamp with and one without an entity, and one piece of each kind of model part, so the tests touch everything the format can say. The sketch above fixes the direction; the exact keys are settled in step 2, in the schema.
+Step 2 settled the keys. [format.md](format.md) describes the three files, the source folder, the build and the converter; `schema/` holds the exact keys, and `examples/house/` is the made-up house. Where the sketch of this plan differed, the built format follows today's data more closely, as the principles ask: a piece keeps `x`, `y`, `w`, `h`, `height3d` and `elevation`, a room keeps its points as `x` and `y`, the view of the whole house stays a floor with `whole` and `roof`, and the devices are grouped per floor.
 
 ### Importing
 
@@ -328,7 +231,7 @@ Each step ends with something the owner can look at, and nothing goes to Home As
 | Step | What is made | To look at |
 | --- | --- | --- |
 | 1. Skeleton (built) | Build, tests, the card registering itself, loading files, showing errors on the card, the Home Assistant-shaped test page. Whether files behind the login work, answered from the source of Home Assistant | The test page with the card saying which house it loaded, and what a broken file looks like |
-| 2. Format | Schemas, the build tool, the made-up house as a source folder, the converter with its check | The made-up house as files; the converter's report on the real house, run by the HomeAssistant agent |
+| 2. Format (built) | Schemas, the build tool, the made-up house as a source folder, the converter with its check | The made-up house as files; the converter's report on the real house, run by the HomeAssistant agent |
 | 3. 2D | The canvas drawing in the style of today, zoom to a room, drag, pinch, floors, Normal and Outline, the fading stairs | Side by side with today's 2D per floor; the frame count of the zoom in the owner's Firefox |
 | 4. 3D picture | The renderer taken over and reading the new format, all four styles, lighting, textures | The picture comparison per floor and style |
 | 5. 3D controls | Camera, slider, cube, lower walls, time, doors, reset, memory | The test page to try by hand; the behaviour check |

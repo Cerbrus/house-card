@@ -1,0 +1,75 @@
+# The files of a house
+
+The card reads three JSON files. People and agents do not edit those: they edit a source folder with many small files, and a build combines them ([ADR-0002](adr/0002-json-source-folder-combined-by-a-build.md)).
+
+Everything is in centimetres. `x` runs to the right, `y` towards the street, heights go up and count from the floor a thing stands on.
+
+## What the card reads
+
+| File | Contents | Schema |
+| --- | --- | --- |
+| `house.json` | Size, wall height, start view, and the floors with their walls, openings, rooms, furniture and lamps. No entity ids | `schema/house.schema.json` |
+| `models.json` | The furniture models by name: a size and parts, and a 2D symbol where the outline of the parts is not good enough | `schema/models.schema.json` |
+| `devices.json` | Per floor the badges, and which entity and actions belong to which piece of furniture, opening or lamp | `schema/devices.schema.json` |
+
+The card's configuration names the house and the devices; the house names its model file, relative to itself:
+
+```yaml
+type: custom:house-card
+house: /local/house/house.json
+devices: /local/house/devices.json
+floor: ground
+```
+
+`floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
+
+Every file has `format: 1`. The card refuses a higher number and says to update the card.
+
+The schemas are the exact description: every key, its type, and which keys are required. An unknown key is a mistake, so a typing error never passes silently. What the keys of walls, openings, furniture and model parts mean is described with the renderer they come from, in `docs/house-map.md` of the HomeAssistant repo, until that renderer moves here in step 4 of the [plan](plan.md).
+
+## The source folder
+
+```
+house.json              everything of the house except its floors; "floors" lists their ids, in order
+devices.json            optional: what belongs to no floor, such as the weather entity for the clouds
+floors/<id>.json        one floor: walls, openings, areas, furniture, lamps
+devices/<id>.json       the badges and entities of that floor
+models/**/<name>.json   one model; the folders in between are free, for themes
+models/**/<name>.py     a script that prints {"<name>": model, ...}, for models with much repetition
+```
+
+- The name of a model is the name of its file. A script may print several models.
+- A file or folder whose name starts with `_` is skipped, for helpers of the scripts.
+- What a script prints is never edited by hand.
+- `examples/house/` is a small made-up house in this layout.
+
+## Building
+
+```
+npm run house -- <source folder> <result folder>
+```
+
+The build reads the folder, runs the scripts, and checks:
+
+- every file against its schema, named by its source file: `floors/first.json: walls/2/thickness must be number`
+- that nothing points nowhere: a piece of furniture whose model does not exist, a device for a piece that is not on that floor, a lamp or door that is not there, an id that is used twice
+
+With a problem it writes nothing. Otherwise it writes `house.json`, `models.json` and `devices.json` to the result folder. The card repeats the same checks when it loads the files, and shows the problems on the card.
+
+Scripts run with `python`, or with the program in the environment variable `PYTHON`.
+
+## Converting the map of the old card
+
+```
+npm run convert -- <config.json> <models.json> <new source folder> [--themes <themes.json>]
+```
+
+Once, for the map that Easy Floorplan and the old renderer showed. `config.json` is the dashboard or the card, `models.json` the models of the old renderer. `themes.json` is optional: `{"sofa": "seating"}` puts that model in `models/seating/`.
+
+- Keys that are ours keep their name, their place and their value.
+- Entities and actions move to the devices: `entity`, `activeColor` and the actions of furniture, `shutterEntity` and the actions of openings, `entity` of lamps, the weather entity of the lighting. Markers become badges.
+- Keys that only the old card read are dropped, and the report counts them: the card's own options, `showShutterIcon`, `labelSize` of rooms, and of markers `kind`, `size`, `labelPosition`, `labelSize`, `disableLabelColor` and the switch of `hideStateMatch`.
+- A model gets a `symbol` only when the old symbol was more than a rectangle. A type that only the old card knew keeps its 3D shape and loses its 2D symbol.
+- A key the converter does not know is passed on untouched, so the build refuses it and names it.
+
+After writing, the converter reads the new folder back and compares it with the old map, element by element: every value of the old map must be there, under the same key, and nothing may be added. Numbers are never rounded. It ends with an error when a value differs or the build would refuse the folder.

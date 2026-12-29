@@ -1,47 +1,11 @@
 {
   "format": 1,
   "name": "Example house",
-  "size": [800, 600],
+  "width": 800,
+  "height": 600,
   "wallHeight": 250,
-  "front": 180,
-  "models": ["models.json"],
-  "floors": [
-    {
-      "id": "ground",
-      "name": "Ground floor",
-      "short": "Ground",
-      "base": 0,
-      "storey": 275,
-      "walls": [
-        { "id": "back", "x1": 0, "y1": 0, "x2": 800, "y2": 0, "thickness": 30 },
-        { "id": "right", "x1": 800, "y1": 0, "x2": 800, "y2": 600, "thickness": 30 },
-        { "id": "front", "x1": 800, "y1": 600, "x2": 0, "y2": 600, "thickness": 30 },
-        { "id": "left", "x1": 0, "y1": 600, "x2": 0, "y2": 0, "thickness": 30 },
-        { "id": "hall", "x1": 300, "y1": 0, "x2": 300, "y2": 600, "thickness": 10 }
-      ],
-      "areas": [
-        { "id": "hall", "name": "Hall", "points": [[15, 15], [295, 15], [295, 585], [15, 585]], "color": "#b8b2a7" },
-        { "id": "living", "name": "Living room", "points": [[305, 15], [785, 15], [785, 585], [305, 585]], "color": "#c9a877" }
-      ],
-      "furniture": [
-        { "id": "floor-lamp", "type": "floor-lamp", "x": 760, "y": 560 }
-      ]
-    },
-    {
-      "id": "first",
-      "name": "First floor",
-      "short": "First",
-      "base": 275,
-      "walls": [
-        { "id": "back", "x1": 0, "y1": 0, "x2": 800, "y2": 0, "thickness": 30 },
-        { "id": "right", "x1": 800, "y1": 0, "x2": 800, "y2": 600, "thickness": 30 },
-        { "id": "front", "x1": 800, "y1": 600, "x2": 0, "y2": 600, "thickness": 30 },
-        { "id": "left", "x1": 0, "y1": 600, "x2": 0, "y2": 0, "thickness": 30 }
-      ],
-      "areas": [
-        { "id": "bedroom", "name": "Bedroom", "points": [[15, 15], [785, 15], [785, 585], [15, 585]], "color": "#c9a877" }
-      ],
-      "furniture": []
-    }
-  ]
+  "rotation": 0,
+  "lighting": { "front": 180 },
+  "floor": "ground",
+  "floors": ["ground", "first", "whole"]
 }

@@ -1,5 +1,8 @@
-import type { CardConfig, Source } from "./config";
-import { type DeviceFile, type HouseFile, type Model, type ModelFile, deviceProblems, houseProblems, modelProblems } from "./format";
+import { deviceProblems, houseProblems, modelProblems } from "./check.ts";
+import type { CardConfig, Source } from "./config.ts";
+import type { DeviceFile, HouseFile, Model, ModelFile } from "./format.ts";
+import { trimmed } from "./problems.ts";
+import { referenceProblems } from "./references.ts";
 
 export type Reader = (address: string) => Promise<unknown>;
 
@@ -30,26 +33,24 @@ export const readJson: Reader = async (address) => {
   });
 };
 
-interface Taken {
+interface Checked<T> {
   where: string;
-  value?: unknown;
+  value?: T;
   problems: string[];
 }
 
-async function take(source: Source, inline: string, read: Reader): Promise<Taken> {
-  if (typeof source !== "string") return { where: inline, value: source, problems: [] };
-  try {
-    return { where: source, value: await read(source), problems: [] };
-  } catch (error) {
-    return { where: source, problems: [`${source}: cannot be read (${error instanceof Error ? error.message : error})`] };
+async function checked<T>(source: Source, inline: string, read: Reader, problemsOf: (value: unknown, where: string) => string[]): Promise<Checked<T>> {
+  const where = typeof source === "string" ? source : inline;
+  let value: unknown = source;
+  if (typeof source === "string") {
+    try {
+      value = await read(source);
+    } catch (error) {
+      return { where, problems: [`${where}: cannot be read (${error instanceof Error ? error.message : error})`] };
+    }
   }
-}
-
-async function checked<T>(source: Source, inline: string, read: Reader, problemsOf: (value: unknown, where: string) => string[]): Promise<{ where: string; value?: T; problems: string[] }> {
-  const taken = await take(source, inline, read);
-  if (taken.problems.length) return taken as { where: string; problems: string[] };
-  const problems = problemsOf(taken.value, taken.where);
-  return problems.length ? { where: taken.where, problems } : { where: taken.where, value: taken.value as T, problems };
+  const problems = problemsOf(value, where);
+  return problems.length ? { where, problems } : { where, value: value as T, problems };
 }
 
 export async function load(config: CardConfig, read: Reader = readJson): Promise<Loaded> {
@@ -58,7 +59,7 @@ export async function load(config: CardConfig, read: Reader = readJson): Promise
     config.devices === undefined ? undefined : checked<DeviceFile>(config.devices, "the devices in the card", read, deviceProblems),
   ]);
   const base = typeof config.house === "string" ? config.house : "";
-  const files = await Promise.all((house.value?.models ?? []).map((source, at) => checked<ModelFile>(typeof source === "string" ? beside(base, source) : source, `model list ${at + 1} in the house`, read, modelProblems)));
+  const files = await Promise.all((house.value?.models ?? []).map((name) => checked<ModelFile>(beside(base, name), "", read, modelProblems)));
   const models: Record<string, Model> = {};
   const doubles: string[] = [];
   for (const file of files) {
@@ -69,5 +70,7 @@ export async function load(config: CardConfig, read: Reader = readJson): Promise
   }
   const problems = [...house.problems, ...files.flatMap((file) => file.problems), ...doubles, ...(devices?.problems ?? [])];
   if (problems.length || !house.value) throw new Unreadable(problems);
+  const dangling = referenceProblems(house.value, models, devices?.value);
+  if (dangling.length) throw new Unreadable(trimmed(dangling));
   return { house: house.value, models, ...(devices?.value && { devices: devices.value }) };
 }

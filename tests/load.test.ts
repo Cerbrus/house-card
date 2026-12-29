@@ -1,31 +1,33 @@
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { cardConfig } from "../src/config";
-import { type Reader, Unreadable, beside, load } from "../src/load";
+import { cardConfig } from "../src/config.ts";
+import { type Reader, Unreadable, beside, load } from "../src/load.ts";
+import { readSource } from "../tools/lib/source.ts";
 
-const example = (name: string) => JSON.parse(readFileSync(new URL(`../examples/house/${name}`, import.meta.url), "utf8"));
+const example = readSource(fileURLToPath(new URL("../examples/house", import.meta.url)));
+const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const shelf = (files: Record<string, unknown>): Reader => async (address) => {
   if (!(address in files)) throw new Error("answered 404");
   return files[address];
 };
 
-const files = () => ({ "/data/house.json": example("house.json"), "/data/models.json": example("models.json"), "/data/devices.json": example("devices.json") });
+const files = () => ({ "/data/house.json": copy(example.house), "/data/models.json": copy(example.models), "/data/devices.json": copy(example.devices) });
 
 const problemsOf = (attempt: Promise<unknown>) => attempt.then(() => [], (error: Unreadable) => error.problems);
 
 describe("load", () => {
   it("reads the house, the models it names and the devices", async () => {
     const loaded = await load({ house: "/data/house.json", devices: "/data/devices.json" }, shelf(files()));
-    expect(loaded.house.floors.map(({ id }) => id)).toEqual(["ground", "first"]);
-    expect(Object.keys(loaded.models)).toEqual(["floor-lamp"]);
-    expect(loaded.devices?.badges).toHaveLength(1);
+    expect(loaded.house.floors.map(({ id }) => id)).toEqual(["ground", "first", "whole"]);
+    expect(Object.keys(loaded.models).sort()).toEqual(["bookcase", "floor-lamp", "sofa", "stairs"]);
+    expect(loaded.devices?.floors?.ground?.badges).toHaveLength(3);
   });
 
   it("takes the content itself in place of an address", async () => {
-    const loaded = await load({ house: { ...example("house.json"), models: [example("models.json")] } }, shelf({}));
-    expect(Object.keys(loaded.models)).toEqual(["floor-lamp"]);
-    expect(loaded.devices).toBeUndefined();
+    const loaded = await load({ house: { ...copy(example.house), models: ["/data/models.json"] }, devices: copy(example.devices) }, shelf(files()));
+    expect(Object.keys(loaded.models)).toHaveLength(4);
+    expect(loaded.devices?.lighting?.clouds).toBe("weather.example");
   });
 
   it("names every file that cannot be read", async () => {
@@ -37,20 +39,39 @@ describe("load", () => {
   });
 
   it("refuses a file made for a newer card", async () => {
-    const newer = { ...files(), "/data/house.json": { ...example("house.json"), format: 2 } };
+    const newer = { ...files(), "/data/house.json": { ...copy(example.house), format: 2 } };
     expect(await problemsOf(load({ house: "/data/house.json" }, shelf(newer)))).toEqual(["/data/house.json: is format 2, this card reads up to format 1. Update the card"]);
   });
 
-  it("refuses a file without a format, without floors, or that is no object", async () => {
-    const { format, ...unversioned } = example("house.json");
+  it("refuses a file without a format, or that is no object", async () => {
+    const { format, ...unversioned } = copy(example.house);
     expect(await problemsOf(load({ house: unversioned }, shelf({})))).toEqual(['the house in the card: has no "format" number']);
-    expect(await problemsOf(load({ house: { format: 1, floors: [] } }, shelf({})))).toEqual(['the house in the card: has no "floors"']);
     expect(await problemsOf(load({ house: "/list.json" }, shelf({ "/list.json": [] })))).toEqual(["/list.json: is not a JSON object"]);
   });
 
+  it("says where a file breaks the schema", async () => {
+    const house = copy(example.house);
+    Object.assign(house.floors[0]!.walls![1]!, { thicknes: 30 });
+    delete (house.floors[1]!.openings![0] as { length?: number }).length;
+    const { floors, ...floorless } = copy(example.house);
+    expect(await problemsOf(load({ house: "/data/house.json" }, shelf({ ...files(), "/data/house.json": house })))).toEqual(['/data/house.json: floors/0/walls/1 has an unknown key "thicknes"', '/data/house.json: floors/1/openings/0 misses "length"']);
+    expect(await problemsOf(load({ house: floorless }, shelf({})))).toEqual(['the house in the card: the file misses "floors"']);
+  });
+
   it("reports a model that two lists define", async () => {
-    const twice = { ...files(), "/data/house.json": { ...example("house.json"), models: ["models.json", "more/models.json"] }, "/data/more/models.json": example("models.json") };
-    expect(await problemsOf(load({ house: "/data/house.json" }, shelf(twice)))).toEqual(['/data/more/models.json: model "floor-lamp" exists already']);
+    const twice = { ...files(), "/data/house.json": { ...copy(example.house), models: ["models.json", "more/models.json"] }, "/data/more/models.json": copy(example.models) };
+    expect((await problemsOf(load({ house: "/data/house.json" }, shelf(twice))))[0]).toBe('/data/more/models.json: model "floor-lamp" exists already');
+  });
+
+  it("reports what points nowhere", async () => {
+    const house = copy(example.house);
+    house.floors[0]!.furniture![1]!.type = "couch";
+    const devices = copy(example.devices);
+    devices.floors!.ground!.lamps!.attic = { entity: "light.example_attic" };
+    expect(await problemsOf(load({ house: "/data/house.json", devices: "/data/devices.json" }, shelf({ ...files(), "/data/house.json": house, "/data/devices.json": devices })))).toEqual([
+      'floor "ground": furniture "sofa" is a "couch", and no model has that name',
+      'devices of floor "ground": lamp "attic" does not exist on that floor',
+    ]);
   });
 });
 

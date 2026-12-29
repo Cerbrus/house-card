@@ -1,0 +1,989 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "house",
+  "title": "HouseFile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "width",
+    "height",
+    "wallHeight",
+    "floors"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        1
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "width": {
+      "type": "number"
+    },
+    "height": {
+      "type": "number"
+    },
+    "wallHeight": {
+      "type": "number"
+    },
+    "wallOpacity": {
+      "type": "number"
+    },
+    "rotation": {
+      "type": "number"
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "front"
+      ],
+      "properties": {
+        "front": {
+          "type": "number"
+        }
+      }
+    },
+    "floor": {
+      "type": "string"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "floors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/floor"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "triple": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "quad": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facing",
+        "opacity"
+      ],
+      "properties": {
+        "facing": {
+          "$ref": "#/$defs/pair"
+        },
+        "opacity": {
+          "type": "number"
+        }
+      }
+    },
+    "pitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eave",
+        "ridge",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "eave": {
+          "type": "number"
+        },
+        "ridge": {
+          "type": "number"
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        }
+      }
+    },
+    "floor": {
+      "title": "Floor",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        },
+        "base": {
+          "type": "number"
+        },
+        "storey": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "pitch": {
+          "$ref": "#/$defs/pitch"
+        },
+        "whole": {
+          "type": "boolean"
+        },
+        "roof": {
+          "$ref": "#/$defs/roof"
+        },
+        "pits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quad"
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wall"
+          }
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opening"
+          }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/area"
+          }
+        },
+        "furniture": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/furniture"
+          }
+        },
+        "lamps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lamp"
+          }
+        }
+      }
+    },
+    "roof": {
+      "title": "Roof",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "pitch",
+        "sides"
+      ],
+      "properties": {
+        "base": {
+          "type": "number"
+        },
+        "pitch": {
+          "$ref": "#/$defs/pitch"
+        },
+        "sides": {
+          "$ref": "#/$defs/pair"
+        },
+        "overhang": {
+          "type": "number"
+        },
+        "thickness": {
+          "type": "number"
+        },
+        "courses": {
+          "type": "number"
+        },
+        "panels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "columns",
+            "x",
+            "width",
+            "height",
+            "gap",
+            "top"
+          ],
+          "properties": {
+            "rows": {
+              "type": "number"
+            },
+            "columns": {
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "gap": {
+              "type": "number"
+            },
+            "top": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "wall": {
+      "title": "Wall",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "x1",
+        "y1",
+        "x2",
+        "y2",
+        "thickness"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "y1": {
+          "type": "number"
+        },
+        "x2": {
+          "type": "number"
+        },
+        "y2": {
+          "type": "number"
+        },
+        "thickness": {
+          "type": "number"
+        },
+        "finishes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "side",
+              "color"
+            ],
+            "properties": {
+              "side": {
+                "enum": [
+                  "left",
+                  "right",
+                  "start",
+                  "end"
+                ]
+              },
+              "color": {
+                "type": "string"
+              },
+              "top": {
+                "type": "number"
+              },
+              "texture": {
+                "$ref": "#/$defs/texture"
+              },
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "seam": {
+                "type": "number"
+              },
+              "course": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "shared": {
+          "type": "boolean"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "side",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "side": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "brick": {
+          "type": "string"
+        },
+        "cove": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to",
+            "low",
+            "depth"
+          ],
+          "properties": {
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "low": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "lights": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "slopeWith": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "indoors": {
+          "$ref": "#/$defs/pair"
+        },
+        "reveal": {
+          "$ref": "#/$defs/reveal"
+        },
+        "lowersWith": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shelves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "low",
+              "tall",
+              "color"
+            ],
+            "properties": {
+              "x": {
+                "$ref": "#/$defs/pair"
+              },
+              "y": {
+                "$ref": "#/$defs/pair"
+              },
+              "low": {
+                "type": "number"
+              },
+              "tall": {
+                "type": "number"
+              },
+              "color": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "frame": {
+          "enum": [
+            "studs",
+            "pipes"
+          ]
+        },
+        "bricks": {
+          "type": "number"
+        },
+        "niche": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "side",
+            "from",
+            "to",
+            "low",
+            "tall",
+            "depth",
+            "color"
+          ],
+          "properties": {
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "low": {
+              "type": "number"
+            },
+            "tall": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "hole": {
+              "type": "number"
+            },
+            "proud": {
+              "type": "number"
+            },
+            "color": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "opening": {
+      "title": "Opening",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "x",
+        "y",
+        "length",
+        "angle"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "window",
+            "door",
+            "passage"
+          ]
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "length": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "motion": {
+          "enum": [
+            "fixed",
+            "slide",
+            "swing"
+          ]
+        },
+        "sill": {
+          "type": "number"
+        },
+        "openingHeight": {
+          "type": "number"
+        },
+        "slit": {
+          "type": "number"
+        },
+        "hammered": {
+          "type": "boolean"
+        },
+        "sills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "width",
+              "depth",
+              "shift",
+              "low",
+              "tall",
+              "color"
+            ],
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "depth": {
+                "type": "number"
+              },
+              "shift": {
+                "type": "number"
+              },
+              "low": {
+                "type": "number"
+              },
+              "tall": {
+                "type": "number"
+              },
+              "color": {
+                "type": "string"
+              },
+              "texture": {
+                "$ref": "#/$defs/texture"
+              }
+            }
+          }
+        },
+        "swing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hinge",
+            "side"
+          ],
+          "properties": {
+            "hinge": {
+              "enum": [
+                1,
+                -1
+              ]
+            },
+            "side": {
+              "enum": [
+                1,
+                -1
+              ]
+            },
+            "turn": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            }
+          }
+        },
+        "offset": {
+          "type": "number"
+        },
+        "leaf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outside",
+            "inside",
+            "frame"
+          ],
+          "properties": {
+            "outside": {
+              "type": "string"
+            },
+            "inside": {
+              "type": "string"
+            },
+            "frame": {
+              "type": "string"
+            },
+            "out": {
+              "type": "number"
+            },
+            "panels": {
+              "type": "number"
+            },
+            "handle": {
+              "type": "number"
+            },
+            "knob": {
+              "type": "boolean"
+            },
+            "glass": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "low",
+                "high",
+                "panes"
+              ],
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "panes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/pair"
+                  }
+                },
+                "between": {
+                  "$ref": "#/$defs/pair"
+                },
+                "patterned": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "inactiveColor": {
+          "type": "string"
+        },
+        "panes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "stile"
+          ],
+          "properties": {
+            "rows": {
+              "type": "number"
+            },
+            "stile": {
+              "type": "number"
+            },
+            "bar": {
+              "type": "number"
+            },
+            "foot": {
+              "type": "number"
+            }
+          }
+        },
+        "slide": {
+          "type": "number"
+        },
+        "lever": {
+          "type": "string"
+        },
+        "closet": {
+          "type": "boolean"
+        },
+        "reveal": {
+          "$ref": "#/$defs/reveal"
+        },
+        "shutterOffset": {
+          "type": "number"
+        },
+        "foil": {
+          "type": "number"
+        },
+        "frame": {
+          "type": "number"
+        },
+        "arch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "mortar"
+          ],
+          "properties": {
+            "color": {
+              "type": "string"
+            },
+            "mortar": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "area": {
+      "title": "Area",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "points",
+        "color"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          },
+          "minItems": 3
+        },
+        "color": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "texture": {
+          "$ref": "#/$defs/texture"
+        },
+        "seam": {
+          "type": "number"
+        },
+        "nameHeight": {
+          "type": "number"
+        }
+      }
+    },
+    "furniture": {
+      "title": "Furniture",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        },
+        "height3d": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        },
+        "elevation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from"
+          ],
+          "properties": {
+            "from": {
+              "type": "number"
+            }
+          }
+        },
+        "texture": {
+          "$ref": "#/$defs/texture"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "lean": {
+          "$ref": "#/$defs/pair"
+        },
+        "lining": {
+          "type": "string"
+        },
+        "lamp": {
+          "type": "string"
+        },
+        "shadow": {
+          "type": "boolean"
+        },
+        "taper": {
+          "type": "number"
+        },
+        "door": {
+          "type": "string"
+        },
+        "reveal": {
+          "$ref": "#/$defs/reveal"
+        },
+        "flat": {
+          "type": "boolean"
+        },
+        "outside": {
+          "enum": [
+            true,
+            false,
+            "always"
+          ]
+        },
+        "swing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "turn"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/pair"
+            },
+            "turn": {
+              "type": "number"
+            },
+            "handle": {
+              "$ref": "#/$defs/triple"
+            }
+          }
+        },
+        "flue": {
+          "enum": [
+            "left",
+            "right",
+            "inside"
+          ]
+        },
+        "hanging": {
+          "type": "boolean"
+        }
+      }
+    },
+    "lamp": {
+      "title": "Lamp",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at",
+        "color",
+        "power",
+        "reach"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/triple"
+        },
+        "color": {
+          "type": "string"
+        },
+        "power": {
+          "type": "number"
+        },
+        "reach": {
+          "type": "number"
+        },
+        "row": {
+          "$ref": "#/$defs/pair"
+        },
+        "low": {
+          "type": "number"
+        },
+        "outside": {
+          "type": "boolean"
+        }
+      }
+    },
+    "texture": {
+      "title": "Texture",
+      "enum": [
+        "brick",
+        "roof",
+        "planks",
+        "wood",
+        "birch",
+        "concrete",
+        "tiles",
+        "herringbone",
+        "fabric",
+        "cladding",
+        "bitumen",
+        "cut",
+        "ribbed",
+        "shingles",
+        "frosted",
+        "wallpaper"
+      ]
+    }
+  }
+}

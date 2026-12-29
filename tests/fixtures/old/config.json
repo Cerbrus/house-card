@@ -1,0 +1,66 @@
+{
+  "views": [
+    {
+      "cards": [
+        {
+          "type": "custom:easy-floorplan-card",
+          "width": 400,
+          "height": 300,
+          "view": "3d",
+          "wallHeight": 250,
+          "wallOpacity": 0.35,
+          "rotation": 270,
+          "freeRotation": true,
+          "showViewControls": true,
+          "lighting": { "front": 90, "clouds": "weather.old_example" },
+          "defaultFloor": "only",
+          "floorSwitcher": { "style": "buttons" },
+          "symbols": {
+            "table": { "name": "table", "category": "other", "size": { "w": 100, "h": 60 }, "parts": [{ "rect": [0, 0, 100, 60] }] },
+            "lamp": { "name": "lamp", "category": "other", "size": { "w": 30, "h": 30 }, "parts": [{ "circle": [15, 15, 14], "role": "body" }] },
+            "chair": {
+              "name": "chair", "category": "living", "size": { "w": 45, "h": 45 }, "parts": [{ "rect": [0, 0, 45, 45] }, { "line": [0, 5, 45, 5] }],
+              "model3d": { "version": 1, "units": "cm", "size": { "width": 45, "depth": 45, "height": 90 }, "parts": [{ "box": [45, 45, 45] }, { "box": [45, 5, 45], "position": [0, -20, 45] }] }
+            },
+            "unused": { "name": "unused", "category": "bath", "size": { "w": 10, "h": 10 }, "parts": [{ "rect": [0, 0, 10, 10] }], "model3d": { "version": 1, "units": "cm", "size": { "width": 10, "depth": 10, "height": 10 }, "parts": [{ "box": [10, 10, 10] }] } }
+          },
+          "floors": [
+            {
+              "id": "only",
+              "name": "Only floor",
+              "short": "Only",
+              "base": 0,
+              "storey": 275,
+              "walls": [
+                { "id": "w1", "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness": 30.5, "finishes": [{ "side": "left", "color": "#ffffff", "top": 172.25 }] },
+                { "id": "w2", "x1": 400, "y1": 0, "x2": 400, "y2": 300, "thickness": 30, "lowersWith": ["w1"] }
+              ],
+              "openings": [
+                { "id": "o1", "type": "window", "x": 200, "y": 0, "length": 120.75, "angle": 0, "motion": "fixed", "sill": 0.32, "openingHeight": 0.56, "shutterEntity": "cover.old_example", "shutterOffset": 14, "showShutterIcon": false, "tap_action": { "action": "more-info" } }
+              ],
+              "areas": [
+                { "id": "a1", "name": "Room", "points": [{ "x": 15, "y": 15 }, { "x": 385, "y": 15 }, { "x": 385, "y": 285 }, { "x": 15, "y": 285 }], "color": "#c9a877", "opacity": 0.6, "labelSize": 14, "texture": "planks" }
+              ],
+              "furniture": [
+                { "id": "f1", "type": "table", "x": 200, "y": 150, "w": 100, "h": 60, "height3d": 75, "color": "#a07a4f", "elevation": { "from": 0 } },
+                { "id": "f2", "type": "lamp", "x": 350.5, "y": 250, "w": 30, "h": 30, "height3d": 160, "color": "#333333", "elevation": { "from": 0 }, "lamp": "l1", "entity": "light.old_example", "activeColor": "#ffd54a", "tap_action": { "action": "toggle" }, "hold_action": { "action": "more-info" } },
+                { "id": "f3", "type": "chair", "x": 200, "y": 210, "w": 45, "h": 45, "height3d": 90, "color": "#a07a4f", "elevation": { "from": 0 }, "angle": 180 }
+              ],
+              "items": [
+                {
+                  "id": "i1", "entity": "sensor.old_example", "x": 100, "y": 100, "elevation": { "from": 120 }, "kind": "sensor", "icon": "mdi:printer-3d", "name": "Printer", "size": 34, "showState": true, "showName": true,
+                  "labelPosition": "right", "labelSize": 12, "disableLabelColor": true, "enableHideStateByEntity": true, "hideStateMatch": "unavailable", "stateColor": [{ "state": "on", "color": "#4caf50" }, { "color": "#888888" }], "tap_action": { "action": "more-info" }
+                },
+                { "id": "i2", "x": 50, "y": 50, "elevation": { "from": 100 }, "kind": "generic", "icon": "mdi:hub", "name": "Hub", "size": 34, "showState": false, "labelPosition": "right", "labelSize": 12, "disableLabelColor": true }
+              ],
+              "texts": [],
+              "lamps": [
+                { "id": "l1", "at": [350.5, 250, 150], "color": "#ffd9a0", "power": 1, "reach": 350, "entity": "light.old_example" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

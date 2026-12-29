@@ -1,5 +1,5 @@
-import { type CardConfig, cardConfig } from "./config";
-import { type Loaded, Unreadable, load } from "./load";
+import { type CardConfig, cardConfig } from "./config.ts";
+import { type Loaded, Unreadable, load } from "./load.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
 
@@ -67,11 +67,13 @@ class HouseCard extends HTMLElement {
     const { house, models, devices } = state.loaded;
     const floors = make("ul");
     floors.append(...house.floors.map((floor) => make("li", `${floor.name}: ${count(floor.walls?.length ?? 0, "wall")}, ${count(floor.areas?.length ?? 0, "room")}, ${count(floor.furniture?.length ?? 0, "piece")} of furniture`)));
-    const start = house.floors.find(({ id }) => id === this.config?.floor) ?? house.floors[0];
+    const wanted = this.config?.floor ?? house.floor;
+    const start = house.floors.find(({ id }) => id === wanted) ?? house.floors[0];
+    const badges = Object.values(devices?.floors ?? {}).reduce((sum, floor) => sum + (floor.badges?.length ?? 0), 0);
     return [
       make("h2", house.name ?? "House"),
       floors,
-      make("p", `${count(Object.keys(models).length, "model")}, ${count(devices?.badges?.length ?? 0, "badge")}. Opens on ${start?.name}.`),
+      make("p", `${count(Object.keys(models).length, "model")}, ${count(badges, "badge")}. Opens on ${start?.name}.`),
     ];
   }
 }

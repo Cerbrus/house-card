@@ -4,15 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/house-card.ts --bundle --format=esm --target=es2022 --outfile=build/house-card.js --log-level=warning",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "npm run build && node tools/check.ts",
-    "shots": "npm run build && node tools/shots.ts"
+    "schema": "node tools/schema.ts",
+    "build": "npm run schema && esbuild src/house-card.ts --bundle --format=esm --target=es2022 --outfile=build/house-card.js --log-level=warning",
+    "typecheck": "npm run schema && tsc --noEmit",
+    "test": "npm run schema && vitest run",
+    "example": "node tools/build-house.ts examples/house build/example",
+    "check": "npm run build && npm run example && node tools/check.ts",
+    "shots": "npm run build && npm run example && node tools/shots.ts",
+    "house": "node tools/build-house.ts",
+    "convert": "node tools/convert.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "esbuild": "0.28.2",
+    "json-schema-to-typescript": "17.0.2",
     "playwright": "1.62.1",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

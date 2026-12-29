@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "devices",
+  "title": "DeviceFile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        1
+      ]
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "clouds": {
+          "type": "string"
+        }
+      }
+    },
+    "floors": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/floorDevices"
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "triple": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "quad": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "action": {
+      "title": "Action",
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "more-info",
+            "toggle",
+            "navigate",
+            "call-service",
+            "perform-action",
+            "none"
+          ]
+        }
+      }
+    },
+    "floorDevices": {
+      "title": "FloorDevices",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "badges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/badge"
+          }
+        },
+        "furniture": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/furnitureDevice"
+          }
+        },
+        "openings": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/openingDevice"
+          }
+        },
+        "lamps": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/lampDevice"
+          }
+        }
+      }
+    },
+    "badge": {
+      "title": "Badge",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "x",
+        "y",
+        "icon",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "elevation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from"
+          ],
+          "properties": {
+            "from": {
+              "type": "number"
+            }
+          }
+        },
+        "icon": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "showName": {
+          "type": "boolean"
+        },
+        "showState": {
+          "type": "boolean"
+        },
+        "stateColor": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "color"
+            ],
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "activeColor": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "badgeContent": {
+          "enum": [
+            "icon",
+            "value"
+          ]
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attribute"
+            ],
+            "properties": {
+              "attribute": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hideStateMatch": {
+          "type": "string"
+        },
+        "facing": {
+          "$ref": "#/$defs/pair"
+        },
+        "tap_action": {
+          "$ref": "#/$defs/action"
+        },
+        "hold_action": {
+          "$ref": "#/$defs/action"
+        },
+        "double_tap_action": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    "furnitureDevice": {
+      "title": "FurnitureDevice",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity"
+      ],
+      "properties": {
+        "entity": {
+          "type": "string"
+        },
+        "activeColor": {
+          "type": "string"
+        },
+        "tap_action": {
+          "$ref": "#/$defs/action"
+        },
+        "hold_action": {
+          "$ref": "#/$defs/action"
+        },
+        "double_tap_action": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    "openingDevice": {
+      "title": "OpeningDevice",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "shutterEntity": {
+          "type": "string"
+        },
+        "tap_action": {
+          "$ref": "#/$defs/action"
+        },
+        "hold_action": {
+          "$ref": "#/$defs/action"
+        },
+        "double_tap_action": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    "lampDevice": {
+      "title": "LampDevice",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity"
+      ],
+      "properties": {
+        "entity": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

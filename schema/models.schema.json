@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "models",
+  "title": "ModelFile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "models"
+  ],
+  "properties": {
+    "format": {
+      "enum": [
+        1
+      ]
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/model"
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "triple": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "quad": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "model": {
+      "title": "Model",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "parts"
+      ],
+      "properties": {
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "depth",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          }
+        },
+        "symbol": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/symbolPart"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "part": {
+      "title": "Part",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "box": {
+          "$ref": "#/$defs/triple"
+        },
+        "cylinder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "radius",
+            "height"
+          ],
+          "properties": {
+            "radius": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "extrude": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "polygon",
+            "height"
+          ],
+          "properties": {
+            "polygon": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/pair"
+              },
+              "minItems": 3
+            },
+            "height": {
+              "type": "number"
+            }
+          }
+        },
+        "disc": {
+          "type": "number"
+        },
+        "profile": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pair"
+          },
+          "minItems": 3
+        },
+        "y": {
+          "$ref": "#/$defs/pair"
+        },
+        "soft": {
+          "$ref": "#/$defs/triple"
+        },
+        "round": {
+          "$ref": "#/$defs/triple"
+        },
+        "folds": {
+          "type": "number"
+        },
+        "bulge": {
+          "type": "number"
+        },
+        "repeat": {
+          "type": "number"
+        },
+        "step": {
+          "$ref": "#/$defs/triple"
+        },
+        "part": {
+          "$ref": "#/$defs/part"
+        },
+        "position": {
+          "$ref": "#/$defs/triple"
+        },
+        "color": {
+          "type": "string"
+        },
+        "alpha": {
+          "type": "number"
+        },
+        "taper": {
+          "type": "number"
+        },
+        "lean": {
+          "$ref": "#/$defs/pair"
+        },
+        "texture": {
+          "$ref": "#/$defs/texture"
+        },
+        "material": {
+          "enum": [
+            "glass"
+          ]
+        },
+        "grain": {
+          "type": "number"
+        },
+        "row": {
+          "type": "number"
+        },
+        "concave": {
+          "type": "boolean"
+        },
+        "plain": {
+          "type": "boolean"
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "lining": {
+          "type": "boolean"
+        },
+        "glow": {
+          "type": "boolean"
+        },
+        "moves": {
+          "type": "boolean"
+        },
+        "mirror": {
+          "type": "boolean"
+        },
+        "back": {
+          "type": "boolean"
+        }
+      }
+    },
+    "symbolPart": {
+      "title": "SymbolPart",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "rect": {
+          "$ref": "#/$defs/quad"
+        },
+        "circle": {
+          "$ref": "#/$defs/triple"
+        },
+        "line": {
+          "$ref": "#/$defs/quad"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pair"
+          },
+          "minItems": 3
+        },
+        "polyline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pair"
+          },
+          "minItems": 2
+        },
+        "role": {
+          "enum": [
+            "body",
+            "line"
+          ]
+        }
+      }
+    },
+    "texture": {
+      "title": "Texture",
+      "enum": [
+        "brick",
+        "roof",
+        "planks",
+        "wood",
+        "birch",
+        "concrete",
+        "tiles",
+        "herringbone",
+        "fabric",
+        "cladding",
+        "bitumen",
+        "cut",
+        "ribbed",
+        "shingles",
+        "frosted",
+        "wallpaper"
+      ]
+    }
+  }
+}
