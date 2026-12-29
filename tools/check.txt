@@ -1,0 +1,24 @@
+## example
+Example house
+Ground floor: 5 walls, 2 rooms, 1 piece of furniture
+First floor: 4 walls, 1 room, 0 pieces of furniture
+1 model, 1 badge. Opens on First floor.
+errors: none
+
+## broken
+The house cannot be shown
+/broken/missing.json: cannot be read (answered 404)
+/broken/newer.json: is format 2, this card reads up to format 1. Update the card
+/broken/devices.json: cannot be read (is not valid JSON)
+errors: none
+
+## no-house
+The house cannot be shown
+/nowhere/house.json: cannot be read (answered 404)
+errors: none
+
+## configuration without a house
+house-card needs "house": the address of a house file, or the house itself
+
+## card picker
+[{"type":"house-card","name":"House Card","description":"A house in 3D and 2D, with its devices on it"}]

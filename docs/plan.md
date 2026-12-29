@@ -147,7 +147,7 @@ None of them loads a house file from `/local`, none has a 2D view next to 3D out
   - the **house**: floors, walls, openings, rooms, pieces of furniture, lamps, roof, materials. No entity ids
   - the **models**: one or more files, each a list of named models
   - the **devices**: badges, and which entity and actions belong to which piece, opening or lamp
-- **Loaded by the card at runtime**, so new furniture needs no new version of the card. The files sit behind the login of Home Assistant: in a media folder, which only hands out files to logged-in users and works from outside the home network too ([ADR-0003](adr/0003-load-the-house-from-files-behind-the-login.md)). Step 1 tests on a real Home Assistant whether JSON is served that way and how a changed file shows without raising a number by hand. The card also takes a plain address and the content itself, so the made-up house and the tests need no Home Assistant.
+- **Loaded by the card at runtime**, so new furniture needs no new version of the card. The files are to sit behind the login of Home Assistant ([ADR-0003](adr/0003-load-the-house-from-files-behind-the-login.md)); the media folder planned for that turned out not to serve JSON, and the route that replaces it is open. The card takes a plain address, fetched with revalidation so a changed file shows after a reload, and the content itself, so the made-up house and the tests need no Home Assistant.
 - **A source folder, combined by a build** ([ADR-0002](adr/0002-json-source-folder-combined-by-a-build.md)): the card reads three result files, people and agents edit many small ones. See [The source folder](#the-source-folder).
 - **`format: 1` in every file.** The card refuses a higher number with a clear message on the card, and converts lower ones once there is a 2.
 - **A JSON Schema per kind of file** in `schema/`, as the single description of the format. The build turns the schemas into small checking functions that ship in the card. A file that fails shows what is wrong and where, on the card, instead of a half-drawn house. References that point nowhere (a device for a piece that does not exist) are reported the same way.
@@ -163,7 +163,7 @@ devices: media-source://media_source/house/devices.json
 floor: ground
 ```
 
-The model file is named in the house file. The exact form of the address follows from the test in step 1.
+The model file is named in the house file. The address above is the media folder that does not work; its replacement follows from the owner's choice in ADR-0003.
 
 ### The source folder
 
@@ -327,7 +327,7 @@ Each step ends with something the owner can look at, and nothing goes to Home As
 
 | Step | What is made | To look at |
 | --- | --- | --- |
-| 1. Skeleton | Build, tests, the card registering itself, loading files, showing errors on the card, the Home Assistant-shaped test page. A test file behind the login on the real Home Assistant, placed by the HomeAssistant agent after a go | The test page with the card saying which house it loaded, and what a broken file looks like; the answer whether files behind the login work |
+| 1. Skeleton (built) | Build, tests, the card registering itself, loading files, showing errors on the card, the Home Assistant-shaped test page. Whether files behind the login work, answered from the source of Home Assistant | The test page with the card saying which house it loaded, and what a broken file looks like |
 | 2. Format | Schemas, the build tool, the made-up house as a source folder, the converter with its check | The made-up house as files; the converter's report on the real house, run by the HomeAssistant agent |
 | 3. 2D | The canvas drawing in the style of today, zoom to a room, drag, pinch, floors, Normal and Outline, the fading stairs | Side by side with today's 2D per floor; the frame count of the zoom in the owner's Firefox |
 | 4. 3D picture | The renderer taken over and reading the new format, all four styles, lighting, textures | The picture comparison per floor and style |
@@ -364,8 +364,8 @@ Not asked, the recommendation is followed; say so when one should be different:
 
 Still open, each asked at its step with something to look at:
 
-1. **Files behind the login** (step 1): if Home Assistant does not serve JSON from a media folder to the card, the owner chooses again between the routes in ADR-0003.
-2. **The fading stairs** (step 3): how fast the steps fade, and whether the reading of the owner's wish is right: on the lower floor the top step is the faint one, on the upper floor the bottom step.
+1. **Files behind the login**: the media folder does not work, see [ADR-0003](adr/0003-load-the-house-from-files-behind-the-login.md). The owner chooses between the routes listed there.
+2. **The fading stairs** (step 3): how fast the steps fade. Confirmed by the owner: on the lower floor the top step is the faint one, on the upper floor the bottom step.
 3. **Chair and sofa** (step 3): our own shape or the card's, side by side.
 4. **Angled labels** (step 6): the angle, and what happens to a label that still collides.
 5. **The pulsing badges** (step 6): keep or drop, once the rule of the current card is known.

@@ -1,0 +1,37 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { CASES, open } from "./stage.ts";
+
+const EXPECTED = new URL("./check.txt", import.meta.url);
+const lines: string[] = [];
+
+for (const { name, config, files } of CASES) {
+  const stage = await open({ files });
+  await stage.show(config);
+  lines.push(`## ${name}`, await stage.text(), `errors: ${stage.errors.filter((error) => !/404/.test(error)).join(" | ") || "none"}`, "");
+  await stage.browser.close();
+}
+
+const stage = await open();
+const refused = await stage.page.evaluate(() => {
+  try {
+    (document.createElement("house-card") as HTMLElement & { setConfig(config: object): void }).setConfig({ type: "custom:house-card" });
+    return "accepted";
+  } catch (error) {
+    return (error as Error).message;
+  }
+});
+const listed = await stage.page.evaluate(() => JSON.stringify((window as unknown as { customCards: object[] }).customCards));
+lines.push("## configuration without a house", refused, "", "## card picker", listed, "");
+await stage.browser.close();
+
+const result = lines.join("\n");
+if (process.argv.includes("--update")) {
+  writeFileSync(EXPECTED, result);
+  console.log("check.txt updated");
+} else if (result === readFileSync(EXPECTED, "utf8").replaceAll("\r\n", "\n")) {
+  console.log("check passed");
+} else {
+  console.log(result);
+  console.error("check failed: the lines above differ from tools/check.txt");
+  process.exitCode = 1;
+}

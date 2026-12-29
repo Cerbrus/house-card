@@ -1,0 +1,20 @@
+{
+  "name": "house-card",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/house-card.ts --bundle --format=esm --target=es2022 --outfile=build/house-card.js --log-level=warning",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run build && node tools/check.ts",
+    "shots": "npm run build && node tools/shots.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
