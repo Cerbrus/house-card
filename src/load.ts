@@ -25,6 +25,8 @@ const ABSOLUTE = /^([a-z][a-z0-9+.-]*:|\/)/i;
 
 export const beside = (address: string, name: string) => (ABSOLUTE.test(name) ? name : address.slice(0, address.lastIndexOf("/") + 1) + name);
 
+export const versioned = (address: string, version: string | undefined) => (version === undefined ? address : `${address}${address.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`);
+
 export const readJson: Reader = async (address) => {
   const response = await fetch(address, { cache: "no-cache" });
   if (!response.ok) throw new Error(`answered ${response.status}`);
@@ -53,7 +55,8 @@ async function checked<T>(source: Source, inline: string, read: Reader, problems
   return problems.length ? { where, problems } : { where, value: value as T, problems };
 }
 
-export async function load(config: CardConfig, read: Reader = readJson): Promise<Loaded> {
+export async function load(config: CardConfig, given: Reader = readJson): Promise<Loaded> {
+  const read: Reader = (address) => given(versioned(address, config.version));
   const [house, devices] = await Promise.all([
     checked<HouseFile>(config.house, "the house in the card", read, houseProblems),
     config.devices === undefined ? undefined : checked<DeviceFile>(config.devices, "the devices in the card", read, deviceProblems),

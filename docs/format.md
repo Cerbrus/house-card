@@ -18,6 +18,7 @@ The card's configuration names the house and the devices; the house names its mo
 type: custom:house-card
 house: /local/house/house.json
 devices: /local/house/devices.json
+version: 3f9a2c1e
 floor: ground
 view: 3d
 ```
@@ -25,6 +26,8 @@ view: 3d
 A badge shows its `icon` in a round marker and, to its right, a label of its `name` (with `showName`), its state (with `showState`) and the attributes in `readings`. Its colour is the first entry of `stateColor` with the entity's state, else the entry without a state, else `activeColor` (yellow without one) while the entity is active, else plain. Active is on, open, home or playing; for heating it is every mode but off, whatever it does at the moment. `color` is accepted and not used. `size` (34) and `labelSize` (14, and 15 for the `labelSize` of a room name) are in plan units: they grow and shrink with the map, not with zooming, and count double on a phone. `badgeContent: "value"` puts the state, or the `attribute`, in the marker instead of the icon. `hideStateMatch` leaves the state out of the label while it has that value, and `facing` hides a badge on an outer wall in 3D while that wall faces away.
 
 Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assistant's own cards, with `more-info`, `toggle`, `navigate`, `call-service` or `perform-action`, and `none`. A badge with an entity and no `tap_action` toggles a light, switch, fan or helper and opens the details of anything else; furniture does nothing without one; a window with a `shutterEntity` opens its details.
+
+`version` is any text that changes when the files change; the build prints one. The card adds it to the address of every file it fetches. Home Assistant answers a file it has seen before from its own store and only fetches the new one for the next visit, so without a new `version` a changed house shows at the second load, and a new house file can meet old models for a moment.
 
 `view` is `3d` (the default) or `2d`: what the map opens with. `floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
 
@@ -65,7 +68,7 @@ The build reads the folder, runs the scripts, and checks:
 - every file against its schema, named by its source file: `floors/first.json: walls/2/thickness must be number`
 - that nothing points nowhere: a piece of furniture whose model does not exist, a device for a piece that is not on that floor, a lamp or door that is not there, an id that is used twice
 
-With a problem it writes nothing. Otherwise it writes `house.json`, `models.json` and `devices.json` to the result folder. The card repeats the same checks when it loads the files, and shows the problems on the card.
+With a problem it writes nothing. Otherwise it writes `house.json`, `models.json` and `devices.json` to the result folder, and prints a `version` of their content for the card's configuration. The card repeats the same checks when it loads the files, and shows the problems on the card.
 
 Scripts run with `python`, or with the program in the environment variable `PYTHON`.
 

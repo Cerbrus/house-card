@@ -25,5 +25,5 @@ The result files (house, models, devices) go in the `www` folder of Home Assista
 
 - Anyone who can reach Home Assistant can download the floor plan, the models and the entity ids of the devices without logging in. For the owner's house that is nothing new: the current renderer with its models is served the same way, and the house and its entity ids are in a public repository.
 - Publishing is a git push, as today; nothing is pasted and nothing restarts.
-- The card fetches with revalidation, so a changed file shows after a reload of the page without raising a number by hand. To be confirmed at the trial.
+- The card fetches with revalidation, but that does not get past Home Assistant's service worker: it answers a `/local` file from its own store and fetches the new one for the next visit, as the trial showed. So the card's configuration has a `version`, which the build prints and the card adds to every address; it changes with the files.
 - The card also accepts the content itself, so a route behind the login stays possible without a change to the card.

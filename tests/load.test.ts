@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { cardConfig } from "../src/config.ts";
-import { type Reader, Unreadable, beside, load } from "../src/load.ts";
+import { type Reader, Unreadable, beside, load, versioned } from "../src/load.ts";
 import { readSource } from "../tools/lib/source.ts";
 
 const example = readSource(fileURLToPath(new URL("../examples/house", import.meta.url)));
@@ -93,6 +93,22 @@ describe("cardConfig", () => {
     expect(() => cardConfig({ type: "custom:house-card" })).toThrow(/needs "house"/);
     expect(() => cardConfig({ house: "" })).toThrow(/needs "house"/);
     expect(() => cardConfig({ house: "/a.json", floor: 1 })).toThrow(/"floor"/);
+  });
+});
+
+describe("a version", () => {
+  it("is added to every address the card fetches, so a changed file gets a new address", async () => {
+    const asked: string[] = [];
+    const reader: Reader = async (address) => {
+      asked.push(address);
+      return shelf(files())(address.replace(/\?v=.*$/, ""));
+    };
+    await load({ house: "/data/house.json", devices: "/data/devices.json", version: "a1 b" }, reader);
+    expect(asked.sort()).toEqual(["/data/devices.json?v=a1%20b", "/data/house.json?v=a1%20b", "/data/models.json?v=a1%20b"]);
+    expect(versioned("/a.json?x=1", "2")).toBe("/a.json?x=1&v=2");
+    expect(versioned("/a.json", undefined)).toBe("/a.json");
+    expect(cardConfig({ house: "/a.json", version: 7 }).version).toBe("7");
+    expect(() => cardConfig({ house: "/a.json", version: {} })).toThrow(/"version"/);
   });
 });
 
