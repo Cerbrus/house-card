@@ -4,7 +4,8 @@ What changed for the person who looks at the map, newest first. A release takes 
 
 ## 0.1.11
 
-- A label that would run past the right edge of the card moves to the left of its badge.
+- On a phone held upright, 2D opens with the street side at the bottom instead of turned a quarter, so a deep house is drawn more than twice as large.
+- A label that would run past the right edge of the card moves to the left of its badge, and a badge stays inside the card.
 - A phone on its side: the buttons sit in one row at the bottom, so every floor can be tapped in 2D and the slider keeps its height in 3D.
 - On a very narrow phone the style buttons stay on one row, so the Roof label no longer lies over them.
 

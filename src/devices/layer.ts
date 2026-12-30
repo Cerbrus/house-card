@@ -50,6 +50,7 @@ const PHONE = "(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (
 const PHONE_FACTOR = 2;
 const BADGE_GAP = 2;
 const LABEL_GAP = 6;
+const EDGE = 2;
 
 export const DEVICES_STYLE = `
 .devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --u: 1; }
@@ -271,7 +272,9 @@ export class DeviceLayer {
         below = { top, half: halves[at]! };
       }
     }
+    const inside = this.el.clientWidth;
     shown.forEach((one, at) => {
+      if (mode === "2d" && inside > 2 * halves[at]!) one.spot = [Math.max(halves[at]! + EDGE, Math.min(inside - halves[at]! - EDGE, one.spot[0])), one.spot[1]];
       one.marker.el.toggleAttribute("lifted", one.spot[1] !== plain[at]![1]);
       one.marker.el.style.translate = `${one.spot[0].toFixed(1)}px ${one.spot[1].toFixed(1)}px`;
       taken.push([one.spot[0] - halves[at]!, one.spot[1] - halves[at]!, one.spot[0] + halves[at]!, one.spot[1] + halves[at]!]);

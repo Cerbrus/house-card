@@ -120,8 +120,13 @@ export class PlanView {
     this.changed();
   }
 
+  private get upright() {
+    return this.size[0] > 0 && this.size[0] <= NARROW;
+  }
+
   private get quarter() {
-    return ((((Math.round((this.loaded.house.rotation ?? 0) / 90) + this.turns) % 4) + 4) % 4);
+    const start = this.upright ? 0 : Math.round((this.loaded.house.rotation ?? 0) / 90);
+    return ((((start + this.turns) % 4) + 4) % 4);
   }
 
   private get extent(): Point {
@@ -248,7 +253,14 @@ export class PlanView {
 
   private measure() {
     const { width, height } = this.el.getBoundingClientRect();
+    const was = this.upright;
     this.size = [width, height];
+    if (was !== this.upright) {
+      this.halt();
+      this.room = undefined;
+      this.before = undefined;
+      this.camera = this.home();
+    }
     const look = getComputedStyle(this.el);
     const paper = look.getPropertyValue("--plan-paper").trim();
     const ink = look.getPropertyValue("--plan-ink").trim();

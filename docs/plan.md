@@ -109,7 +109,7 @@ All controls float over the map; the icons are Material Design Icons from Home A
 ### Phone and small maps
 
 - [x] Up to 600 px wide: styles in the top left corner, larger buttons, and the house keeps clear of the slider.
-- [x] **Changes**, agreed with the owner: up to 600 px wide the buttons sit in two rows at the bottom instead of a column on the right. 2D: Open doors and the turn buttons, then the floor names and the zoom buttons. 3D: the three switches in one row, then the time button and the zoom buttons, with the view cube above them and the slider on the right. The 2D plan uses the full width.
+- [x] **Changes**, agreed with the owner: up to 600 px wide the buttons sit in two rows at the bottom instead of a column on the right. 2D: Open doors and the turn buttons, then the floor names and the zoom buttons. 3D: the three switches in one row, then the time button and the zoom buttons, with the view cube above them and the slider on the right. The 2D plan uses the full width, and opens with the street side at the bottom on a card that narrow, as the owner holds a phone upright.
 - [x] Under 450 px wide: "Wireframe" is shortened to "Wire".
 - [x] A touch screen up to 600 px wide or 500 px high: badges and names twice as large. Lamp shadows are smaller on a touch screen.
 

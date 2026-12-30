@@ -29,6 +29,8 @@ Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assis
 
 `version` is any text that changes when the files change; the build prints one. The card adds it to the address of every file it fetches. Home Assistant answers a file it has seen before from its own store and only fetches the new one for the next visit, so without a new `version` a changed house shows at the second load, and a new house file can meet old models for a moment. Put the new files on the server first and change `version` after that: the other way round Home Assistant stores the old files under the new version.
 
+`rotation` of the house turns the 2D drawing in quarter turns on a wide card. On a card up to 600 px wide, a phone held upright, 2D opens unturned instead, with the street side (high `y`) at the bottom, which fits a deep house better; the turn buttons still turn it.
+
 `view` is `3d` (the default) or `2d`: what the map opens with. A shutter is drawn at its `shutterOffset` from the middle of the wall, across the opening: towards `+y` for an opening with `angle` 0. A value larger than half the wall's thickness puts it on the outside of the wall, where it hangs. Windows in one line that share a `shutterEntity` and are at most 15 cm apart are drawn as one shutter, with its two marks at a third and two thirds of the whole.
 
 `floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
