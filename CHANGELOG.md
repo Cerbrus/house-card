@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.10
+
+- New layout on a phone: the buttons sit in two rows at the bottom instead of a column on the right, so the map is larger. In 2D the plan uses the full width again.
+
 ## 0.1.9
 
 - Dragging the floor slider no longer selects the names of the floors.

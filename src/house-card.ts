@@ -45,9 +45,13 @@ ul { margin: 0; padding-left: 20px; }
 .steps button { width: var(--step); height: var(--step); display: grid; place-items: center; padding: 0; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; background: var(--card-background-color, #fff); --mdc-icon-size: 20px; }
 @container card (max-width: 600px) {
   ha-card { --step: 38px; --name: 13px; }
-  .tools { align-items: stretch; }
+  .tools { flex-direction: column; align-items: stretch; }
   .segments { align-self: flex-start; }
-  .side { justify-content: flex-end; }
+  .side { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "doors turns" "floors steps"; align-items: center; gap: 10px 8px; }
+  .side .floors { grid-area: floors; flex-direction: row; gap: 14px; }
+  .side .orbit-switch { grid-area: doors; justify-self: start; }
+  .side .turns { grid-area: turns; justify-self: end; }
+  .side .steps { grid-area: steps; flex-direction: row; }
 }
 .stage { position: absolute; inset: 0; container: card / inline-size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
 .holder { position: absolute; inset: 0; }

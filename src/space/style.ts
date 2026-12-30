@@ -45,9 +45,17 @@ export const TOOLS_STYLE = `
 .orbit-slice .mark:is(:hover, :focus-visible, [aria-current="true"]) { opacity: 1; color: var(--primary-color, #03a9f4); }
 .orbit-slice .mark[aria-current="true"] { font-weight: 700; }
 @container card (max-width: 600px) {
-  .orbit-tools { top: 64px; }
+  .tools > .orbit-tools { inset: 56px 0 0; padding-bottom: calc(2 * var(--step) + 172px); box-sizing: border-box; }
   .orbit-tools .orbit-time { bottom: 0; }
   .orbit-time .panel { width: 210px; }
+  .orbit-tools .orbit-steps { position: absolute; right: 0; bottom: 0; flex-direction: row; }
+  .orbit-tools .orbit-switch { position: absolute; bottom: calc(var(--step) + 12px); }
+  .orbit-tools .orbit-walls { left: 0; }
+  .orbit-tools .orbit-light { left: 50%; translate: -50%; }
+  .orbit-tools .orbit-doors { right: 0; }
+  .tools .orbit-tools .view-cube { inset: auto 14px calc(var(--step) + 46px) auto; }
+  .orbit-tools .orbit-icon.bare { bottom: calc(var(--step) + 130px); right: -5px; }
+  .orbit-tools .orbit-icon.bare.left { right: 87px; }
 }
 ${CUBE_STYLE}
 .tools > .orbit-tools { inset: 0; }
