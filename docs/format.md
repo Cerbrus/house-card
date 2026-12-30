@@ -29,7 +29,9 @@ Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assis
 
 `version` is any text that changes when the files change; the build prints one. The card adds it to the address of every file it fetches. Home Assistant answers a file it has seen before from its own store and only fetches the new one for the next visit, so without a new `version` a changed house shows at the second load, and a new house file can meet old models for a moment.
 
-`view` is `3d` (the default) or `2d`: what the map opens with. `floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
+`view` is `3d` (the default) or `2d`: what the map opens with. A shutter is drawn at its `shutterOffset` from the middle of the wall, across the opening: towards `+y` for an opening with `angle` 0. A value larger than half the wall's thickness puts it on the outside of the wall, where it hangs.
+
+`floor` is the floor the map opens on; without it the house's own `floor` counts, then the first floor. `house` and `devices` may also be the content itself.
 
 Every file has `format: 1`. The card refuses a higher number and says to update the card.
 

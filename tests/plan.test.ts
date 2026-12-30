@@ -140,7 +140,7 @@ describe("the plan of a floor", () => {
     expect(off.shutters).toEqual([]);
     expect(on.shutters[0]!.closed).toBe(0.75);
     expect(on.shutters[0]!.slats).toHaveLength(2);
-    expect(on.shutters[0]!.line.map(([, y]) => y)).toEqual([630, 630]);
+    expect(on.shutters[0]!.line.map(([, y]) => y)).toEqual([647, 647]);
   });
 
   it("counts heating as on by what it does", () => {

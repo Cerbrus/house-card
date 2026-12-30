@@ -90,7 +90,9 @@ function curved(points: Point[]): Point[] {
 
 const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
 
-function shutterOf([from, to]: [Point, Point], normal: Point, closed: number): Shutter {
+function shutterOf(ends: [Point, Point], normal: Point, across: number, closed: number): Shutter {
+  const shift = ([x, y]: Point): Point => [x + normal[0] * across, y + normal[1] * across];
+  const [from, to] = [shift(ends[0]), shift(ends[1])];
   const count = SLATS;
   const slats = Array.from({ length: count }, (_, at): [Point, Point] => {
     const share = (at + 1) / (count + 1);
@@ -180,7 +182,8 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
         if (state) {
           const position = state.attributes.current_position;
           const closed = typeof position === "number" ? 1 - position / 100 : state.state === "closed" ? 1 : 0;
-          shutters.push(shutterOf(ends, normal, Math.min(1, Math.max(0, closed))));
+          const turn = (opening.angle ?? 0) * RAD;
+          shutters.push(shutterOf(ends, [-Math.sin(turn), Math.cos(turn)], opening.shutterOffset ?? 0, Math.min(1, Math.max(0, closed))));
         }
       } else if (opening.type === "door" && opening.swing) {
         doors.push(opening.id);
