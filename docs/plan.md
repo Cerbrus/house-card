@@ -41,6 +41,7 @@ State after step 7: a ticked line is built. Most are covered by the text check, 
 - [x] While zoomed: drag moves the drawing, Ctrl with the wheel and a pinch zoom about the pointer. A plain wheel on the whole plan scrolls the page.
 - [ ] One finger on the whole plan scrolls the page. **Differs**: the map takes every touch, since it fills the page and there is nothing to scroll to.
 - [x] Tap and hold on badges, on furniture with an entity and on windows with a shutter, as in 3D.
+- [ ] Round hand markers at heaters and shutters in 2D, which the old card shows. **Left out** on the owner's word: they only make sense once heaters and shutters can be controlled one by one. A later idea.
 - [x] **New**, an idea of the owner: a tap on a door opens and closes it in 2D as well, drawn with its leaf turned and an arc, and 2D has the Open doors switch too. The open doors are the same ones as in 3D and are remembered. Reset view closes them.
 - [x] Zooming must be smooth in Firefox beside the sidebar of Home Assistant. The new card draws on a canvas. Measured by the HomeAssistant agent in the installed Firefox: 23 to 26 frames per zoom of a room, the longest gap 17 to 25 ms, where the current map had gaps up to 67 ms.
 
@@ -101,7 +102,7 @@ All controls float over the map; the icons are Material Design Icons from Home A
 - [x] Glass that bends what is behind it, privacy foil, a mirror that reflects the room.
 - [x] Doors that swing or slide, with the light through the opening moving along.
 - [x] The 2D style of today: solid fills in the card's tint mixed with the floor colour under them, coloured outlines, walls as one shape at their true thickness, windows as two thin lines, furniture drawn from low to high by its largest surface, shutter position in the window in blue with slats, door swings drawn still. Details on outer walls never show in 2D.
-- [x] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible, with an arrow that points upstairs. Today the upper floor shows an empty hole.
+- [x] **Changes**: a staircase shows all its steps in 2D on both floors it connects, each step a little more see-through than the one before, until the step farthest from that floor is almost invisible, with one rounded line from the first step to the last that ends in an arrow pointing upstairs. Today the upper floor shows an empty hole.
 - [x] Colours follow the theme of Home Assistant: background and ink of Outline come from the page.
 - [x] The map fills the height of the page under the header.
 

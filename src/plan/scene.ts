@@ -58,7 +58,8 @@ const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
 const STEP_EDGE = 0.65;
 const ARROW_HEAD = { long: 16, wide: 7 };
-const CURVE_STEPS = 8;
+const SMOOTHINGS = 6;
+const ROUNDINGS = 3;
 const SLATS = 2;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
@@ -68,16 +69,21 @@ const activity = (entity: EntityState | undefined) => (entity?.attributes.hvac_a
 export const running = (entity: EntityState | undefined) => entity !== undefined && !IDLE.has(activity(entity) ?? "off");
 
 function curved(points: Point[]): Point[] {
-  if (points.length < 3) return points;
-  const at = (index: number) => points[Math.max(0, Math.min(points.length - 1, index))]!;
-  const line: Point[] = [points[0]!];
-  for (let segment = 0; segment < points.length - 1; segment++) {
-    const [a, b, c, d] = [at(segment - 1), at(segment), at(segment + 1), at(segment + 2)];
-    for (let step = 1; step <= CURVE_STEPS; step++) {
-      const t = step / CURVE_STEPS;
-      const blend = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
-      line.push([blend(0), blend(1)]);
+  let line = points;
+  for (let round = 0; round < SMOOTHINGS; round++) {
+    line = line.map(([x, y], at): Point => {
+      const [before, after] = [line[at - 1], line[at + 1]];
+      return before && after ? [(before[0] + 2 * x + after[0]) / 4, (before[1] + 2 * y + after[1]) / 4] : [x, y];
+    });
+  }
+  for (let round = 0; round < ROUNDINGS && line.length > 2; round++) {
+    const cut: Point[] = [line[0]!];
+    for (let at = 0; at < line.length - 1; at++) {
+      const [[ax, ay], [bx, by]] = [line[at]!, line[at + 1]!];
+      cut.push([ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25], [ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75]);
     }
+    cut.push(line.at(-1)!);
+    line = cut;
   }
   return line;
 }
@@ -121,7 +127,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       shapes.push({ points, closed: true, fill: material, stroke: mix(material, [0, 0, 0], STEP_EDGE), alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
     });
     const walked = steps.map(({ points }) => centroid(points));
-    const line = curved(walked.length > 4 ? walked.slice(1, -1) : walked);
+    const line = curved(walked);
     const [tip, before] = [line.at(-1), line.at(-2)];
     if (!tip || !before) return;
     const long = Math.hypot(tip[0] - before[0], tip[1] - before[1]) || 1;

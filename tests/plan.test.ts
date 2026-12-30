@@ -101,9 +101,9 @@ describe("the plan of a floor", () => {
     expect(arrows).toHaveLength(1);
     expect(arrows[0]!.line.length).toBeGreaterThan(14);
     const [stairs] = example.house.floors[0]!.furniture!;
-    const treads = stepsOf(stairs!, example.models.models.stairs!).map(({ points }) => points[0]![1]);
-    expect(arrows[0]!.line[0]![1]).toBeLessThan(treads[0]!);
-    expect(arrows[0]!.head[0]![1]).toBeGreaterThan(treads[13]!);
+    const middles = stepsOf(stairs!, example.models.models.stairs!).map(({ points }) => centroid(points));
+    expect(arrows[0]!.line[0]).toEqual(middles[0]);
+    expect(arrows[0]!.head[0]!.map(Math.round)).toEqual(middles[13]!.map(Math.round));
     expect(arrows[0]!.head[0]![1]).toBeLessThan(arrows[0]!.line[0]![1]);
     expect(planOf(loaded, "first", {}, theme).arrows[0]!.head).toEqual(arrows[0]!.head);
     expect(steps("ground")[0]).toBe(1);
