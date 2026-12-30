@@ -2,6 +2,12 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.11
+
+- A label that would run past the right edge of the card moves to the left of its badge.
+- A phone on its side: the buttons sit in one row at the bottom, so every floor can be tapped in 2D and the slider keeps its height in 3D.
+- On a very narrow phone the style buttons stay on one row, so the Roof label no longer lies over them.
+
 ## 0.1.10
 
 - New layout on a phone: the buttons sit in two rows at the bottom instead of a column on the right, so the map is larger. In 2D the plan uses the full width again.

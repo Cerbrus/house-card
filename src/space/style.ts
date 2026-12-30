@@ -45,7 +45,7 @@ export const TOOLS_STYLE = `
 .orbit-slice .mark:is(:hover, :focus-visible, [aria-current="true"]) { opacity: 1; color: var(--primary-color, #03a9f4); }
 .orbit-slice .mark[aria-current="true"] { font-weight: 700; }
 @container card (max-width: 600px) {
-  .tools > .orbit-tools { inset: 56px 0 0; padding-bottom: calc(2 * var(--step) + 172px); box-sizing: border-box; }
+  .stage .tools > .orbit-tools { inset: 56px 0 0; padding-bottom: calc(2 * var(--step) + 172px); box-sizing: border-box; }
   .orbit-tools .orbit-time { bottom: 0; }
   .orbit-time .panel { width: 210px; }
   .orbit-tools .orbit-steps { position: absolute; right: 0; bottom: 0; flex-direction: row; }
@@ -58,5 +58,16 @@ export const TOOLS_STYLE = `
   .orbit-tools .orbit-icon.bare.left { right: 87px; }
 }
 ${CUBE_STYLE}
+@container card (min-width: 601px) and (max-height: 460px) {
+  .tools > .orbit-tools { padding-bottom: calc(var(--step) + 14px); box-sizing: border-box; }
+  .orbit-tools .orbit-steps { position: absolute; right: 0; bottom: 0; flex-direction: row; }
+  .orbit-tools .orbit-switch { position: absolute; left: 0; flex-direction: row-reverse; }
+  .orbit-tools .orbit-doors { bottom: calc(2 * var(--step) + 22px); }
+  .orbit-tools .orbit-light { bottom: calc(2 * var(--step) + 50px); }
+  .orbit-tools .orbit-walls { bottom: calc(2 * var(--step) + 78px); }
+  .tools .orbit-tools .view-cube { inset: auto calc(var(--step) + 76px) calc(var(--step) + 14px) auto; }
+  .orbit-tools .orbit-icon.bare { bottom: calc(3 * var(--step) + 22px); right: calc(var(--step) / 2 + 85px); }
+  .orbit-tools .orbit-icon.bare.left { right: calc(var(--step) / 2 + 159px); }
+}
 .tools > .orbit-tools { inset: 0; }
 .orbit-time { bottom: 44px; }`;

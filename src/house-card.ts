@@ -53,7 +53,16 @@ ul { margin: 0; padding-left: 20px; }
   .side .turns { grid-area: turns; justify-self: end; }
   .side .steps { grid-area: steps; flex-direction: row; }
 }
-.stage { position: absolute; inset: 0; container: card / inline-size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
+@container card (max-width: 380px) {
+  .segments { gap: 4px; flex-wrap: nowrap; }
+  .segment button { padding: 0 6px; }
+}
+@container card (min-width: 601px) and (max-height: 460px) {
+  .side { flex-direction: row; align-items: center; gap: 12px; }
+  .side .floors { flex-direction: row; gap: 12px; }
+  .side .steps { flex-direction: row; }
+}
+.stage { position: absolute; inset: 0; container: card / size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
 .holder { position: absolute; inset: 0; }
 ${PLAN_STYLE}
 ${SPACE_STYLE}

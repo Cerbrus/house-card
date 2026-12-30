@@ -20,6 +20,8 @@ const DOUBLE_MS = 250;
 const THRESHOLD = 6;
 const MARGIN = { left: 8, top: 8, right: 76, bottom: 60 };
 const NARROW_MARGIN = { left: 8, top: 60, right: 8, bottom: 104 };
+const SHORT_MARGIN = { left: 8, top: 8, right: 8, bottom: 60 };
+const SHORT = 460;
 const NARROW = 600;
 const SHEET: Theme = { paper: [255, 255, 255], ink: [33, 37, 41] };
 const ROOM_MARGIN = 30;
@@ -139,7 +141,8 @@ export class PlanView {
   }
 
   private get margin() {
-    return this.size[0] <= NARROW ? NARROW_MARGIN : MARGIN;
+    if (this.size[0] <= NARROW) return NARROW_MARGIN;
+    return this.size[1] <= SHORT ? SHORT_MARGIN : MARGIN;
   }
 
   private get middle(): Point {

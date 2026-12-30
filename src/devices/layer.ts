@@ -289,7 +289,8 @@ export class DeviceLayer {
       const wasLeft = marker.label.hasAttribute("left");
       const leftFits = mode === "2d" && left[0] >= 0 && free(left);
       const rightFits = right[2] <= wide && free(right);
-      const goesLeft = wasLeft ? leftFits || (!rightFits && mode === "2d") : !free(right) && leftFits;
+      const cutOff = mode === "2d" && right[2] > wide && left[0] >= 0;
+      const goesLeft = wasLeft ? leftFits || (!rightFits && mode === "2d") : (!rightFits && leftFits) || cutOff;
       marker.label.toggleAttribute("left", goesLeft);
       marker.label.toggleAttribute("crowded", mode === "3d" && !free(right));
       if (goesLeft ? leftFits : free(right)) taken.push(goesLeft ? left : right);
