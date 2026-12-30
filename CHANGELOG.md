@@ -2,6 +2,13 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.0
+
+- A model can have a free shape: a `mesh` of points and faces, shaded smooth, for round and organic things.
+- A part can carry images (`prints`): flat, as on the front of a box, or around an axis, as a band around a vase. PNG, WebP and SVG.
+- A model can have a readable `name`.
+- An image that cannot be read leaves the part in its own colour and shows a notice on the card.
+
 ## 0.1.13
 
 - In 2D a label that has no room to the right or left of its badge goes below or above it, so it no longer lies under a neighbouring badge.

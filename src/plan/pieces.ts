@@ -27,6 +27,16 @@ const circle = (cx: number, cy: number, rx: number, ry = rx): Point[] => Array.f
 
 const rectangle = (x: number, y: number, w: number, h: number): Point[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
+function hull(points: Point[]): Point[] {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o: Point, a: Point, b: Point) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: Point[]) => list.reduce<Point[]>((chain, point) => {
+    while (chain.length > 1 && turn(chain.at(-2)!, chain.at(-1)!, point) <= 0) chain.pop();
+    return [...chain, point];
+  }, []);
+  return [...half(sorted).slice(0, -1), ...half(sorted.reverse()).slice(0, -1)];
+}
+
 function footprints(model: Model): Footprint[] {
   const found: Footprint[] = [];
   const add = (part: Part, [ox, oy, oz]: [number, number, number]) => {
@@ -37,7 +47,10 @@ function footprints(model: Model): Footprint[] {
     const [px, py, pz] = part.position ?? [0, 0, 0];
     const [x, y, z] = [px + ox, py + oy, pz + oz];
     const upright = part.profile ?? (part.disc !== undefined ? [[-part.disc, 0], [part.disc, 0], [part.disc, 2 * part.disc], [-part.disc, 2 * part.disc]] as Point[] : undefined);
-    if (upright) {
+    if (part.mesh) {
+      const corners = Array.from({ length: Math.floor(part.mesh.points.length / 3) }, (_, at) => part.mesh!.points.slice(3 * at, 3 * at + 3));
+      found.push({ points: hull(corners.map(([u, v]) => [u! + x, v! + y])), top: z + Math.max(...corners.map(([, , w]) => w!)), flat: false, ...(part.color !== undefined && { color: part.color }) });
+    } else if (upright) {
       const [from, to] = part.y ?? [0, 0];
       const xs = upright.map(([u]) => u + x);
       found.push({ points: rectangle(Math.min(...xs), from, Math.max(...xs) - Math.min(...xs), to - from), top: Math.max(...upright.map(([, v]) => v + z)), flat: false });
@@ -114,7 +127,8 @@ export function outlinesOf(piece: Furniture, model: Model): Outline[] {
   }
   const place = placer(piece, model.size.width, model.size.depth);
   const { width, depth } = model.size;
-  const body = isRound(model) ? circle(width / 2, depth / 2, width / 2, depth / 2) : rectangle(0, 0, width, depth);
+  const shaped = model.parts.length && model.parts.every((part) => (part.part ?? part).mesh);
+  const body = shaped ? hull(footprints(model).flatMap(({ points }) => points)) : isRound(model) ? circle(width / 2, depth / 2, width / 2, depth / 2) : rectangle(0, 0, width, depth);
   const flat = footprints(model).filter(({ flat, points }) => flat && !isThin(points, THINNEST_RAISED));
   const [largest] = flat.map(({ points, top }) => ({ spread: spreadOf(points), top })).sort((a, b) => b.spread - a.spread || b.top - a.top);
   const seen = new Set<string>();

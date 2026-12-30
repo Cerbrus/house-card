@@ -33,7 +33,7 @@ describe("a source folder", () => {
     expect(problems).toEqual([]);
     expect(house.floors.map(({ id }) => id)).toEqual(["ground", "first", "whole"]);
     expect(house.models).toEqual(["models.json"]);
-    expect(Object.keys(models.models).sort()).toEqual(["bookcase", "floor-lamp", "sofa", "stairs"]);
+    expect(Object.keys(models.models).sort()).toEqual(["bookcase", "crate", "floor-lamp", "sofa", "stairs", "vase"]);
     expect(models.models.stairs?.parts).toHaveLength(15);
     expect(Object.keys(devices.floors ?? {})).toEqual(["ground"]);
   });

@@ -20,13 +20,13 @@ describe("load", () => {
   it("reads the house, the models it names and the devices", async () => {
     const loaded = await load({ house: "/data/house.json", devices: "/data/devices.json" }, shelf(files()));
     expect(loaded.house.floors.map(({ id }) => id)).toEqual(["ground", "first", "whole"]);
-    expect(Object.keys(loaded.models).sort()).toEqual(["bookcase", "floor-lamp", "sofa", "stairs"]);
+    expect(Object.keys(loaded.models).sort()).toEqual(["bookcase", "crate", "floor-lamp", "sofa", "stairs", "vase"]);
     expect(loaded.devices?.floors?.ground?.badges).toHaveLength(4);
   });
 
   it("takes the content itself in place of an address", async () => {
     const loaded = await load({ house: { ...copy(example.house), models: ["/data/models.json"] }, devices: copy(example.devices) }, shelf(files()));
-    expect(Object.keys(loaded.models)).toHaveLength(4);
+    expect(Object.keys(loaded.models)).toHaveLength(6);
     expect(loaded.devices?.lighting?.clouds).toBe("weather.example");
   });
 
@@ -60,7 +60,7 @@ describe("load", () => {
 
   it("reports a model that two lists define", async () => {
     const twice = { ...files(), "/data/house.json": { ...copy(example.house), models: ["models.json", "more/models.json"] }, "/data/more/models.json": copy(example.models) };
-    expect((await problemsOf(load({ house: "/data/house.json" }, shelf(twice))))[0]).toBe('/data/more/models.json: model "floor-lamp" exists already');
+    expect((await problemsOf(load({ house: "/data/house.json" }, shelf(twice))))[0]).toBe('/data/more/models.json: model "crate" exists already');
   });
 
   it("reports what points nowhere", async () => {

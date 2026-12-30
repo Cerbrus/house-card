@@ -4,7 +4,7 @@ let MODELS = {};
 export const useModels = (models) => {
   MODELS = models;
 };
-import { HANGING, SHADOWLESS, BRICK_COURSE, DETAILS, SLAT, Sketch, TILE_SIZE, rgb, textured } from "./sketch.ts";
+import { HANGING, SHADOWLESS, BRICK_COURSE, DETAILS, PRINT_STEPS, SLAT, Sketch, TILE_SIZE, rgb, stamped, textured } from "./sketch.ts";
 import { cornerOf, pierTop, sectionOf, solidsOf, stackSolids, stackTop } from "./section.ts";
 
 const RAD = Math.PI / 180;
@@ -113,7 +113,7 @@ const cushionAround = (at, { soft, round, folds = 0 }) => {
 function bury(parts) {
   const covers = parts.filter(({ around }) => around);
   for (const part of parts) {
-    if (part.concave || part.hidden) continue;
+    if (part.concave || part.hidden || part.mesh) continue;
     const others = covers.filter((other) => other !== part);
     const covered = (corners) => others.some(({ around }) => corners.every(around));
     if (part.quads) {
@@ -157,6 +157,13 @@ function modelParts(model, scale, narrowing = 1) {
     }
     const { taper = narrowing, lean = [0, 0] } = part;
     const at = (part.position ?? [0, 0, 0]).map((v, k) => v + offset[k]);
+    const prints = part.prints?.map((print) => ({ ...print, at: print.at.map((v, k) => v + offset[k]) }));
+    if (part.mesh) {
+      const { points, triangles = [], quads = [], crease } = part.mesh;
+      const corners = (list, size) => Array.from({ length: Math.floor(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+      parts.push({ mesh: true, prints, points: corners(points, 3).map((p) => p.map((v, k) => v + at[k])), faces: [...corners(triangles, 3), ...corners(quads, 4)], crease, texture: part.texture, row: part.row, grain: part.grain, color: part.color, alpha: part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1), lining: part.lining, glow: part.glow, moves: part.moves });
+      return;
+    }
     if (part.soft) {
       parts.push({ texture: part.texture, color: part.color, around: part.lean ? undefined : cushionAround(at, part), ...cushion(part, at) });
       return;
@@ -171,7 +178,7 @@ function modelParts(model, scale, narrowing = 1) {
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
     const alpha = part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1);
     const around = part.box && alpha === 1 && taper === 1 && !part.lean ? boxAround(at, part.box) : undefined;
-    parts.push({ texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, moves: part.moves, back: Boolean(upright) && !part.plain });
+    parts.push({ prints, texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, moves: part.moves, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -181,7 +188,7 @@ export function surfaceOf({ type, elevation, height3d = 0 }) {
   const low = elevation?.from ?? 0;
   const model = MODELS[type];
   if (!model) return low + height3d;
-  const [{ level }] = modelParts(model, 1).map(({ points, bottom, top }) => {
+  const [{ level }] = modelParts(model, 1).filter(({ mesh, points }, _, all) => !mesh || all.every((other) => other.mesh)).map(({ points, bottom, top }) => {
     const corners = points ?? [...bottom, ...top];
     const [wide, deep] = [0, 1].map((k) => Math.max(...corners.map((p) => p[k])) - Math.min(...corners.map((p) => p[k])));
     return { spread: Math.round(wide * deep), level: Math.max(...corners.map(([, , z]) => z)) };
@@ -972,15 +979,7 @@ function grainOf(bottom, top, grain, angle = 0) {
 
 const limbOf = (doors, id) => doors.findIndex((door) => door.id === id) + 1;
 
-function pieceOf(piece, states, { symbols, lamps, doors, flues }) {
-  const model = symbols[piece.type];
-  if (!model || piece.flat) return undefined;
-  const on = running(states[piece.entity]);
-  const known = drawn.get(piece);
-  if (known?.on === on) return known.own;
-  const own = new Sketch();
-  drawn.set(piece, { on, own });
-  const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
+const standOf = (piece, model) => {
   const c = Math.cos((piece.angle ?? 0) * RAD);
   const s = Math.sin((piece.angle ?? 0) * RAD);
   const lift = piece.elevation?.from ?? 0;
@@ -990,8 +989,81 @@ function pieceOf(piece, states, { symbols, lamps, doors, flues }) {
     const dy = (y / model.size.depth - 0.5) * piece.h;
     return [piece.x + dx * c - dy * s, piece.y + dx * s + dy * c, lift + z * tall];
   };
+  return { c, s, lift, place, scale: Math.min(1, Math.max(piece.w / model.size.width, piece.h / model.size.depth)) };
+};
+
+const weaveOf = (piece, part, bottom, top) => {
+  const texture = part.texture ?? (part.color ? undefined : piece.texture);
+  return textured([0, 0, 0], texture, GRAINED.has(texture) ? grainOf(bottom, top, part.mesh ? part.grain ?? 0 : part.grain, piece.angle) : part.row).weave;
+};
+
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit3 = (v) => v.map((n) => n / (Math.hypot(...v) || 1));
+const FLAT_PRINT = 0;
+const ROUND_PRINT = 1;
+const MORE_PRINTS = 2;
+const PRINT_DEPTH = 1;
+
+function measuresOf(place, base) {
+  const origin = place([0, 0, 0]);
+  const [a, b, c] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((axis) => place(axis).map((v, k) => v - origin[k]));
+  const volume = dot3(a, cross3(b, c));
+  const dual = [cross3(b, c), cross3(c, a), cross3(a, b)].map((v) => v.map((n) => n / volume));
+  const shift = [origin[0], origin[1], origin[2] + base];
+  return (along, at) => {
+    const world = [0, 1, 2].map((axis) => along[0] * dual[0][axis] + along[1] * dual[1][axis] + along[2] * dual[2][axis]);
+    return [...world, -dot3(along, at) - dot3(world, shift)];
+  };
+}
+
+function printOf({ at, across, up, depth = PRINT_DEPTH, axis, from = [1, 0, 0], turn = 360, area = [0, 0, 1, 1] }, measure, layer, more, under) {
+  const share = (v) => v.map((n) => n / dot3(v, v));
+  if (axis) {
+    const along = unit3(axis);
+    const start = unit3(from.map((v, k) => v - along[k] * dot3(from, along)));
+    return [measure(start, at), measure(cross3(start, along), at), measure(share(axis), at), area, [layer, ROUND_PRINT + (more ? MORE_PRINTS : 0), turn * RAD, under]];
+  }
+  const out = unit3(cross3(up, across));
+  return [measure(share(across), at), measure(share(up), at), measure(out.map((n) => -n / depth), at), area, [layer, FLAT_PRINT + (more ? MORE_PRINTS : 0), 0, under]];
+}
+
+function printsOf(config, symbols) {
+  const [records, images, first] = [[], [], new Map()];
+  const layerOf = (image) => (images.includes(image) ? images.indexOf(image) : images.push(image) - 1);
+  for (const floor of config.floors) {
+    for (const piece of floor.furniture ?? []) {
+      const model = symbols[piece.type];
+      if (!model || piece.flat) continue;
+      const { place, scale } = standOf(piece, model);
+      const parts = partsOf(model, scale, piece.taper);
+      if (!parts.some(({ prints }) => prints)) continue;
+      const measure = measuresOf(place, floor.base ?? 0);
+      const starts = new Map();
+      parts.forEach((part, index) => {
+        if (!part.prints || records.length + part.prints.length > PRINT_STEPS) return;
+        starts.set(index, records.length);
+        const under = weaveOf(piece, part, part.bottom?.map(place) ?? [], part.top?.map(place) ?? []);
+        part.prints.forEach((print, i) => records.push(printOf(print, measure, layerOf(print.image), i + 1 < part.prints.length, under)));
+      });
+      first.set(piece, starts);
+    }
+  }
+  return { records, images, first };
+}
+
+function pieceOf(piece, states, { symbols, lamps, doors, flues, prints }) {
+  const model = symbols[piece.type];
+  if (!model || piece.flat) return undefined;
+  const on = running(states[piece.entity]);
+  const known = drawn.get(piece);
+  if (known?.on === on) return known.own;
+  const own = new Sketch();
+  drawn.set(piece, { on, own });
+  const colour = rgb((on && piece.activeColor) || piece.color || "#9e9e9e");
+  const { c, s, lift, place, scale } = standOf(piece, model);
   const [leanX = 0, leanY = 0] = piece.lean ?? [];
-  const scale = Math.min(1, Math.max(piece.w / model.size.width, piece.h / model.size.depth));
+  const stamps = prints.first.get(piece);
   const lamp = lamps.findIndex(({ id }) => id === piece.lamp);
   const shine = (base) => textured(base, "glow", lamp);
   const lining = piece.lining && rgb(piece.lining);
@@ -1000,10 +1072,17 @@ function pieceOf(piece, states, { symbols, lamps, doors, flues }) {
   const grip = door && !(piece.swing?.handle) ? door + 0.5 : door;
   const buried = piece.flue === "inside";
   const build = () => {
-    for (const part of partsOf(model, scale, piece.taper)) {
+    for (const [index, part] of partsOf(model, scale, piece.taper).entries()) {
+      const stamp = stamps?.get(index);
       const texture = part.texture ?? (part.color || on ? undefined : piece.texture);
       const base = part.color ? rgb(part.color) : colour;
       const signals = on && piece.activeColor && !part.color;
+      if (part.mesh) {
+        const shown = lamp >= 0 && (whole || part.glow) ? shine(base) : stamp !== undefined && !signals ? stamped(base, stamp) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf([], [], part.grain ?? 0, piece.angle) : part.row);
+        own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
+        if (part.alpha) own.shape(part.points.map(place), part.faces, shown, { crease: part.crease, alpha: part.alpha, lining: part.lining, foot: piece.hanging ? 0 : undefined });
+        continue;
+      }
       if (part.quads) {
         const [from, to] = [[0, 0, 0], [...part.drift, 1]].map(place);
         own.mesh(part.points.map(place), part.quads, textured(base, texture), part.buried, part.drift.some(Boolean) ? [0, 1].map((k) => (to[k] - from[k]) / (to[2] - from[2])) : undefined);
@@ -1011,7 +1090,7 @@ function pieceOf(piece, states, { symbols, lamps, doors, flues }) {
       }
       const bottom = part.bottom.map(place);
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
-      const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
+      const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : stamp !== undefined && !signals ? stamped(base, stamp) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
       own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
       own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain && !buried, sides: part.sides ?? (part.plain || buried ? part.bottom.map(() => null) : undefined), open: part.open || piece.flue, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
       if (piece.flue) {
@@ -1057,7 +1136,7 @@ const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, store
   ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base + low, high: outside ? 1e6 : base + high,
 })));
 
-const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), doors: doorsOf(config), flues: config.floors.flatMap(({ furniture = [], base = 0 }) => furniture.filter(({ flue }) => flue).map((piece) => ({ piece, base }))) });
+const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), prints: printsOf(config, symbolsOf(config)), doors: doorsOf(config), flues: config.floors.flatMap(({ furniture = [], base = 0 }) => furniture.filter(({ flue }) => flue).map((piece) => ({ piece, base }))) });
 
 const symbolsOf = (config) => ({ ...Object.fromEntries(Object.entries(config.symbols ?? {}).map(([k, v]) => [k, v.model3d]).filter(([, v]) => v)), ...MODELS });
 
@@ -1220,7 +1299,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
   const box = around(storeys.flatMap((storey) => storey.walls));
   for (const { storey, sketch: { picks } } of veils.values()) sketch.picks.push(...picks.map((pick) => ({ ...pick, storey })));
   return {
-    sketch, starts, frames, walls: [...walls, { sketch: roof, storey: storeys.length, base: whole.roof.base, tall: whole.height - whole.roof.base, owned: [], ramps: [] }], veils: [...veils.values()],
+    sketch, starts, frames, prints: { records: kit.prints.records, images: kit.prints.images }, walls: [...walls, { sketch: roof, storey: storeys.length, base: whole.roof.base, tall: whole.height - whole.roof.base, owned: [], ramps: [] }], veils: [...veils.values()],
     solids: [...walls.flatMap(({ solids = [] }) => solids), ...kit.flues.flatMap(({ piece, base }, i) => stackSolids(piece, base, i + 1))],
     lamps: kit.lamps, doors: kit.doors, pits: storeys.flatMap(({ pits = [] }) => pits), box, tall: whole.height, radius: Math.hypot(box[1] - box[0], box[3] - box[2]) / 2 + 3,
   };

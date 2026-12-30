@@ -1,9 +1,40 @@
-import type { DeviceFile, HouseFile, Model } from "./format.ts";
+import type { DeviceFile, HouseFile, Model, Part } from "./format.ts";
+
+const IMAGE = /\.(png|webp|svg)$/i;
+const MOST_IMAGES = 16;
+
+const leaves = (part: Part): Part[] => (part.part ? leaves(part.part) : [part]);
+
+function shapeProblems(models: Record<string, Model>): string[] {
+  const problems: string[] = [];
+  const images = new Set<string>();
+  for (const [name, model] of Object.entries(models)) {
+    model.parts.flatMap(leaves).forEach((part, at) => {
+      const on = `model "${name}", part ${at + 1}`;
+      if (part.mesh) {
+        const { points, triangles = [], quads = [] } = part.mesh;
+        const count = points.length / 3;
+        if (points.length % 3) problems.push(`${on}: the points of the mesh are not a list of x, y, z`);
+        if (triangles.length % 3 || quads.length % 4) problems.push(`${on}: the triangles of a mesh come in threes and its quads in fours`);
+        if (!triangles.length && !quads.length) problems.push(`${on}: the mesh has no triangles and no quads`);
+        if ([...triangles, ...quads].some((point) => point < 0 || point >= count)) problems.push(`${on}: the mesh names a point that does not exist`);
+      }
+      for (const print of part.prints ?? []) {
+        images.add(print.image);
+        if (!IMAGE.test(print.image)) problems.push(`${on}: the image "${print.image}" is not a PNG, WebP or SVG file`);
+        if (print.axis ? print.across ?? print.up : !(print.across && print.up)) problems.push(`${on}: a print has either "across" and "up", or "axis"`);
+        if (print.area?.some((share) => share < 0 || share > 1)) problems.push(`${on}: the area of a print is in shares of the image, from 0 to 1`);
+      }
+    });
+  }
+  if (images.size > MOST_IMAGES) problems.push(`the models use ${images.size} images, and the card holds at most ${MOST_IMAGES}`);
+  return problems;
+}
 
 const doubles = (ids: string[]) => [...new Set(ids.filter((id, at) => ids.indexOf(id) !== at))];
 
 export function referenceProblems(house: HouseFile, models: Record<string, Model>, devices?: DeviceFile): string[] {
-  const problems: string[] = [];
+  const problems: string[] = shapeProblems(models);
   const floorIds = house.floors.map(({ id }) => id);
   for (const id of doubles(floorIds)) problems.push(`floor "${id}" exists twice`);
   if (house.floor !== undefined && !floorIds.includes(house.floor)) problems.push(`the house opens on floor "${house.floor}", which does not exist`);

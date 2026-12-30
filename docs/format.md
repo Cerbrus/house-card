@@ -41,6 +41,34 @@ Every file has `format: 1`. The card refuses a higher number and says to update 
 
 A `texture` is one of `brick`, `roof`, `planks`, `wood`, `birch`, `ash` (black wood), `concrete`, `stone`, `quartz`, `slate`, `tiles`, `wide-tiles` (rows of 30 cm, on a wall), `herringbone`, `fabric`, `doormat`, `cladding`, `bitumen`, `cut`, `ribbed`, `shingles`, `frosted`, `wallpaper` and `digit`. A part with `digit` is one segment of a clock that shows the time of the map: its `row` is 7 times the digit (0 to 3) plus the segment (a to g as 0 to 6), and 28 for a dot that is always lit. They are drawn in 3D; in 2D only `wood`, `birch`, `planks` and `herringbone` change the fill.
 
+A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` cushion or a `mesh`: a free shape.
+
+```json
+{ "mesh": { "points": [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 5, 5, 8], "triangles": [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4], "quads": [3, 2, 1, 0], "crease": 40 }, "color": "#2f6f8f" }
+```
+
+- `points` is one list of `x, y, z` in cm, in the space of the model. `triangles` and `quads` are lists of point numbers, from 0, three or four per face, counter-clockwise seen from outside.
+- Faces that share a point are shaded as one smooth surface. Where two faces differ more than `crease` degrees (40 without it) the edge is sharp. Outline and Wireframe draw only the silhouette, the sharp edges and the open edges of a mesh, not every triangle.
+- `position`, `color`, `texture`, `alpha`, `lining` (the inner side is drawn too, for a hollow thing with an open edge), `moves`, `glow`, `hidden` and `repeat` work as on other parts. A mesh throws and takes shadows, is cut by the slider and moves with a door like any part.
+- In 2D a mesh is drawn as the outline of its points seen from above, unless the model has its own `symbol`.
+
+`prints` on a part lays images over it, at most four, the later one on top. An image is a PNG, WebP or SVG file in the folder of the house file. Where the image is see-through, the colour or texture of the part shows.
+
+```json
+{ "box": [50, 36, 32], "color": "#b98a54", "prints": [
+  { "image": "label.svg", "at": [5, 36, 6], "across": [40, 0, 0], "up": [0, 0, 20], "depth": 1 },
+  { "image": "band.png", "at": [25, 18, 10], "axis": [0, 0, 12], "from": [1, 0, 0], "turn": 360, "area": [0, 0, 1, 0.5] }
+] }
+```
+
+- A flat print has `at`, the lower left corner of the picture, and `across` and `up`, its lower and left edge as vectors in cm, as someone who looks at the picture sees them. `x` runs to the right and `y` to the front of the model, so on the front of a box `across` is `+x` and `up` is `+z`. The picture is laid straight back onto whatever of the part lies within `depth` cm behind it (1 without it), and only onto faces turned toward the picture, so not onto the back or the inner side.
+- A round print has `at`, the foot of an axis, `axis`, a vector whose length is the height of the picture, `from`, the direction of the left edge of the picture, and `turn`, the degrees it covers (360 without it: all around, and then the two edges meet). It lands only on faces turned away from the axis.
+- `area` is the part of the image that is used: `x`, `y`, `width` and `height` in shares of the image, from its top left corner. Several small pictures can share one file that way; leave some empty room between them, because from far away neighbours blend.
+- The card holds at most 16 images, each scaled to at most 1024 px. An SVG is drawn once, at 1024 px; use shapes with their own colours in it, no fonts and no other files. An image that is missing or broken leaves its parts in their own colour, and the card says so in a notice.
+- A source folder keeps the images in `images/`; the build copies the ones that are used next to the three files.
+
+A model may have a `name`, a readable name next to its key, such as the product it is. The card does not show it yet.
+
 `materials` in the house says what its walls are made of, where the standard sizes do not fit: `studs` (`from`, `second`, `every`: where the metal studs of a stud wall stand, in cm), `pipeStuds` (the places of the studs in a wall with pipes, from its end), and the sizes of a `stud`, of the `blocks` and of the `flue`. Without it the card uses standard sizes.
 
 The schemas are the exact description: every key, its type, and which keys are required. An unknown key is a mistake, so a typing error never passes silently. What the keys of walls, openings, furniture and model parts mean is described with the renderer they come from, in `docs/house-map.md` of the HomeAssistant repo, until that renderer moves here in step 4 of the [plan](plan.md).

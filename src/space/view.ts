@@ -106,6 +106,7 @@ export class SpaceView {
   resolve: (pick: Pick, floor: string) => Control | undefined = () => undefined;
   onDraw: () => void = () => {};
   onFail: (reason: unknown) => void = () => {};
+  onNotice: (lines: string[]) => void = () => {};
   private canvas = document.createElement("canvas");
   private busy = Object.assign(document.createElement("div"), { className: "orbit-busy", role: "status", ariaLabel: "Loading the textures" });
   private view: any;
@@ -147,6 +148,7 @@ export class SpaceView {
     this.bright = localStorage.getItem(this.keyOf("light")) !== "off";
     this.doors = new Set(stored<string[]>(this.keyOf("doors"), []));
     this.view = new View(this.canvas, () => this.schedule());
+    this.view.pictures = { addressOf: loaded.picture ?? ((name: string) => name), report: (lines: string[]) => this.onNotice(lines) };
     this.busy.toggleAttribute("done", true);
     this.el.append(this.canvas, this.busy);
 

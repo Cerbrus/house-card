@@ -62,6 +62,9 @@ ul { margin: 0; padding-left: 20px; }
   .side .floors { flex-direction: row; gap: 12px; }
   .side .steps { flex-direction: row; }
 }
+.notice { position: absolute; inset: 8px auto auto 8px; max-width: 70%; padding: 6px 10px; border-radius: 8px; background: var(--warning-color, #b26a00); color: #fff; font-size: 12px; line-height: 1.3; pointer-events: none; }
+.notice:empty { display: none; }
+.notice p { margin: 0; }
 .stage { position: absolute; inset: 0; container: card / size; --plan-paper: var(--card-background-color, #fff); --plan-ink: var(--primary-text-color, #28343e); }
 .holder { position: absolute; inset: 0; }
 ${PLAN_STYLE}
@@ -208,7 +211,9 @@ class HouseCard extends HTMLElement {
     };
     const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known, resolve, loaded.house.wallHeight);
     this.layer = layer;
-    stage.append(holder, layer.el, tools);
+    const notice = make("div", { className: "notice" });
+    notice.setAttribute("role", "status");
+    stage.append(holder, layer.el, tools, notice);
     const pressed = (button: HTMLButtonElement, on: boolean) => button.setAttribute("aria-pressed", String(on));
     const states = () => this.known?.states ?? {};
     const place = () => this.known?.config ?? {};
@@ -231,7 +236,9 @@ class HouseCard extends HTMLElement {
       else view.setStates(states());
       holder.replaceChildren(view.el);
       view.resolve = resolve;
+      notice.replaceChildren();
       if (view instanceof SpaceView) {
+        view.onNotice = (lines) => notice.replaceChildren(...lines.map((line) => make("p", { textContent: line })));
         view.onFail = (reason) => {
           console.warn(`House card: 3D is switched off, 2D is shown. ${reason instanceof Error ? (reason.stack ?? reason.message) : reason}`);
           this.flatOnly = true;

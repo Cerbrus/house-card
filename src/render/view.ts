@@ -1,10 +1,10 @@
 // @ts-nocheck
 import {
-  Box3, BufferGeometry, Color, ColorManagement, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
+  Box3, BufferGeometry, Color, ColorManagement, DataArrayTexture, DataTexture, DirectionalLight, DoubleSide, Float32BufferAttribute, FloatType, FramebufferTexture, Group, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NoBlending,
   OrthographicCamera, Plane, Raycaster, RGBAFormat, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP, inside } from "./house.ts";
-import { BRICK_COURSE, BRIGHT, DETAILS, DIGIT, GLOW, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.ts";
+import { BRICK_COURSE, BRIGHT, DETAILS, DIGIT, GLOW, PRINT, PRINT_STEPS, SLAT, SMOOTH, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.ts";
 import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.ts";
 import { LIMB, Swinging } from "./swing.ts";
 import { PIPE_BAY } from "./section.ts";
@@ -42,7 +42,7 @@ const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
 attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute vec4 drift; attribute float foot;
-uniform vec3 ink; uniform vec2 pixel; uniform float crop;
+uniform vec3 ink; uniform vec2 pixel; uniform float crop; uniform float shaped;
 varying vec3 colour;
 ${LIMB}
 void main() {
@@ -53,7 +53,8 @@ void main() {
   vec4 b = projectionMatrix * (modelViewMatrix * vec4(moved(vec3(to.xy - drift.zw * max(to.z - crop, 0.0), min(to.z, crop))), 1.0) + near);
   float l = (modelViewMatrix * vec4(spun(left), 0.0)).z;
   float r = (modelViewMatrix * vec4(spun(right), 0.0)).z;
-  bool shown = foot < crop && (hard < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (hard > 0.5 || min(l, r) <= 0.001);
+  float kind = hard > 3.5 ? hard - 4.0 : hard;
+  bool shown = (shaped < 0.5 || hard > 3.5) && foot < crop && (kind < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (kind > 0.5 || min(l, r) <= 0.001);
   vec2 along = (b.xy - a.xy) / pixel;
   float size = length(along);
   vec2 unit = size > 0.001 ? along / size : vec2(1.0, 0.0);
@@ -65,21 +66,25 @@ varying vec3 colour;
 void main() { gl_FragColor = vec4(colour, 1.0); }`;
 
 const WIRE_VERTEX = `
-attribute vec3 color; attribute float foot; attribute vec2 drift;
+attribute vec4 color; attribute float foot; attribute vec2 drift;
 uniform float crop;
 varying vec3 tint;
 ${LIMB}
 void main() {
   float crop = capOf(crop, foot);
-  tint = mix(color, HOVERED, hoverOf());
+  tint = mix(color.rgb, HOVERED, hoverOf());
   gl_Position = projectionMatrix * modelViewMatrix * vec4(moved(vec3(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop))), 1.0);
-  if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if (foot >= crop || abs(color.a - ${SMOOTH}) < 0.002) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const WIRE_FRAGMENT = `
 uniform vec3 ink; varying vec3 tint;
 void main() { gl_FragColor = vec4(mix(tint, ink, 0.4), 0.55); }`;
 
 const NOISE_SIZE = 256;
+const MOST_PRINTS = 4;
+const PICTURE_SIZE = 1024;
+const PICTURE_SHARPNESS = 8;
+const MIPMAPS = 4 / 3;
 const speck = (x, y) => {
   const fract = (v) => v - Math.floor(v);
   const [a, b] = [x, y].map((v) => fract(v * 0.1031));
@@ -397,6 +402,87 @@ vec3 dressed(vec3 base) {
   return base * fabric(at, near);
 }`;
 
+const PRINTING = `
+uniform highp sampler2D prints; uniform highp sampler2DArray pictures;
+vec3 dressed(vec3 base) {
+  bool printed = int(cloth.w + 0.002) == ${PRINT};
+  int first = int(fract(cloth.w) * ${PRINT_STEPS}.0 + 0.5);
+  vec3 spot = cloth.xyz;
+  vec3 across = dFdx(spot);
+  vec3 down = dFdy(spot);
+  vec3 seen = cross(down, across);
+  vec3 tone = woven(base, printed ? texelFetch(prints, ivec2(first, 4), 0).w : cloth.w);
+  bool more = printed;
+  for (int i = 0; i < ${MOST_PRINTS}; i++) {
+    if (!more) continue;
+    vec4 a = texelFetch(prints, ivec2(first + i, 0), 0);
+    vec4 b = texelFetch(prints, ivec2(first + i, 1), 0);
+    vec4 c = texelFetch(prints, ivec2(first + i, 2), 0);
+    vec4 area = texelFetch(prints, ivec2(first + i, 3), 0);
+    vec4 sheet = texelFetch(prints, ivec2(first + i, 4), 0);
+    vec3 at = vec3(dot(a.xyz, spot) + a.w, dot(b.xyz, spot) + b.w, dot(c.xyz, spot) + c.w);
+    mat3x2 slope = mat3x2(dot(a.xyz, across), dot(a.xyz, down), dot(b.xyz, across), dot(b.xyz, down), dot(c.xyz, across), dot(c.xyz, down));
+    bool wound = mod(sheet.y, 2.0) > 0.5;
+    vec2 place = at.xy;
+    vec2 right = vec2(slope[0].x, slope[1].x);
+    vec2 below = vec2(slope[0].y, slope[1].y);
+    bool on = at.z > -0.1 && at.z < 1.0 && dot(seen, c.xyz) < 0.0;
+    if (wound) {
+      float reach = max(dot(at.xy, at.xy), 1e-6);
+      float angle = atan(at.y, at.x);
+      place = vec2((angle < 0.0 ? angle + 2.0 * PI : angle) / sheet.z, at.z);
+      vec2 turning = (at.x * slope[1] - at.y * slope[0]) / (reach * sheet.z);
+      right = vec2(turning.x, slope[2].x);
+      below = vec2(turning.y, slope[2].y);
+      on = dot(seen, at.x * a.xyz + at.y * b.xyz) > 0.0;
+    }
+    if (on && place.x >= 0.0 && place.x <= 1.0 && place.y >= 0.0 && place.y <= 1.0) {
+      vec2 size = area.zw * vec2(1.0, -1.0);
+      vec4 ink = textureGrad(pictures, vec3(area.xy + vec2(place.x, 1.0 - place.y) * area.zw, sheet.x), right * size, below * size);
+      tone = tone * (1.0 - ink.a) + ink.rgb;
+    }
+    more = sheet.y > 1.5;
+  }
+  return tone;
+}`;
+const PRINTED_DRESSING = DRESSING.replace("vec3 dressed(vec3 base) {", "vec3 woven(vec3 base, float weave) {").replace("float code = cloth.w + 0.002;", "float code = weave + 0.002;") + PRINTING;
+
+const printMap = (records) => {
+  const width = Math.max(1, records.length);
+  const map = new DataTexture(new Float32Array(20 * width), width, 5, RGBAFormat, FloatType);
+  records.forEach((rows, i) => rows.forEach((texel, row) => map.image.data.set(texel, 4 * (row * width + i))));
+  map.needsUpdate = true;
+  return map;
+};
+
+const albumOf = (layers, size, anisotropy) => {
+  const data = new Uint8Array(4 * size * size * Math.max(1, layers.length));
+  layers.forEach((layer, i) => layer && data.set(layer, 4 * size * size * i));
+  return Object.assign(new DataArrayTexture(data, size, size, Math.max(1, layers.length)), { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy, needsUpdate: true });
+};
+
+const pictureOf = (address) => new Promise((resolve) => {
+  const image = Object.assign(new Image(), { crossOrigin: "anonymous", onload: () => resolve(image), onerror: () => resolve(undefined) });
+  image.src = address;
+});
+
+const inked = (image, size, paint) => {
+  const most = Math.max(image.naturalWidth, image.naturalHeight) || 1;
+  const [wide, high] = [image.naturalWidth, image.naturalHeight].map((side) => Math.max(1, Math.round(((side || most) * size) / most)));
+  const sheet = Object.assign(document.createElement("canvas"), { width: wide, height: high });
+  sheet.getContext("2d").drawImage(image, 0, 0, wide, high);
+  paint.clearRect(0, 0, size, size);
+  paint.drawImage(sheet, 0, 0, size, size);
+  const { data } = paint.getImageData(0, 0, size, size);
+  for (let i = 0; i < data.length; i += 4) {
+    const share = data[i + 3] / 255;
+    data[i] *= share;
+    data[i + 1] *= share;
+    data[i + 2] *= share;
+  }
+  return data;
+};
+
 const RIPPLE_VERTEX = `
 attribute float bias; attribute float foot; attribute float weave; attribute vec2 drift;
 uniform float crop;
@@ -490,9 +576,9 @@ const layered = (material, look, crop = UNCUT, ramps) => Object.assign(material,
       .replace("void main() {", "attribute float bias; attribute float weave; varying vec4 cloth;\nvoid main() {")
       .replace("#include <project_vertex>", "#include <project_vertex>\ngl_Position.z -= bias;");
     if (look.textured) {
-      Object.assign(shader.uniforms, { clock: look.clock, dressing: look.dressing, gaze: look.gaze, solids: look.solids, noise: NOISE_MAP });
+      Object.assign(shader.uniforms, { clock: look.clock, dressing: look.dressing, gaze: look.gaze, solids: look.solids, noise: NOISE_MAP }, look.printed && { prints: look.prints, pictures: look.pictures });
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `${DRESSING}\nvoid main() {`)
+        .replace("void main() {", `${look.printed ? PRINTED_DRESSING : DRESSING}\nvoid main() {`)
         .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dressed(diffuseColor.rgb), dressing);");
     }
     Object.assign(shader.uniforms, look.light, look.swing);
@@ -524,7 +610,7 @@ lid = limit;
 above = limit - foot;`);
     shader.fragmentShader = shader.fragmentShader.replace("void main() {", "varying float above;\nvoid main() {\nif (above <= 0.0) discard;");
   },
-  customProgramCacheKey: () => `${ramps ? "ramped" : "cropped"} ${look.textured}`,
+  customProgramCacheKey: () => `${ramps ? "ramped" : "cropped"} ${look.textured} ${look.printed ? "printed" : ""}`,
 });
 
 const lit = (...layers) => layered(new MeshLambertMaterial({ vertexColors: true, blending: NoBlending }), ...layers);
@@ -573,7 +659,7 @@ export class View {
     this.sightings = new Map();
     this.lid = drawn(new BufferGeometry(), new MeshBasicMaterial({ colorWrite: false, side: DoubleSide }), -1);
     this.lighting = new Lighting(this.swinging.uniforms);
-    this.look = { clock: { value: [0, 0, 0, 0] }, textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, solids: { value: mapOf([]) }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
+    this.look = { printed: 0, prints: { value: printMap([]) }, pictures: { value: albumOf([], 1, 1) }, clock: { value: [0, 0, 0, 0] }, textured: false, dressing: { value: 0 }, gaze: { value: new Vector3() }, solids: { value: mapOf([]) }, light: this.lighting.uniforms, swing: this.swinging.uniforms };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.camera = new OrthographicCamera();
@@ -586,7 +672,7 @@ export class View {
     this.front = overlay(this.look);
     this.mask = masked(this.look);
     this.paper = layered(new MeshBasicMaterial(), { ...PLAIN, swing: this.swinging.uniforms });
-    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() }, ...this.swinging.uniforms } });
+    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, shaped: { value: 0 }, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() }, ...this.swinging.uniforms } });
     this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { crop: UNCUT, ink: this.ink.uniforms.ink, ...this.swinging.uniforms } });
     this.behind = { value: null };
     this.canvasSize = { value: new Vector2() };
@@ -802,7 +888,35 @@ export class View {
     return mesh;
   }
 
-  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, doors, pits, solids, shape, partial }) {
+  async hang(images) {
+    const pictures = await Promise.all(images.map((name) => pictureOf(this.pictures.addressOf(name))));
+    if (images.join("\n") !== this.hung) return;
+    const sizes = pictures.map((picture, i) => (!picture ? 1 : /\.svg(\?|$)/i.test(images[i]) ? PICTURE_SIZE : Math.max(picture.naturalWidth, picture.naturalHeight)));
+    const size = Math.min(PICTURE_SIZE, 2 ** Math.ceil(Math.log2(Math.max(1, ...sizes))));
+    const paint = Object.assign(document.createElement("canvas"), { width: size, height: size }).getContext("2d", { willReadFrequently: true });
+    const layers = pictures.map((picture) => {
+      try {
+        return picture && inked(picture, size, paint);
+      } catch {
+        return undefined;
+      }
+    });
+    this.look.pictures.value.dispose();
+    this.look.pictures.value = albumOf(layers, size, Math.min(PICTURE_SHARPNESS, this.renderer.capabilities.getMaxAnisotropy()));
+    this.pictureBytes = Math.round(4 * size * size * layers.length * MIPMAPS);
+    this.pictures.report(images.filter((_, i) => !layers[i]).map((name) => `${name}: the image cannot be read, its parts keep their own colour`));
+    this.redraw();
+  }
+
+  load({ sketch, starts, frames, walls, veils, radius, tall, box, lamps, doors, pits, solids, shape, partial, prints }) {
+    this.look.prints.value.dispose();
+    this.look.prints.value = printMap(prints.records);
+    if (!this.look.printed !== !prints.records.length) for (const material of [this.solid, this.glass, this.front, this.mask]) material.needsUpdate = true;
+    this.look.printed = prints.records.length;
+    if (prints.images.join("\n") !== this.hung) {
+      this.hung = prints.images.join("\n");
+      this.hang(prints.images);
+    }
     this.look.solids.value.dispose();
     this.look.solids.value = mapOf(solids);
     this.swinging.load(doors);
@@ -823,6 +937,7 @@ export class View {
     this.centres = sketch.clear.centres;
     this.order = undefined;
     this.starts = starts;
+    this.shaped = sketch.shaped || veils.some((veil) => veil.sketch.shaped);
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
@@ -966,9 +1081,11 @@ export class View {
     this.opaque.material = flat ?? this.solid;
     this.clear.material = flat ?? this.glass;
     this.wavy.material = flat ?? this.ripples;
-    this.lines.visible = lineArt;
+    const inked = lineArt || (wire && this.shaped);
+    this.ink.uniforms.shaped.value = wire ? 1 : 0;
+    this.lines.visible = inked;
     this.lid.visible = !wire;
-    if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
+    if (inked) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
     const lowest = Math.max(0, this.storey);
     const highest = this.storey < 0 ? Infinity : this.storey;
     const within = (storey) => storey >= lowest && (storey <= highest || storey === this.frames.length - 1);
@@ -980,7 +1097,7 @@ export class View {
     for (const { storey, seeThrough, meshes: [body, clear, lines] } of this.veils) {
       body.visible = clear.visible = seeThrough ? !solid && within(storey) : !wire || storey >= lowest;
       body.material = clear.material = flat;
-      lines.visible = lineArt;
+      lines.visible = inked;
     }
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(wire ? this.starts[lowest] : 0, Infinity);

@@ -137,8 +137,15 @@ describe("the plan of a floor", () => {
     const house = structuredClone(example.house);
     house.floors[0]!.furniture!.push({ id: "tap", type: "bookcase", x: 20, y: 20, outside: true });
     const plan = planOf({ ...loaded, house }, "ground", {}, theme);
-    expect(plan.shapes).toHaveLength(14 + 5 + 1 + 2);
+    expect(plan.shapes).toHaveLength(14 + 5 + 1 + 2 + 2);
     expect(plan.rooms.map(({ name }) => name)).toEqual(["Hall", "Living room"]);
+  });
+
+  it("draws a model of meshes as the outline of its points", () => {
+    const plan = planOf(loaded, "ground", {}, theme);
+    const vase = example.house.floors[0]!.furniture!.find(({ id }) => id === "vase")!;
+    const round = plan.shapes.filter(({ points }) => points.length === 20 && points.every(([x, y]) => Math.abs(Math.hypot(x - vase.x, y - vase.y) - 13.8) < 0.5));
+    expect(round).toHaveLength(1);
   });
 
   it("colours a piece that is on, and closes a shutter as far as it is", () => {

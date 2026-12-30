@@ -18,11 +18,14 @@ export function rgb(css) {
   return colours.get(css);
 }
 
-const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter", "stone", "quartz", "slate", "ash", "doormat", "wide-tiles", "digit"];
+const TEXTURES = ["plain", "wallpaper", "brick", "roof", "planks", "wood", "concrete", "tiles", "herringbone", "fabric", "cladding", "birch", "bitumen", "hammered", "cut", "ridge", "ribbed", "frosted", "shingles", "brick-top", "inner-top", "shaft", "bay", "glow", "bright", "shutter", "stone", "quartz", "slate", "ash", "doormat", "wide-tiles", "digit", "print"];
 const FROSTED = TEXTURES.indexOf("frosted");
 export const GLOW = TEXTURES.indexOf("glow");
 export const DIGIT = TEXTURES.indexOf("digit");
 export const BRIGHT = TEXTURES.indexOf("bright");
+export const PRINT = TEXTURES.indexOf("print");
+export const PRINT_STEPS = 4096;
+export const stamped = (colour, first) => Object.assign([...colour], { weave: PRINT + first / PRINT_STEPS });
 export const DETAILS = 128;
 export const TILE_SIZE = 90;
 export const BRICK_COURSE = 6.5;
@@ -31,6 +34,9 @@ export const TILE_ROW = 965 % TILE_SIZE;
 export const textured = (colour, name, detail = 0) => Object.assign([...colour], { weave: TEXTURES.indexOf(name || "plain") + detail / DETAILS });
 
 const [SOFT, HARD, CUT_ONLY] = [0, 1, 2];
+export const SHAPED = 4;
+export const SMOOTH = 0.99;
+const CREASE = 40;
 const upright = ([, , z]) => Math.abs(z) < 0.3;
 const SEAMS = Object.fromEntries(Object.entries({
   roof: { size: 20, on: ([, , z]) => z > 0.3 },
@@ -165,6 +171,7 @@ export class Sketch {
     this.picks = [];
     this.mirrors = [];
     this.tone = PLAIN;
+    this.shaped = false;
     this.order = 0;
     this.base = 0;
     this.limb = 0;
@@ -176,6 +183,7 @@ export class Sketch {
     this.picks.push(...other.picks.map((pick) => ({ ...pick, lift: (pick.lift ?? 0) + this.base })));
     this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, corners: mirror.corners.map(([x, y, z]) => [x, y, z + this.base]), bias: mirror.bias + this.order * LAYER })));
     this.order += other.order;
+    this.shaped ||= other.shaped;
   }
 
   over(build) {
@@ -380,6 +388,60 @@ export class Sketch {
       });
     });
     this.drifts = undefined;
+  }
+
+  shape(points, faces, colour, { crease = CREASE, alpha = 1, lining = false, foot } = {}) {
+    this.order++;
+    this.shaped = true;
+    const raised = points.map((p) => this.raised(p));
+    const low = foot ?? Math.min(...points.map((p) => p[2]));
+    const normals = faces.map((face) => unit(face.reduce((sum, k, i) => {
+      const [p, q] = [points[k], points[face[(i + 1) % face.length]]];
+      return [sum[0] + (p[1] - q[1]) * (p[2] + q[2]), sum[1] + (p[2] - q[2]) * (p[0] + q[0]), sum[2] + (p[0] - q[0]) * (p[1] + q[1])];
+    }, [0, 0, 0])));
+    const around = points.map(() => []);
+    faces.forEach((face, i) => face.forEach((k) => around[k].push(i)));
+    const limit = Math.cos(crease * Math.PI / 180);
+    const target = alpha < 1 ? this.clear : this.main;
+    const tint = [...colour, alpha < 1 ? alpha : target === this.opaque ? SMOOTH : 1];
+    const shaded = (k, i) => unit(around[k].reduce((sum, other) => (dot(normals[other], normals[i]) >= limit ? sum.map((v, axis) => v + normals[other][axis]) : sum), [0, 0, 0]));
+    const emit = (face, i, inner) => {
+      const first = target.count;
+      const corners = face.map((k) => ({ point: raised[k], normal: inner ? shaded(k, i).map((n) => -n) : shaded(k, i) }));
+      for (let c = 1; c + 1 < corners.length; c++) {
+        for (const { point, normal } of inner ? [corners[0], corners[c + 1], corners[c]] : [corners[0], corners[c], corners[c + 1]]) {
+          this.caught?.push(...point);
+          target.position.push(...point);
+          target.normal.push(...normal);
+          target.color.push(...tint);
+          target.bias.push(this.order * LAYER);
+          target.foot.push(low + this.base);
+          target.weave.push(colour.weave ?? 0);
+          target.drift.push(...STILL);
+          target.limb.push(this.limb);
+        }
+      }
+      if (target === this.clear) target.centres.push({ centre: [0, 1, 2].map((axis) => corners.reduce((sum, { point }) => sum + point[axis], 0) / corners.length), limb: this.limb, first, count: target.count - first });
+    };
+    const sides = new Map();
+    faces.forEach((face, i) => {
+      if (normals[i][2] >= UNDERSIDE) emit(face, i, false);
+      if (lining && -normals[i][2] >= UNDERSIDE) emit(face, i, true);
+      face.forEach((from, c) => {
+        const to = face[(c + 1) % face.length];
+        const other = sides.get(`${to} ${from}`);
+        if (other === undefined) {
+          sides.set(`${from} ${to}`, i);
+          return;
+        }
+        sides.delete(`${to} ${from}`);
+        this.stroke(points[from], points[to], normals[other], normals[i], SHAPED + (dot(normals[other], normals[i]) < limit ? HARD : SOFT), low);
+      });
+    });
+    for (const [side, i] of sides) {
+      const [from, to] = side.split(" ").map(Number);
+      this.stroke(points[from], points[to], normals[i], lining ? normals[i].map((n) => -n) : normals[i], SHAPED + HARD, low);
+    }
   }
 
   mirror(corners, normal) {

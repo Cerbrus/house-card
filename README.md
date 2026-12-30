@@ -11,6 +11,8 @@ A dashboard card for Home Assistant that shows your house in 3D and in 2D, with 
 - **Devices** show as badges with their state. A tap, a hold or a double tap on a badge, on a piece of furniture or on a window with a shutter does what you configured: details, toggle, navigate or a service.
 - **Phone**: its own layout, with the buttons below the map.
 
+Furniture is built from simple parts or free shapes, and can carry images such as labels and screens.
+
 The card has no editor. The house is a set of JSON files that you write, or have written, and build into three files for the card: [docs/format.md](docs/format.md).
 
 ## Installing

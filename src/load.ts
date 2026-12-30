@@ -10,6 +10,7 @@ export interface Loaded {
   house: HouseFile;
   models: Record<string, Model>;
   devices?: DeviceFile;
+  picture?: (name: string) => string;
 }
 
 export class Unreadable extends Error {
@@ -75,5 +76,5 @@ export async function load(config: CardConfig, given: Reader = readJson): Promis
   if (problems.length || !house.value) throw new Unreadable(problems);
   const dangling = referenceProblems(house.value, models, devices?.value);
   if (dangling.length) throw new Unreadable(trimmed(dangling));
-  return { house: house.value, models, ...(devices?.value && { devices: devices.value }) };
+  return { house: house.value, models, ...(devices?.value && { devices: devices.value }), picture: (name) => versioned(beside(base, name), config.version) };
 }

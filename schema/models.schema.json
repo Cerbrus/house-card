@@ -55,6 +55,9 @@
         "parts"
       ],
       "properties": {
+        "name": {
+          "type": "string"
+        },
         "size": {
           "type": "object",
           "additionalProperties": false,
@@ -148,6 +151,37 @@
           },
           "minItems": 3
         },
+        "mesh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "points"
+          ],
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 9
+            },
+            "triangles": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "quads": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "crease": {
+              "type": "number"
+            }
+          }
+        },
         "y": {
           "$ref": "#/$defs/pair"
         },
@@ -189,6 +223,14 @@
         },
         "texture": {
           "$ref": "#/$defs/texture"
+        },
+        "prints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/print"
+          },
+          "minItems": 1,
+          "maxItems": 4
         },
         "material": {
           "enum": [
@@ -294,6 +336,44 @@
         "wide-tiles",
         "digit"
       ]
+    },
+    "print": {
+      "title": "Print",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "at"
+      ],
+      "properties": {
+        "image": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/triple"
+        },
+        "across": {
+          "$ref": "#/$defs/triple"
+        },
+        "up": {
+          "$ref": "#/$defs/triple"
+        },
+        "depth": {
+          "type": "number"
+        },
+        "axis": {
+          "$ref": "#/$defs/triple"
+        },
+        "from": {
+          "$ref": "#/$defs/triple"
+        },
+        "turn": {
+          "type": "number"
+        },
+        "area": {
+          "$ref": "#/$defs/quad"
+        }
+      }
     }
   }
 }

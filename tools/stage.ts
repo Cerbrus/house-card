@@ -3,7 +3,7 @@ import { type Browser, type Page, chromium, firefox } from "playwright";
 
 const ROOT = new URL("../", import.meta.url);
 const ORIGIN = "http://house.test";
-const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", json: "application/json" };
+const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp" };
 const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
