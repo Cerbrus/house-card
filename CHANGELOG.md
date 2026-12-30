@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.12
+
+- No change to the card. The page of the card in the Marketplace has a picture and says what the card does and how to install it.
+
 ## 0.1.11
 
 - On a phone held upright, 2D opens with the street side at the bottom instead of turned a quarter, so a deep house is drawn more than twice as large.
