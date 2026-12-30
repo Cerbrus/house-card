@@ -224,6 +224,9 @@
         },
         "back": {
           "type": "boolean"
+        },
+        "tread": {
+          "type": "boolean"
         }
       }
     },

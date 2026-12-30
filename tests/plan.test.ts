@@ -72,6 +72,18 @@ describe("furniture", () => {
     expect(outlinesOf(piece({ w: 40, h: 40 }), round)[0]!.points.length).toBeGreaterThan(20);
   });
 
+  it("takes only the treads as steps: what lies under a tread, and thin parts, are left out", () => {
+    const tread = (at: number) => ({ extrude: { polygon: [[0, at * 30], [90, at * 30], [90, at * 30 + 30], [0, at * 30 + 30]] as [[number, number], [number, number], [number, number], [number, number]], height: 4 }, position: [0, 0, 18 * (at + 1) - 4] as [number, number, number] });
+    const under = (at: number) => ({ ...tread(at), position: [0, 0, 18 * at] as [number, number, number], color: "#999999" });
+    const riser = (at: number) => ({ box: [90, 2, 16] as [number, number, number], position: [0, at * 30, 18 * at] as [number, number, number], color: "#444444" });
+    const winding: Model = { size: { width: 90, depth: 120, height: 72 }, stairs: true, parts: [0, 1, 2, 3].flatMap((at) => [tread(at), under(at), riser(at)]) };
+    const piece: Furniture = { id: "s", type: "winding", x: 45, y: 60, w: 90, h: 120 };
+    expect(stepsOf(piece, winding)).toHaveLength(4);
+    expect(stepsOf(piece, winding).every(({ color }) => color === undefined)).toBe(true);
+    const chosen: Model = { ...winding, parts: [...winding.parts, { box: [90, 120, 1], position: [0, 0, 0] }, { ...tread(1), tread: true }, { ...tread(2), tread: true }] };
+    expect(stepsOf(piece, chosen)).toHaveLength(2);
+  });
+
   it("gives the steps of stairs from the lowest to the highest", () => {
     const steps = stepsOf(example.house.floors[0]!.furniture![0]!, example.models.models.stairs!);
     expect(steps).toHaveLength(14);
@@ -87,7 +99,11 @@ describe("the plan of a floor", () => {
     const steps = (floor: string) => planOf(loaded, floor, {}, theme).shapes.slice(0, 14).map(({ alpha }) => Math.round(alpha * 100) / 100);
     const { arrows } = planOf(loaded, "ground", {}, theme);
     expect(arrows).toHaveLength(1);
-    expect(arrows[0]!.line).toHaveLength(14);
+    expect(arrows[0]!.line.length).toBeGreaterThan(14);
+    const [stairs] = example.house.floors[0]!.furniture!;
+    const treads = stepsOf(stairs!, example.models.models.stairs!).map(({ points }) => points[0]![1]);
+    expect(arrows[0]!.line[0]![1]).toBeLessThan(treads[0]!);
+    expect(arrows[0]!.head[0]![1]).toBeGreaterThan(treads[13]!);
     expect(arrows[0]!.head[0]![1]).toBeLessThan(arrows[0]!.line[0]![1]);
     expect(planOf(loaded, "first", {}, theme).arrows[0]!.head).toEqual(arrows[0]!.head);
     expect(steps("ground")[0]).toBe(1);

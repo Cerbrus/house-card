@@ -1,8 +1,9 @@
 import type { Furniture, Model, Part, SymbolPart } from "../format.ts";
-import type { Point } from "./geometry.ts";
+import { type Point, centroid, inside } from "./geometry.ts";
 
 const RAD = Math.PI / 180;
 const ROUND = 28;
+const THIN = 6;
 const SYMBOL_SIZE = 100;
 
 export interface Outline {
@@ -16,6 +17,7 @@ interface Footprint {
   top: number;
   flat: boolean;
   color?: string;
+  tread?: boolean;
 }
 
 const circle = (cx: number, cy: number, rx: number, ry = rx): Point[] => Array.from({ length: ROUND }, (_, at) => [cx + rx * Math.cos((at / ROUND) * 2 * Math.PI), cy + ry * Math.sin((at / ROUND) * 2 * Math.PI)]);
@@ -42,9 +44,22 @@ function footprints(model: Model): Footprint[] {
     } else if (part.cylinder) found.push({ points: circle(x, y, part.cylinder.radius), top: z + part.cylinder.height, flat: true, ...(part.color !== undefined && { color: part.color }) });
     else if (part.extrude) found.push({ points: part.extrude.polygon.map(([u, v]) => [u + x, v + y]), top: z + part.extrude.height, flat: true, ...(part.color !== undefined && { color: part.color }) });
   };
-  for (const part of model.parts) add(part, [0, 0, 0]);
+  const marked = (part: Part, from: number) => {
+    for (const footprint of found.slice(from)) if (part.tread) footprint.tread = true;
+  };
+  for (const part of model.parts) {
+    const from = found.length;
+    add(part, [0, 0, 0]);
+    marked(part.repeat && part.part ? part.part : part, from);
+  }
   return found;
 }
+
+const isThin = (points: Point[]) => {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < THIN;
+};
 
 const spreadOf = (points: Point[]) => {
   const xs = points.map(([x]) => x);
@@ -102,5 +117,12 @@ export function outlinesOf(piece: Furniture, model: Model): Outline[] {
 
 export function stepsOf(piece: Furniture, model: Model): { points: Point[]; color?: string }[] {
   const place = placer(piece, model.size.width, model.size.depth);
-  return footprints(model).filter(({ flat }) => flat).sort((a, b) => a.top - b.top).map(({ points, color }) => ({ points: points.map(place), ...(color !== undefined && { color }) }));
+  const flat = footprints(model).filter(({ flat, points }) => flat && !isThin(points));
+  const chosen = flat.filter(({ tread }) => tread);
+  const covered = (part: Footprint) => {
+    const [x, y] = centroid(part.points);
+    return flat.some((other) => other !== part && other.top > part.top && inside(other.points, x, y));
+  };
+  const steps = chosen.length ? chosen : flat.filter((part) => !covered(part));
+  return steps.sort((a, b) => a.top - b.top).map(({ points, color }) => ({ points: points.map(place), ...(color !== undefined && { color }) }));
 }

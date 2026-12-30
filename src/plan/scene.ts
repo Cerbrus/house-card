@@ -58,6 +58,7 @@ const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
 const STEP_EDGE = 0.65;
 const ARROW_HEAD = { long: 16, wide: 7 };
+const CURVE_STEPS = 8;
 const SLATS = 2;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
@@ -65,6 +66,21 @@ const RAD = Math.PI / 180;
 
 const activity = (entity: EntityState | undefined) => (entity?.attributes.hvac_action as string | undefined) ?? entity?.state;
 export const running = (entity: EntityState | undefined) => entity !== undefined && !IDLE.has(activity(entity) ?? "off");
+
+function curved(points: Point[]): Point[] {
+  if (points.length < 3) return points;
+  const at = (index: number) => points[Math.max(0, Math.min(points.length - 1, index))]!;
+  const line: Point[] = [points[0]!];
+  for (let segment = 0; segment < points.length - 1; segment++) {
+    const [a, b, c, d] = [at(segment - 1), at(segment), at(segment + 1), at(segment + 2)];
+    for (let step = 1; step <= CURVE_STEPS; step++) {
+      const t = step / CURVE_STEPS;
+      const blend = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+      line.push([blend(0), blend(1)]);
+    }
+  }
+  return line;
+}
 
 const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
 
@@ -104,7 +120,8 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       const material = color === undefined ? tint : rgb(color);
       shapes.push({ points, closed: true, fill: material, stroke: mix(material, [0, 0, 0], STEP_EDGE), alpha: 1 - (1 - FAINTEST) * (upwards ? share : 1 - share), level: -1 + share * 0.5 });
     });
-    const line = steps.map(({ points }) => centroid(points));
+    const walked = steps.map(({ points }) => centroid(points));
+    const line = curved(walked.length > 4 ? walked.slice(1, -1) : walked);
     const [tip, before] = [line.at(-1), line.at(-2)];
     if (!tip || !before) return;
     const long = Math.hypot(tip[0] - before[0], tip[1] - before[1]) || 1;
