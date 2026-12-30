@@ -88,7 +88,7 @@ All controls float over the map; the icons are Material Design Icons from Home A
 - [x] On a phone badges and room names are twice as large.
 - [x] Actions: `more-info`, `toggle`, `navigate`, `call-service`, on tap, hold and double tap. Double tap is not configured anywhere today.
 - [x] The icon of a fan spins while it runs, and the icon of a media player pulses while it plays, unless the system asks for less motion. The exact rule of the old card was not looked up.
-- [x] In 2D badges and labels overlap in crowded corners. **Changes**, an idea of the owner: badges that would lie on each other are set above each other in the order of their height above the floor, at least a whole badge apart, and the others stay where their device is. The badge under the pointer comes to the front. Labels stay level and may overlap, as in the old card; turning crowded labels to an angle was tried first and dropped.
+- [x] In 2D badges and labels overlap in crowded corners. **Changes**, an idea of the owner: badges that would lie on each other are set above each other in the order of their height above the floor, at least a whole badge apart, and the others stay where their device is. The badge under the pointer comes to the front. Labels stay level; a label that would cover another badge or label moves to the left of its badge when it is free there (the owner's idea), and only then may labels overlap, as in the old card. Turning crowded labels to an angle was tried first and dropped.
 
 ### What the house shows
 
