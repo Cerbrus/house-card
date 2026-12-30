@@ -119,7 +119,7 @@ describe("the plan of a floor", () => {
     expect(strokes(on)).toContain(rgb("#ffd54a").join());
     expect(off.shutters).toEqual([]);
     expect(on.shutters[0]!.closed).toBe(0.75);
-    expect(on.shutters[0]!.slats).toHaveLength(5);
+    expect(on.shutters[0]!.slats).toHaveLength(2);
     expect(on.shutters[0]!.line.map(([, y]) => y)).toEqual([630, 630]);
   });
 

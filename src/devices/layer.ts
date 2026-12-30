@@ -50,7 +50,7 @@ const PHONE_FACTOR = 2;
 
 export const DEVICES_STYLE = `
 .devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --u: 1; }
-.badge { --s: 34; --ls: 14; --d: calc(var(--s) * var(--u) * 1px); position: absolute; left: 0; top: 0; box-sizing: content-box; width: var(--d); height: var(--d); margin: calc(var(--d) / -2 - 1.5px); padding: 0; border: 1.5px solid var(--tone, var(--divider-color, #444)); border-radius: 50%; display: grid; place-items: center; background: var(--tone, var(--card-background-color, #fff)); color: var(--primary-text-color); font-weight: 600; font-size: calc(var(--d) * 0.41); line-height: 1; letter-spacing: -0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--is, 22) * var(--u) * 1px); transition: scale 0.1s; }
+.badge { --s: 34; --ls: 14; --d: calc(var(--s) * var(--u) * 1px); position: absolute; left: 0; top: 0; box-sizing: content-box; width: var(--d); height: var(--d); margin: calc(var(--d) / -2 - 1.5px); padding: 0; border: 1.5px solid var(--tone, var(--divider-color, #444)); border-radius: 50%; display: grid; place-items: center; background: var(--tone, var(--card-background-color, #fff)); color: var(--primary-text-color); font-family: inherit; font-weight: 600; font-size: calc(var(--d) * 0.41); line-height: 1; letter-spacing: -0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--is, 22) * var(--u) * 1px); transition: scale 0.1s; }
 .badge[toned] { color: #212121; }
 .badge[idle] { pointer-events: none; }
 .badge:active { scale: 0.92; }

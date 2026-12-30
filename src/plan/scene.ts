@@ -58,7 +58,7 @@ const FILL_SHARE = 0.12;
 const FAINTEST = 0.08;
 const STEP_EDGE = 0.65;
 const ARROW_HEAD = { long: 16, wide: 7 };
-const SLATS = 6;
+const SLATS = 2;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
 const RAD = Math.PI / 180;
@@ -69,7 +69,7 @@ export const running = (entity: EntityState | undefined) => entity !== undefined
 const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
 
 function shutterOf([from, to]: [Point, Point], normal: Point, closed: number): Shutter {
-  const count = Math.round(closed * SLATS);
+  const count = SLATS;
   const slats = Array.from({ length: count }, (_, at): [Point, Point] => {
     const share = (at + 1) / (count + 1);
     const [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
