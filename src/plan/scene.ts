@@ -128,12 +128,16 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
     });
     const walked = steps.map(({ points }) => centroid(points));
     const line = curved(walked);
-    const [tip, before] = [line.at(-1), line.at(-2)];
-    if (!tip || !before) return;
-    const long = Math.hypot(tip[0] - before[0], tip[1] - before[1]) || 1;
-    const [ux, uy] = [(tip[0] - before[0]) / long, (tip[1] - before[1]) / long];
-    const base: Point = [tip[0] - ux * ARROW_HEAD.long, tip[1] - uy * ARROW_HEAD.long];
-    arrows.push({ line: [...line.slice(0, -1), base], head: [tip, [base[0] - uy * ARROW_HEAD.wide, base[1] + ux * ARROW_HEAD.wide], [base[0] + uy * ARROW_HEAD.wide, base[1] - ux * ARROW_HEAD.wide]] });
+    const tip = line.at(-1);
+    if (!tip || line.length < 2) return;
+    const away = ([x, y]: Point) => Math.hypot(tip[0] - x, tip[1] - y);
+    const last = line.findLastIndex((point) => away(point) >= ARROW_HEAD.long);
+    const [outside, within] = [line[Math.max(0, last)]!, line[Math.max(0, last) + 1]!];
+    const share = last < 0 ? 0 : (away(outside) - ARROW_HEAD.long) / (away(outside) - away(within) || 1);
+    const base: Point = [outside[0] + (within[0] - outside[0]) * share, outside[1] + (within[1] - outside[1]) * share];
+    const long = away(base) || 1;
+    const [ux, uy] = [(tip[0] - base[0]) / long, (tip[1] - base[1]) / long];
+    arrows.push({ line: [...line.slice(0, Math.max(0, last) + 1), base], head: [tip, [base[0] - uy * ARROW_HEAD.wide, base[1] + ux * ARROW_HEAD.wide], [base[0] + uy * ARROW_HEAD.wide, base[1] - ux * ARROW_HEAD.wide]] });
   };
   for (const piece of floor.furniture ?? []) {
     const model = models[piece.type];

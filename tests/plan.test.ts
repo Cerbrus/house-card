@@ -104,6 +104,10 @@ describe("the plan of a floor", () => {
     const middles = stepsOf(stairs!, example.models.models.stairs!).map(({ points }) => centroid(points));
     expect(arrows[0]!.line[0]).toEqual(middles[0]);
     expect(arrows[0]!.head[0]!.map(Math.round)).toEqual(middles[13]!.map(Math.round));
+    const [tip] = arrows[0]!.head;
+    const reach = arrows[0]!.line.map(([x, y]) => Math.hypot(tip![0] - x, tip![1] - y));
+    expect(Math.min(...reach)).toBeCloseTo(16, 5);
+    expect(reach.at(-1)).toBeCloseTo(16, 5);
     expect(arrows[0]!.head[0]![1]).toBeLessThan(arrows[0]!.line[0]![1]);
     expect(planOf(loaded, "first", {}, theme).arrows[0]!.head).toEqual(arrows[0]!.head);
     expect(steps("ground")[0]).toBe(1);

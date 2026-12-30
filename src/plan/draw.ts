@@ -9,7 +9,6 @@ const PIECE_LINE = 2;
 const LEAF_LINE = 2.5;
 const PANE_LINE = 1.5;
 const ARROW_LINE = 2;
-const ARROW_ALPHA = 0.8;
 
 function trace(ctx: CanvasRenderingContext2D, points: Point[], closed: boolean) {
   ctx.beginPath();
@@ -45,8 +44,8 @@ export function drawPlan(ctx: CanvasRenderingContext2D, plan: Plan, style: PlanS
   }
   ctx.globalAlpha = 1;
   ctx.lineWidth = ARROW_LINE;
-  ctx.strokeStyle = css(ink, ARROW_ALPHA);
-  ctx.fillStyle = css(ink, ARROW_ALPHA);
+  ctx.strokeStyle = css(ink);
+  ctx.fillStyle = css(ink);
   for (const arrow of plan.arrows) {
     trace(ctx, arrow.line, false);
     ctx.stroke();
