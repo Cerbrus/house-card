@@ -23,7 +23,7 @@ The repo is public, under the MIT licence. Home Assistant gets the card from the
 
 ## Consequences
 
-- Everything committed from now on is public at once, so the rule that no data of the owner's house enters this repo matters more than before.
+- Everything committed from now on is public at once, so the rule that no data of the owner's house enters this repo matters more than before. One exception, chosen by the owner on 2026-12-30: a 3D render of the ground floor, without labels or metadata, as the picture on top of the README (`docs/house.png`). It is linked by its full address, so the Marketplace shows it as well.
 - A release is a publishing step: each one is asked for.
 - Home Assistant shows the notes of a release with its update. They come from `CHANGELOG.md`, written for the person who looks at the map; the release fails when the version has no section there.
 - three.js is bundled into the released file; its MIT notice stays in it.

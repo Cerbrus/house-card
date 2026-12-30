@@ -1,6 +1,6 @@
 # Plan
 
-Written on 2026-12-29 and reviewed by the owner the same day: the answers are in [section 5](#5-decisions-and-what-is-still-open) and in [docs/adr/](adr/). No code exists yet; nothing here is built until the owner says go.
+Written on 2026-12-29 and reviewed by the owner the same day: the answers are in [section 5](#5-decisions-and-what-is-still-open) and in [docs/adr/](adr/). All nine steps are done: the card runs on the owner's House dashboard since 2026-12-30. This plan is kept as the record of what the card had to do; what changed after the first release is in [CHANGELOG.md](../CHANGELOG.md).
 
 Sources: [handoff.md](handoff.md); in the HomeAssistant repo `docs/house-map.md`, `docs/dashboards.md`, ADR-0053 to 0061 and the code in `tools/house-map/`; answers of the HomeAssistant agent; the source and docs of [Easy Floorplan](https://github.com/irori-org/easy-floorplan) 3.5.0; and the three comparable cards in [section 2](#how-comparable-cards-load-their-data).
 
@@ -16,7 +16,7 @@ Contents:
 
 Every line is something the new card does as well, unless it is marked **drop** or **ask**. "The card" is Easy Floorplan, "the renderer" is our own 3D code.
 
-State after step 7: a ticked line is built. Most are covered by the text check, the picture comparison or a unit test, on the made-up house; pinching, touch, hovering over a door handle and the screen reader were not tried by anyone yet. An open box is not built or differs, with the reason behind it. Nothing ran on a real Home Assistant yet; that is step 8.
+State after step 7: a ticked line is built. Most are covered by the text check, the picture comparison or a unit test, on the made-up house; pinching, touch, hovering over a door handle and the screen reader were not tried by anyone yet. An open box is not built or differs, with the reason behind it. Lines were ticked or changed again during the trial on the real Home Assistant, which the owner and the HomeAssistant agent looked at release by release.
 
 ### Pointer and touch in 3D
 
@@ -244,8 +244,8 @@ Each step ends with something the owner can look at, and nothing goes to Home As
 | 5. 3D controls (built) | Camera, slider, cube, lower walls, time, doors, reset, memory | The test page to try by hand; the behaviour check |
 | 6. Devices (built) | Badges, labels, label hiding in 3D and angled labels in 2D, actions with tap, hold and double tap, live state of shutters, furniture and lamps | The test page with fake entities that can be switched; variants of the crowded 2D corners |
 | 7. Everything else (built) | Keyboard and screen reader, phone layout, without WebGL, reduce motion, lost graphics card | Phone-sized pictures; a walk through the list of section 1, every line ticked or explained |
-| 8. Trial | After a go: the HomeAssistant agent puts the card on a second dashboard next to the live one | The real house on the real Home Assistant, on laptop and phone |
-| 9. Switch | After approval: the House dashboard moves to the new card, Easy Floorplan and the old renderer are removed by the HomeAssistant agent | |
+| 8. Trial (done) | The HomeAssistant agent put the card on a second dashboard next to the live one, from release 0.1.0 to 0.1.9 | The real house on the real Home Assistant, on laptop and phone |
+| 9. Switch (done 2026-12-30) | After a side-by-side audit of both maps the House dashboard moved to the new card, release 0.1.10. Easy Floorplan and the old renderer stay installed as a fallback until 2027-01-06, then the HomeAssistant agent removes them | |
 
 2D comes before 3D because it is new work, it is where the lag was, and it shows early whether the format carries a whole house. Steps 4 and 5 are moving and converting code that works.
 
