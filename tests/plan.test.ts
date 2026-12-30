@@ -162,6 +162,29 @@ describe("the plan of a floor", () => {
     expect(joinedUp.map(({ slats }) => slats.length)).toEqual([2, 2]);
   });
 
+  it("fills wood mostly in its own colour, and a piece in a wall in the colour of the room it touches", () => {
+    const house = structuredClone(example.house);
+    house.floors[0]!.furniture!.push({ id: "board", type: "bookcase", x: 200, y: 300, w: 60, h: 20, color: "#c79f6b", texture: "wood" }, { id: "sill", type: "bookcase", x: 580, y: 632, w: 60, h: 40, color: "#c79f6b" });
+    const plan = planOf({ ...loaded, house }, "ground", {}, theme);
+    const fillOf = (id: string) => plan.shapes.find((shape) => shape.id === id)!.fill!;
+    const [hall, living] = plan.rooms.map(({ fill }) => fill);
+    expect(fillOf("board")).toEqual(mix(rgb("#c79f6b"), hall!, 0.8));
+    expect(fillOf("sill")).toEqual(mix(rgb("#c79f6b"), living!, 0.12));
+  });
+
+  it("hangs a sliding door at its offset from the wall, and moves it along the wall when it opens", () => {
+    const house = structuredClone(example.house);
+    const door = house.floors[0]!.openings![2]!;
+    delete door.swing;
+    Object.assign(door, { slide: 90, offset: -17.5 });
+    const closed = planOf({ ...loaded, house }, "ground", {}, theme);
+    const open = planOf({ ...loaded, house }, "ground", {}, theme, new Set(["hall-door"]));
+    expect(closed.sliders[0]!.map(([x]) => Math.round(x * 10) / 10)).toEqual([347.5, 347.5]);
+    expect(open.sliders[0]!.map(([x]) => Math.round(x * 10) / 10)).toEqual([347.5, 347.5]);
+    expect(Math.abs(open.sliders[0]![0]![1] - closed.sliders[0]![0]![1])).toBeCloseTo(90, 5);
+    expect(closed.swung.map(({ id }) => id)).toEqual(["hall-door"]);
+  });
+
   it("counts heating as on by what it does", () => {
     expect(running({ state: "heat", attributes: { hvac_action: "idle" } })).toBe(false);
     expect(running({ state: "heat", attributes: { hvac_action: "heating" } })).toBe(true);

@@ -7,6 +7,7 @@ export type PlanStyle = "normal" | "outline";
 const SHUTTER: Rgb = [79, 195, 247];
 const PIECE_LINE = 2;
 const LEAF_LINE = 2.5;
+const SLIDER_LINE = 4;
 const PANE_LINE = 1.5;
 const ARROW_LINE = 2;
 
@@ -63,6 +64,11 @@ export function drawPlan(ctx: CanvasRenderingContext2D, plan: Plan, style: PlanS
   ctx.lineWidth = PANE_LINE;
   for (const pane of plan.panes) {
     trace(ctx, pane, false);
+    ctx.stroke();
+  }
+  ctx.lineWidth = SLIDER_LINE;
+  for (const leaf of plan.sliders) {
+    trace(ctx, leaf, false);
     ctx.stroke();
   }
   ctx.lineWidth = LEAF_LINE;

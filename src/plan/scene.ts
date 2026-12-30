@@ -45,6 +45,7 @@ export interface Plan {
   arrows: { line: Point[]; head: Point[] }[];
   walls: Point[][];
   leaves: [Point, Point][];
+  sliders: [Point, Point][];
   swung: { id: string; leaf: [Point, Point] }[];
   arcs: Point[][];
   doors: string[];
@@ -55,6 +56,8 @@ export interface Plan {
 
 const IDLE = new Set(["off", "unavailable", "unknown", "idle", "closed", "not_home"]);
 const FILL_SHARE = 0.12;
+const WOOD_SHARE = 0.8;
+const WOODEN = new Set(["wood", "birch", "planks", "herringbone"]);
 const FAINTEST = 0.08;
 const STEP_EDGE = 0.65;
 const ARROW_HEAD = { long: 16, wide: 7 };
@@ -138,7 +141,13 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
     const points = area.points.map(({ x, y }): Point => [x, y]);
     return { id: area.id, name: area.name, points, centre: centroid(points), fill: mix(rgb(area.color), paper, area.opacity ?? 1) };
   });
-  const groundAt = (x: number, y: number) => rooms.find(({ points }) => inside(points, x, y))?.fill ?? paper;
+  const roomAt = (x: number, y: number) => rooms.find(({ points }) => inside(points, x, y));
+  const groundAt = (x: number, y: number) => roomAt(x, y)?.fill ?? paper;
+  const groundUnder = (x: number, y: number, outline: Point[]) => {
+    const touched = roomAt(x, y) ?? outline.map(([px, py]) => roomAt(px, py)).find((room) => room);
+    const nearest = [...rooms].sort((a, b) => Math.hypot(a.centre[0] - x, a.centre[1] - y) - Math.hypot(b.centre[0] - x, b.centre[1] - y))[0];
+    return (touched ?? nearest)?.fill ?? paper;
+  };
 
   const shapes: (Shape & { level: number })[] = [];
   const arrows: Plan["arrows"] = [];
@@ -175,9 +184,10 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       continue;
     }
     const stroke = tinted(piece);
-    const fill = mix(stroke, groundAt(piece.x, piece.y), FILL_SHARE);
+    const outlines = outlinesOf(piece, model);
+    const fill = mix(stroke, groundUnder(piece.x, piece.y, outlines[0]?.points ?? []), piece.texture !== undefined && WOODEN.has(piece.texture) ? WOOD_SHARE : FILL_SHARE);
     const level = surfaceOf(piece, model);
-    for (const outline of outlinesOf(piece, model)) shapes.push({ id: piece.id, points: outline.points, closed: outline.closed, ...(outline.filled && { fill }), stroke, alpha: 1, level });
+    for (const outline of outlines) shapes.push({ id: piece.id, points: outline.points, closed: outline.closed, ...(outline.filled && { fill }), stroke, alpha: 1, level });
   }
   const below = storeys[at - 1];
   for (const piece of below?.furniture ?? []) {
@@ -193,6 +203,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const curtains: Curtain[] = [];
   const arcs: Point[][] = [];
   const swung: Plan["swung"] = [];
+  const sliders: [Point, Point][] = [];
   const doors: string[] = [];
   const openings: Plan["openings"] = [];
   const seen = new Set<string>();
@@ -234,11 +245,14 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
         doors.push(opening.id);
         const long = Math.hypot(ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]) || 1;
         const shift = open.has(opening.id) ? opening.slide / long : 0;
-        const moved = ([x, y]: Point): Point => [x + (ends[1][0] - ends[0][0]) * shift, y + (ends[1][1] - ends[0][1]) * shift];
-        leaves.push([moved(ends[0]), moved(ends[1])]);
-        if (shift) swung.push({ id: opening.id, leaf: [moved(ends[0]), moved(ends[1])] });
+        const turn = (opening.angle ?? 0) * RAD;
+        const across = opening.offset ?? 0;
+        const moved = ([x, y]: Point): Point => [x + (ends[1][0] - ends[0][0]) * shift - Math.sin(turn) * across, y + (ends[1][1] - ends[0][1]) * shift + Math.cos(turn) * across];
+        const leaf: [Point, Point] = [moved(ends[0]), moved(ends[1])];
+        sliders.push(leaf);
+        if (shift || across) swung.push({ id: opening.id, leaf });
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, arrows, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters: joined(curtains).map(shutterOf), openings };
+  return { id: floor.id, rooms, shapes, arrows, walls: cuts.flatMap(({ rings }) => rings), leaves, sliders, swung, arcs, doors, panes, shutters: joined(curtains).map(shutterOf), openings };
 }
