@@ -8,6 +8,7 @@ type Box = [number, number, number, number];
 export interface Placement {
   project: (at: [number, number, number], floor: string) => Point;
   seen: (floor: string, facing?: [number, number]) => boolean;
+  lift?: (at: [number, number, number], floor: string) => number;
   mode: "2d" | "3d";
 }
 
@@ -61,7 +62,9 @@ export const DEVICES_STYLE = `
 .badge[active][data-domain="fan"] ha-icon { animation: badge-spin 2s linear infinite; }
 .badge[playing] ha-icon { animation: badge-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .badge ha-icon { animation: none !important; } }
-.badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font-weight: 400; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
+.badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font-weight: 400; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: auto; }
+.badge:hover, .badge:focus-visible { z-index: 2; }
+.badge[idle] .label { pointer-events: none; }
 .badge .label:empty { display: none; }
 .badge .label[crowded] { opacity: 0; }
 .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
@@ -216,7 +219,7 @@ export class DeviceLayer {
     if (this.el.style.getPropertyValue("--u") !== scaled) this.el.style.setProperty("--u", scaled);
   }
 
-  place({ project, seen, mode }: Placement) {
+  place({ project, seen, lift, mode }: Placement) {
     const taken: Box[] = [];
     const rooms: Box[] = [];
     const shown: { marker: Marker; spot: Point }[] = [];
@@ -240,12 +243,17 @@ export class DeviceLayer {
       const visible = seen(marker.floor, marker.badge.facing as [number, number] | undefined);
       marker.el.style.visibility = visible ? "" : "hidden";
       if (!visible) continue;
-      const spot = project(marker.at, marker.floor);
-      marker.el.style.translate = `${spot[0].toFixed(1)}px ${spot[1].toFixed(1)}px`;
-      const half = marker.el.offsetWidth / 2;
-      taken.push([spot[0] - half, spot[1] - half, spot[0] + half, spot[1] + half]);
-      shown.push({ marker, spot });
+      shown.push({ marker, spot: project(marker.at, marker.floor) });
     }
+    const halves = shown.map(({ marker }) => marker.el.offsetWidth / 2);
+    const plain = shown.map(({ spot }) => spot);
+    shown.forEach((one, at) => {
+      const crowded = lift !== undefined && plain.some((other, with_) => with_ !== at && Math.hypot(other[0] - plain[at]![0], other[1] - plain[at]![1]) < halves[at]! + halves[with_]!);
+      if (crowded) one.spot = [plain[at]![0], plain[at]![1] - lift(one.marker.at, one.marker.floor)];
+      one.marker.el.toggleAttribute("lifted", crowded);
+      one.marker.el.style.translate = `${one.spot[0].toFixed(1)}px ${one.spot[1].toFixed(1)}px`;
+      taken.push([one.spot[0] - halves[at]!, one.spot[1] - halves[at]!, one.spot[0] + halves[at]!, one.spot[1] + halves[at]!]);
+    });
     const named = ({ badge }: Marker) => badge.showName === true && !badge.showState && !badge.readings?.length;
     for (const { marker, spot } of shown.filter(({ marker }) => marker.label.textContent).sort((a, b) => Number(named(a.marker)) - Number(named(b.marker)))) {
       const half = marker.el.offsetWidth / 2;
@@ -264,6 +272,6 @@ export class DeviceLayer {
   }
 
   probe() {
-    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
+    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${el.hasAttribute("lifted") ? " (lifted)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
   }
 }

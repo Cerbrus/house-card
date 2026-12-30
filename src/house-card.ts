@@ -13,7 +13,7 @@ type Mode = "2d" | "3d";
 
 const TAG = "house-card";
 const SPACE_BOX = { wide: 0.8935, tall: 0.7497 };
-const HEIGHT_SHIFT = 0.3;
+const HEIGHT_SHIFT = 0.6;
 const PLAN_STYLES: [string, string, string?][] = [["normal", "Normal"], ["outline", "Outline"]];
 const SPACE_STYLES: [string, string, string?][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wire", "frame"]];
 const STYLE = `
@@ -235,10 +235,8 @@ class HouseCard extends HTMLElement {
           layer.place({
             mode: "2d",
             seen: (floor) => floor === view.floor,
-            project: ([x, y, z], floor) => {
-              const [left, top] = view.project([x, y]);
-              return [left, top - (z - (bases.get(floor) ?? 0)) * HEIGHT_SHIFT * view.scale];
-            },
+            project: ([x, y]) => view.project([x, y]),
+            lift: ([, , z], floor) => (z - (bases.get(floor) ?? 0)) * HEIGHT_SHIFT * view.scale,
           });
         }
       };

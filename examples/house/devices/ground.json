@@ -26,6 +26,18 @@
       "tap_action": { "action": "more-info" }
     },
     {
+      "id": "modem",
+      "entity": "binary_sensor.example_router",
+      "x": 72,
+      "y": 588,
+      "elevation": { "from": 40 },
+      "icon": "mdi:router-network",
+      "name": "Modem",
+      "showName": true,
+      "stateColor": [{ "state": "on", "color": "#4caf50" }, { "color": "#e53935" }],
+      "tap_action": { "action": "more-info" }
+    },
+    {
       "id": "doorbell",
       "x": 180,
       "y": 640,

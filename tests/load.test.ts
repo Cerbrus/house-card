@@ -21,7 +21,7 @@ describe("load", () => {
     const loaded = await load({ house: "/data/house.json", devices: "/data/devices.json" }, shelf(files()));
     expect(loaded.house.floors.map(({ id }) => id)).toEqual(["ground", "first", "whole"]);
     expect(Object.keys(loaded.models).sort()).toEqual(["bookcase", "floor-lamp", "sofa", "stairs"]);
-    expect(loaded.devices?.floors?.ground?.badges).toHaveLength(3);
+    expect(loaded.devices?.floors?.ground?.badges).toHaveLength(4);
   });
 
   it("takes the content itself in place of an address", async () => {
