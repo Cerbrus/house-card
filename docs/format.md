@@ -41,7 +41,7 @@ Every file has `format: 1`. The card refuses a higher number and says to update 
 
 A `texture` is one of `brick`, `roof`, `planks`, `wood`, `birch`, `ash` (black wood), `concrete`, `stone`, `quartz`, `slate`, `tiles`, `wide-tiles` (rows of 30 cm, on a wall), `herringbone`, `fabric`, `doormat`, `cladding`, `bitumen`, `cut`, `ribbed`, `shingles`, `frosted`, `wallpaper` and `digit`. A part with `digit` is one segment of a clock that shows the time of the map: its `row` is 7 times the digit (0 to 3) plus the segment (a to g as 0 to 6), and 28 for a dot that is always lit. They are drawn in 3D; in 2D only `wood`, `birch`, `planks` and `herringbone` change the fill.
 
-A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` cushion or a `mesh`: a free shape.
+A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` cushion or a `mesh`: a free shape. The side of a `cylinder` and a `disc` is shaded smooth; an `extrude` or `profile` keeps flat faces.
 
 ```json
 { "mesh": { "points": [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 5, 5, 8], "triangles": [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4], "quads": [3, 2, 1, 0], "crease": 40 }, "color": "#2f6f8f" }

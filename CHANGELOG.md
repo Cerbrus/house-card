@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.1
+
+- Round parts (`cylinder` and `disc`) are shaded smooth around their side, without visible facets.
+
 ## 0.2.0
 
 - A model can have a free shape: a `mesh` of points and faces, shaded smooth, for round and organic things.

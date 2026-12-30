@@ -59,6 +59,9 @@ const slanted = (bottom, top) => {
   return drifts.some(([x, y]) => Math.hypot(x, y) > 0.001) ? new Map(top.map((p, i) => [p, drifts[i]])) : undefined;
 };
 
+const inward = (shade) => (Array.isArray(shade[0]) ? shade.map(inward) : shade.map((n) => -n));
+const cornerNormals = (normals) => normals.map((normal, i) => unit(normal.map((n, k) => n + normals[(i + normals.length - 1) % normals.length][k])));
+
 const STEEP = { across: 2, up: 8 };
 const between = (a, b, z) => a.map((v, k) => v + ((b[k] - v) * (z - a[2])) / (b[2] - a[2]));
 
@@ -77,10 +80,10 @@ const layersOf = (bottom, top) => {
       if (Math.min(p[2], bottom[next][2]) > low + 0.02 || Math.max(p[2], bottom[next][2]) < high - 0.02 || Math.abs(p[2] - bottom[next][2]) < 0.02) return [];
       const [lower, upper] = [low, high].map((z) => [bottom, top].map((ring) => [...between(ring[k], ring[next], z).slice(0, 2), z]));
       const middle = lower[0].map((v, axis) => v + upper[0][axis]);
-      return [{ lower, upper, place: middle[0] * ax + middle[1] * ay }];
+      return [{ lower, upper, edge: k, place: middle[0] * ax + middle[1] * ay }];
     }).sort((a, b) => a.place - b.place);
     const quad = (a, b) => [a[0], b[0], b[1], a[1]];
-    return crossing.flatMap((left, k) => (k % 2 || !crossing[k + 1] ? [] : [[quad(left.lower, crossing[k + 1].lower), quad(left.upper, crossing[k + 1].upper)]]));
+    return crossing.flatMap((left, k) => (k % 2 || !crossing[k + 1] ? [] : [[quad(left.lower, crossing[k + 1].lower), quad(left.upper, crossing[k + 1].upper), [left.edge, crossing[k + 1].edge], low, high]]));
   });
 };
 
@@ -227,6 +230,7 @@ export class Sketch {
     if (normal[2] < UNDERSIDE) return;
     const points = flat.map((p) => this.raised(p));
     const drifts = flat.map((p) => this.driftOf(p));
+    const shades = Array.isArray(shading[0]) ? shading : flat.map(() => shading);
     const first = faces.count;
     const foot = this.foot === undefined ? Math.min(...points.map((p) => p[2])) : this.foot + this.base;
     for (let i = 1; i + 1 < points.length; i++) {
@@ -236,7 +240,7 @@ export class Sketch {
       if (alpha === 0) continue;
       for (const k of order) {
         faces.position.push(...points[k]);
-        faces.normal.push(...shading);
+        faces.normal.push(...shades[k]);
         faces.color.push(...(faces === this.rippled ? QUAD[k] : [...colour, alpha]));
         faces.bias.push(this.order * LAYER);
         faces.foot.push(foot);
@@ -286,16 +290,16 @@ export class Sketch {
     this.stroke(from, to, left, right, dot(left, right) < 0.8 ? HARD : SOFT, foot);
   }
 
-  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, cover = colour, foot = Math.min(...bottom.map((p) => p[2])) } = {}) {
+  solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, round = false, shading, cover = colour, foot = Math.min(...bottom.map((p) => p[2])) } = {}) {
     const next = (i) => (i + 1) % bottom.length;
     const cap = unit(top.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, top[next(i)])[k]), [0, 0, 0]));
     if (top.reduce((sum, p, i) => sum + dot(minus(p, bottom[i]), cap), 0) < 0) {
       const { length } = bottom;
-      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, foot, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
+      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, round, foot, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
     if (alpha === 1 && !lining && !open && !sides?.includes(null) && sideways(bottom, top)) {
-      this.layered(bottom, top, colour, { lines, cover, cap });
+      this.layered(bottom, top, colour, { lines, cover, cap, round });
       return;
     }
     this.order++;
@@ -309,6 +313,8 @@ export class Sketch {
         this.edge(p, top[i], normals[(i + bottom.length - 1) % bottom.length], normals[i]);
       });
     }
+    const curved = round ? cornerNormals(normals) : undefined;
+    const shadeOf = (i) => (curved ? [curved[i], curved[next(i)], curved[next(i)], curved[i]] : shading?.(i)) ?? normals[i];
     const main = cap.map(Math.abs).indexOf(Math.max(...cap.map(Math.abs)));
     const plane = [(main + 1) % 3, (main + 2) % 3];
     if (cap[main] < 0) plane.reverse();
@@ -324,20 +330,27 @@ export class Sketch {
     bottom.forEach((p, i) => {
       const side = [p, bottom[next(i)], top[next(i)], top[i]];
       if (sides?.[i] !== null) {
-        this.face(side, normals[i], sides?.[i] ?? colour, alpha);
+        this.face(side, normals[i], sides?.[i] ?? colour, alpha, shadeOf(i));
         this.seams(side, normals[i], sides?.[i] ?? colour);
       }
-      if (lining) this.face(side, normals[i].map((n) => -n), lining, alpha);
+      if (lining) this.face(side, normals[i].map((n) => -n), lining, alpha, inward(shadeOf(i)));
     });
     this.foot = undefined;
     this.drifts = undefined;
   }
 
-  layered(bottom, top, colour, { lines, cover, cap }) {
+  layered(bottom, top, colour, { lines, cover, cap, round }) {
     const { order } = this;
-    for (const [lower, upper] of layersOf(bottom, top)) {
+    const curved = round ? cornerNormals(bottom.map((p, i) => unit(cross(minus(bottom[(i + 1) % bottom.length], p), minus(top[i], p))))) : undefined;
+    const curveAt = (edge, z) => {
+      const after = (edge + 1) % bottom.length;
+      const along = (z - bottom[edge][2]) / (bottom[after][2] - bottom[edge][2]);
+      return unit(curved[edge].map((n, k) => n + (curved[after][k] - n) * along));
+    };
+    for (const [lower, upper, edges, low, high] of layersOf(bottom, top)) {
       this.order = order;
-      this.solid(lower, upper, colour, { lines: false, sides: [cover, colour, cover, colour] });
+      const shading = curved && ((side) => (side % 2 ? [low, low, high, high].map((z) => curveAt(edges[side === 1 ? 1 : 0], z)) : undefined));
+      this.solid(lower, upper, colour, { lines: false, sides: [cover, colour, cover, colour], shading });
       if (!lines) continue;
       this.drifts = slanted(lower, upper);
       upper.forEach((p, i) => this.cutline(p, upper[(i + 1) % 4], lower[0][2]));

@@ -178,7 +178,7 @@ function modelParts(model, scale, narrowing = 1) {
     const place = (level) => ([u, v]) => (upright ? [u, level, v] : [u, v, level]);
     const alpha = part.hidden ? 0 : part.alpha ?? (part.material === "glass" ? 0.3 : 1);
     const around = part.box && alpha === 1 && taper === 1 && !part.lean ? boxAround(at, part.box) : undefined;
-    parts.push({ prints, texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, moves: part.moves, back: Boolean(upright) && !part.plain });
+    parts.push({ prints, texture: part.texture, row: part.row, grain: part.grain, lining: part.lining, mirror: part.mirror, bottom: flat.map(place(from)), top: far.map(place(to)), alpha, around, color: part.color, concave: part.concave, hidden: part.hidden, plain: part.plain, glow: part.glow, moves: part.moves, round: part.cylinder !== undefined || part.disc !== undefined, back: Boolean(upright) && !part.plain });
   };
   model.parts.forEach((part) => add(part, [0, 0, 0]));
   return parts;
@@ -1092,7 +1092,7 @@ function pieceOf(piece, states, { symbols, lamps, doors, flues, prints }) {
       const top = part.top.map(place).map(([x, y, z]) => [x + leanX, y + leanY, z]);
       const dressed = lamp >= 0 && (whole || part.glow) ? shine(base) : stamp !== undefined && !signals ? stamped(base, stamp) : textured(base, signals ? "bright" : texture, GRAINED.has(texture) ? grainOf(bottom, top, part.grain, piece.angle) : part.row);
       own.limb = piece.hanging ? HANGING : piece.shadow === false ? SHADOWLESS : part.moves || !model.parts.some(({ moves }) => moves) ? grip : 0;
-      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain && !buried, sides: part.sides ?? (part.plain || buried ? part.bottom.map(() => null) : undefined), open: part.open || piece.flue, concave: part.concave, back: part.back, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
+      own.solid(bottom, top, dressed, { foot: piece.hanging ? 0 : undefined, alpha: part.alpha, lines: !part.hidden && !part.plain && !buried, sides: part.sides ?? (part.plain || buried ? part.bottom.map(() => null) : undefined), open: part.open || piece.flue, concave: part.concave, back: part.back, round: part.round, lining: part.lining ? dressed : lamp >= 0 && lining ? shine(lining) : lining });
       if (piece.flue) {
         const { order } = own;
         own.foot = lift;
