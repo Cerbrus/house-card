@@ -291,7 +291,8 @@
         "slate",
         "ash",
         "doormat",
-        "wide-tiles"
+        "wide-tiles",
+        "digit"
       ]
     }
   }

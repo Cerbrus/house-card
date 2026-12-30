@@ -5,6 +5,7 @@ What changed for the person who looks at the map, newest first. A release takes 
 ## 0.1.8
 
 - Six new textures in 3D: `stone`, `quartz`, `slate`, `ash` (black wood), `doormat` and `wide-tiles` (wall tiles in rows of 30 cm).
+- A clock in a model can show the time: parts with the texture `digit` are its segments. It follows the time slider, and the map redraws at every full minute.
 
 ## 0.1.7
 

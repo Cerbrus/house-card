@@ -49,7 +49,8 @@ const NARROW = 600;
 const SLICE_ROOM = 46;
 const ATTIC_CUT = 64;
 const STOREY_CUT = 24;
-const TICK_MS = 60000;
+const MINUTE_MS = 60000;
+const SEGMENTS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"].map((lit) => [...lit].reduce((sum, name) => sum + (1 << "abcdefg".indexOf(name)), 0));
 const ROOM_MARGIN = 30;
 const STYLES: SpaceStyle[] = ["solid", "normal", "line-art", "wireframe"];
 const HOUR: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
@@ -578,10 +579,11 @@ export class SpaceView {
     this.cube.draw(this.axes());
     const { light } = this;
     if (light) this.showTime(light.sun);
+    view.look.clock.value = [this.moment.getHours(), this.moment.getMinutes()].flatMap((part) => [SEGMENTS[Math.floor(part / 10)], SEGMENTS[part % 10]]);
     view.sightings.clear();
     if (view.draw({ style: this.style, paper, ink, light })) this.schedule();
     clearTimeout(this.ticking);
-    if (light && !this.preview) this.ticking = setTimeout(() => this.el.isConnected && this.schedule(), TICK_MS);
+    if (!this.preview) this.ticking = setTimeout(() => this.el.isConnected && this.schedule(), MINUTE_MS - (Date.now() % MINUTE_MS));
     this.busy.toggleAttribute("done", !view.stalling);
     this.onDraw();
   }
