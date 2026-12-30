@@ -5,6 +5,7 @@ const RAD = Math.PI / 180;
 const ROUND = 28;
 const THIN = 6;
 const RAISED = 8;
+const THINNEST_RAISED = 3;
 const PART_OF_BODY = 0.7;
 const SYMBOL_SIZE = 100;
 
@@ -57,10 +58,10 @@ function footprints(model: Model): Footprint[] {
   return found;
 }
 
-const isThin = (points: Point[]) => {
+const isThin = (points: Point[], thinnest = THIN) => {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
-  return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < THIN;
+  return Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < thinnest;
 };
 
 const spreadOf = (points: Point[]) => {
@@ -114,7 +115,7 @@ export function outlinesOf(piece: Furniture, model: Model): Outline[] {
   const place = placer(piece, model.size.width, model.size.depth);
   const { width, depth } = model.size;
   const body = isRound(model) ? circle(width / 2, depth / 2, width / 2, depth / 2) : rectangle(0, 0, width, depth);
-  const flat = footprints(model).filter(({ flat, points }) => flat && !isThin(points));
+  const flat = footprints(model).filter(({ flat, points }) => flat && !isThin(points, THINNEST_RAISED));
   const [largest] = flat.map(({ points, top }) => ({ spread: spreadOf(points), top })).sort((a, b) => b.spread - a.spread || b.top - a.top);
   const seen = new Set<string>();
   const raised = flat.filter(({ points, top }) => {

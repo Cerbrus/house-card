@@ -48,6 +48,7 @@ const ACTIVE_BY_DOMAIN: Record<string, Set<string>> = {
 const ACTIVE_TONE = "var(--state-light-active-color, var(--state-active-color, #fdd835))";
 const PHONE = "(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px)";
 const PHONE_FACTOR = 2;
+const BADGE_GAP = 2;
 
 export const DEVICES_STYLE = `
 .devices { position: absolute; inset: 0; pointer-events: none; overflow: hidden; --u: 1; }
@@ -247,10 +248,29 @@ export class DeviceLayer {
     }
     const halves = shown.map(({ marker }) => marker.el.offsetWidth / 2);
     const plain = shown.map(({ spot }) => spot);
+    const touching = (a: number, b: number) => Math.hypot(plain[a]![0] - plain[b]![0], plain[a]![1] - plain[b]![1]) < halves[a]! + halves[b]!;
+    const group = shown.map((_, at) => at);
+    const rootOf = (at: number): number => (group[at] === at ? at : rootOf(group[at]!));
+    if (lift) {
+      shown.forEach((_, a) => shown.forEach((__, b) => {
+        if (a < b && touching(a, b)) group[rootOf(b)] = rootOf(a);
+      }));
+    }
+    const piles = new Map<number, number[]>();
+    shown.forEach((_, at) => piles.set(rootOf(at), [...(piles.get(rootOf(at)) ?? []), at]));
+    for (const pile of piles.values()) {
+      if (pile.length < 2 || !lift) continue;
+      const raised = pile.map((at) => ({ at, up: lift(shown[at]!.marker.at, shown[at]!.marker.floor) })).sort((a, b) => a.up - b.up);
+      let below: { top: number; half: number } | undefined;
+      for (const { at, up } of raised) {
+        const wanted = plain[at]![1] - (up - raised[0]!.up);
+        const top = below ? Math.min(wanted, below.top - below.half - halves[at]! - BADGE_GAP) : wanted;
+        shown[at]!.spot = [plain[at]![0], top];
+        below = { top, half: halves[at]! };
+      }
+    }
     shown.forEach((one, at) => {
-      const crowded = lift !== undefined && plain.some((other, with_) => with_ !== at && Math.hypot(other[0] - plain[at]![0], other[1] - plain[at]![1]) < halves[at]! + halves[with_]!);
-      if (crowded) one.spot = [plain[at]![0], plain[at]![1] - lift(one.marker.at, one.marker.floor)];
-      one.marker.el.toggleAttribute("lifted", crowded);
+      one.marker.el.toggleAttribute("lifted", one.spot[1] !== plain[at]![1]);
       one.marker.el.style.translate = `${one.spot[0].toFixed(1)}px ${one.spot[1].toFixed(1)}px`;
       taken.push([one.spot[0] - halves[at]!, one.spot[1] - halves[at]!, one.spot[0] + halves[at]!, one.spot[1] + halves[at]!]);
     });

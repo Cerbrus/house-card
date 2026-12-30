@@ -91,6 +91,8 @@ describe("furniture", () => {
     const outlines = outlinesOf(piece({ w: 200, h: 90 }), plain);
     expect(outlines.map(({ filled }) => filled)).toEqual([true, false, false, false, false, false]);
     expect(outlinesOf(piece(), table)).toHaveLength(1);
+    const chair: Model = { size: { width: 45, depth: 45, height: 90 }, parts: [{ box: [45, 45, 4], position: [0, 0, 43] }, { box: [45, 4.2, 45], position: [0, 0, 45] }, { box: [45, 2, 45], position: [0, 40, 45] }] };
+    expect(outlinesOf(piece({ w: 45, h: 45 }), chair)).toHaveLength(2);
   });
 
   it("gives the steps of stairs from the lowest to the highest", () => {
