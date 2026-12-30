@@ -4,6 +4,7 @@ import { type Point, centroid, inside } from "../plan/geometry.ts";
 import type { States } from "../plan/scene.ts";
 import { ViewCube, towards } from "../render/cube.ts";
 import { buildHouse, middleOf, prepare, running, storeysOf, useModels, wholeOf } from "../render/house.ts";
+import { useMaterials } from "../render/section.ts";
 import { sunAt } from "../render/sun.ts";
 import { View } from "../render/view.ts";
 import { type RendererConfig, rendererConfig } from "./legacy.ts";
@@ -138,6 +139,7 @@ export class SpaceView {
     this.changed = changed;
     this.config = rendererConfig(loaded);
     useModels(loaded.models);
+    useMaterials(loaded.house.materials);
     this.current = this.config.floors.find(({ id }) => id === floor) ?? this.config.floors[0]!;
     this.style = STYLES.find((style) => style === localStorage.getItem(this.keyOf("style"))) ?? START_STYLE;
     this.lower = localStorage.getItem(this.keyOf("walls")) !== "off";

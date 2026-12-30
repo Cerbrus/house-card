@@ -50,6 +50,16 @@ describe("convert", () => {
     expect(devices.badges[1]).toEqual({ id: "i2", x: 50, y: 50, elevation: { from: 100 }, icon: "mdi:hub", name: "Hub", size: 34, showState: false, labelSize: 12 });
   });
 
+  it("adds extra keys to the house, such as the materials the old renderer had in its code", () => {
+    const extra = { name: "Old house", materials: { studs: { from: 4, second: 24, every: 33.3 }, pipeStuds: [0, 21, 49] } };
+    const { files } = convert(old("config.json"), old("models.json"), {}, extra);
+    expect((files["house.json"] as any).materials).toEqual(extra.materials);
+    const source = written(files);
+    expect(source.problems).toEqual([]);
+    expect(differences(old("config.json"), old("models.json"), source, extra)).toEqual([]);
+    expect(differences(old("config.json"), old("models.json"), source)).toHaveLength(1);
+  });
+
   it("carries a 2D symbol only when it is more than a rectangle", () => {
     const { files } = convert(old("config.json"), old("models.json"));
     expect((files["models/lamp.json"] as any).symbol).toEqual([{ circle: [15, 15, 14], role: "body" }]);

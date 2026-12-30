@@ -35,6 +35,8 @@ Actions are `tap_action`, `hold_action` and `double_tap_action` as on Home Assis
 
 Every file has `format: 1`. The card refuses a higher number and says to update the card.
 
+`materials` in the house says what its walls are made of, where the standard sizes do not fit: `studs` (`from`, `second`, `every`: where the metal studs of a stud wall stand, in cm), `pipeStuds` (the places of the studs in a wall with pipes, from its end), and the sizes of a `stud`, of the `blocks` and of the `flue`. Without it the card uses standard sizes.
+
 The schemas are the exact description: every key, its type, and which keys are required. An unknown key is a mistake, so a typing error never passes silently. What the keys of walls, openings, furniture and model parts mean is described with the renderer they come from, in `docs/house-map.md` of the HomeAssistant repo, until that renderer moves here in step 4 of the [plan](plan.md).
 
 ## The source folder
@@ -87,5 +89,6 @@ Once, for the map that Easy Floorplan and the old renderer showed. `config.json`
 - Keys that only the old card read are dropped, and the report counts them: the card's own options, `showShutterIcon`, and of markers `kind`, `labelPosition`, `disableLabelColor` and the switch of `hideStateMatch`.
 - A model gets a `symbol` only when the old symbol was more than a rectangle. A type that only the old card knew keeps its 3D shape and loses its 2D symbol.
 - A key the converter does not know is passed on untouched, so the build refuses it and names it.
+- `--extra <file>` adds the keys of that JSON file to `house.json`, for what the old map kept in its code instead of its data: a `name`, and the `materials`.
 
 After writing, the converter reads the new folder back and compares it with the old map, element by element: every value of the old map must be there, at the same place and in the same order, and nothing may be added. Numbers are never rounded. The converter can be run again at any time, into a new folder. It ends with an error when a value differs or the build would refuse the folder.

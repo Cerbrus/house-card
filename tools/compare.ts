@@ -29,9 +29,7 @@ mkdirSync(out, { recursive: true });
 
 const stage = await open({ house, width: size[0] + 300, height: size[1] + 100 });
 await stage.page.evaluate(([states, place, cardSize]) => Object.assign(window, { hass: { states, config: place }, cardSize }), [states, place, size] as const);
-await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" });
-await stage.settle();
-await stage.page.locator("house-card button", { hasText: "3D" }).click();
+await stage.show({ type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json", view: "3d" });
 await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 120000 });
 
 const rows: string[] = [];

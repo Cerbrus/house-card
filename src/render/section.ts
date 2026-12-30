@@ -14,13 +14,22 @@ const LEAF = 10;
 const NARROW = 0.375;
 const THINNEST = 7;
 const BOARD = 1.25;
-const STUD = { web: 0.9, flange: 5, thick: 0.5, lip: 1.2 };
-const LONG_WALL = { from: 4, second: 24, every: 33.3 };
-const SHOWER_WALL = [0, 21, 49, 78, 108];
-const BLOCKS = { depth: 12, every: 62.5, joint: 0.6 };
+const STANDARD = { stud: { web: 0.9, flange: 5, thick: 0.5, lip: 1.2 }, studs: { from: 30, second: 60, every: 60 }, pipeStuds: [0, 30, 60, 90, 120], blocks: { depth: 12, every: 62.5, joint: 0.6 }, flue: { shell: 10, party: 5 } };
+let STUD = STANDARD.stud;
+let LONG_WALL = STANDARD.studs;
+let SHOWER_WALL = STANDARD.pipeStuds;
+let BLOCKS = STANDARD.blocks;
+let FLUE = STANDARD.flue;
+
+export const useMaterials = (materials = {}) => {
+  STUD = { ...STANDARD.stud, ...materials.stud };
+  LONG_WALL = { ...STANDARD.studs, ...materials.studs };
+  SHOWER_WALL = materials.pipeStuds ?? STANDARD.pipeStuds;
+  BLOCKS = { ...STANDARD.blocks, ...materials.blocks };
+  FLUE = { ...STANDARD.flue, ...materials.flue };
+};
 export const PIPE_BAY = 4.5;
 const DEEP = 400;
-const FLUE = { shell: 10, party: 5 };
 const CELL = 40;
 
 const placed = (name, colour, turned, low, { far = false, size = 0 } = {}) => {

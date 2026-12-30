@@ -9,6 +9,7 @@ export function rendererConfig({ house, devices }: Loaded) {
     wallHeight: house.wallHeight,
     wallOpacity: house.wallOpacity ?? DEFAULT_WALL_OPACITY,
     rotation: house.rotation ?? 0,
+    materials: house.materials,
     lighting: house.lighting && { ...house.lighting, clouds: devices?.lighting?.clouds },
     floors: house.floors.map((floor) => {
       const bound = devices?.floors?.[floor.id];

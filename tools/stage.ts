@@ -132,7 +132,8 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
     await settle();
   };
   const press = async (name: string) => {
-    await page.locator("house-card button", { hasText: name }).or(page.locator(`house-card button[aria-label="${name}"]`)).filter({ visible: true }).first().click();
+    const exactly = new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`);
+    await page.locator("house-card button:not(.badge)", { hasText: exactly }).or(page.locator(`house-card button[aria-label="${name}"]:not(.badge)`)).filter({ visible: true }).first().click();
     await settle();
   };
   const calls = () => page.evaluate(() => (window as unknown as { calls?: string[] }).calls?.splice(0).join(", ") || "nothing");

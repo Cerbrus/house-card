@@ -46,7 +46,7 @@ const movedFrom = (list: ListName, element: Json): readonly string[] => (list ==
 
 const plainRectangle = (parts: unknown) => Array.isArray(parts) && parts.length === 1 && isObject(parts[0]) && Array.isArray(parts[0].rect);
 
-export function convert(config: unknown, oldModels: unknown, themes: Record<string, string> = {}): Conversion {
+export function convert(config: unknown, oldModels: unknown, themes: Record<string, string> = {}, extra: Json = {}): Conversion {
   const card = cardOf(config);
   const files: Record<string, unknown> = {};
   const counts = new Map<string, number>();
@@ -61,6 +61,7 @@ export function convert(config: unknown, oldModels: unknown, themes: Record<stri
     ...without(card, [...CARD_DROPPED, "floors", "symbols", "lighting", "defaultFloor"]),
     ...(lighting.front !== undefined && { lighting: without(lighting, ["clouds"]) }),
     ...(card.defaultFloor !== undefined && { floor: card.defaultFloor }),
+    ...extra,
     floors: floors.map(({ id }) => id),
   };
   if (lighting.clouds !== undefined) files["devices.json"] = { format: 1, lighting: { clouds: lighting.clouds } };
@@ -136,7 +137,7 @@ function difference(was: unknown, now: unknown): string | undefined {
   return [lost.length && `lost ${some(lost)}`, left.length && `gained ${some(left)}`].filter(Boolean).join("; ");
 }
 
-export function differences(config: unknown, oldModels: unknown, { house, models, devices }: Source): string[] {
+export function differences(config: unknown, oldModels: unknown, { house, models, devices }: Source, extra: Json = {}): string[] {
   const card = cardOf(config);
   const found: string[] = [];
   const compare = (what: string, was: unknown, now: unknown) => {
@@ -145,7 +146,7 @@ export function differences(config: unknown, oldModels: unknown, { house, models
   };
   const { defaultFloor, ...top } = without(card, [...CARD_DROPPED, "floors", "symbols"]);
   const general = without(devices as unknown as Json, ["format", "floors"]);
-  const kept = without(house as unknown as Json, ["format", "floors", "models"]);
+  const kept = without(house as unknown as Json, ["format", "floors", "models", ...Object.keys(extra)]);
   compare("the house", { ...top, ...(defaultFloor !== undefined && { floor: defaultFloor }) }, { ...kept, ...general, lighting: { ...(kept.lighting as Json), ...(general.lighting as Json) } });
   if (order(listOf(card.floors)) !== order(house.floors as unknown as Json[])) found.push("the house: the floors are in another order");
 

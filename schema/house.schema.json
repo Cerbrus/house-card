@@ -62,6 +62,79 @@
         "$ref": "#/$defs/floor"
       },
       "minItems": 1
+    },
+    "materials": {
+      "title": "Materials",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stud": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "web": {
+              "type": "number"
+            },
+            "flange": {
+              "type": "number"
+            },
+            "thick": {
+              "type": "number"
+            },
+            "lip": {
+              "type": "number"
+            }
+          }
+        },
+        "studs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "number"
+            },
+            "second": {
+              "type": "number"
+            },
+            "every": {
+              "type": "number"
+            }
+          }
+        },
+        "pipeStuds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "blocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "depth": {
+              "type": "number"
+            },
+            "every": {
+              "type": "number"
+            },
+            "joint": {
+              "type": "number"
+            }
+          }
+        },
+        "flue": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shell": {
+              "type": "number"
+            },
+            "party": {
+              "type": "number"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
