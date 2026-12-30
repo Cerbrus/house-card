@@ -80,6 +80,7 @@ for (const { name, config, files, init } of CASES) {
     await stage.page.keyboard.press("Enter");
     await acted("Enter on the floor lamp, reached with the keyboard");
     lines.push(`controls in Solid: walls ${await shown(".orbit-walls")}, lighting ${await shown(".orbit-light")}, time ${await shown(".orbit-time .chip")}, doors ${await shown(".orbit-doors")}, cube ${await shown(".view-cube")}`);
+    lines.push(`text of the controls can be selected: ${await stage.page.locator("house-card .orbit-slice .mark").first().evaluate((mark) => getComputedStyle(mark).userSelect)}`);
     await stage.press("Roof");
     await stage.press("Outline");
     await note("Roof and Outline");

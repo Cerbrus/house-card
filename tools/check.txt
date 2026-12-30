@@ -26,6 +26,7 @@ Reset view: {"state":"ready","view":"2d","floor":"ground","style":"outline","roo
 tap on the router badge in 3D: info binary_sensor.example_router
 Enter on the floor lamp, reached with the keyboard: call homeassistant.toggle {"entity_id":"light.example_corner"}
 controls in Solid: walls 1, lighting 1, time 1, doors 1, cube 1
+text of the controls can be selected: none
 Roof and Outline: {"state":"ready","view":"3d","floor":"whole","style":"line-art","ready":true,"camera":[0,35,1,430,330,275],"slider":"0% hidden, Whole house","lower":true,"lighting":true,"doors":[],"room":null,"badges":[],"stops":[]}
 controls in Outline: walls 0, lighting 0, time 0, doors 1
 First keeps the angle: {"state":"ready","view":"3d","floor":"first","style":"line-art","ready":true,"camera":[0,35,1,430,330,307],"slider":"38% hidden, First floor","lower":true,"lighting":true,"doors":[],"room":null,"badges":[],"stops":[]}

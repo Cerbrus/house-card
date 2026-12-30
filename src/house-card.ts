@@ -25,7 +25,7 @@ p, li { font: 14px/1.5 sans-serif; margin: 0; }
 ul { margin: 0; padding-left: 20px; }
 .failed h2 { color: var(--error-color, #db4437); }
 .failed li { overflow-wrap: anywhere; }
-.tools { position: absolute; inset: 8px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.tools { position: absolute; inset: 8px; pointer-events: none; user-select: none; -webkit-user-select: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .tools button { pointer-events: auto; cursor: pointer; touch-action: manipulation; color: inherit; font: 500 var(--name) sans-serif; }
 .tools button:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
 .segments { display: flex; flex-wrap: wrap; gap: 8px; }

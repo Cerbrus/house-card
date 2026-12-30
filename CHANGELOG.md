@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.9
+
+- Dragging the floor slider no longer selects the names of the floors.
+
 ## 0.1.8
 
 - Six new textures in 3D: `stone`, `quartz`, `slate`, `ash` (black wood), `doormat` and `wide-tiles` (wall tiles in rows of 30 cm).
