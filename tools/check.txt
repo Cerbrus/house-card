@@ -60,6 +60,10 @@ The house cannot be shown
 /nowhere/house.json: cannot be read (answered 404)
 errors: none
 
+## no-roof
+3D needs a floor with "whole": true and a "roof" in the house; 2D is shown
+errors: House card: 3D is switched off, 2D is shown.
+
 ## mistakes
 The house cannot be shown
 /mistakes/house.json: the file misses "wallHeight"

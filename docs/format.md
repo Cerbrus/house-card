@@ -67,6 +67,8 @@ A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` c
 - The card holds at most 16 images, each scaled to at most 1024 px. An SVG is drawn once, at 1024 px; use shapes with their own colours in it, no fonts and no other files. An image that is missing or broken leaves its parts in their own colour, and the card says so in a notice.
 - A source folder keeps the images in `images/`; the build copies the ones that are used next to the three files.
 
+3D needs one floor with `whole: true` and a `roof`: the view of the whole house. A house without it is shown in 2D only, and the card says so in a notice.
+
 A model may have a `name`, a readable name next to its key, such as the product it is. The card does not show it yet.
 
 `materials` in the house says what its walls are made of, where the standard sizes do not fit: `studs` (`from`, `second`, `every`: where the metal studs of a stud wall stand, in cm), `pipeStuds` (the places of the studs in a wall with pipes, from its end), and the sizes of a `stud`, of the `blocks` and of the `flue`. Without it the card uses standard sizes.

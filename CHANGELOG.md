@@ -8,6 +8,7 @@ What changed for the person who looks at the map, newest first. A release takes 
 - A part can carry images (`prints`): flat, as on the front of a box, or around an axis, as a band around a vase. PNG, WebP and SVG.
 - A model can have a readable `name`.
 - An image that cannot be read leaves the part in its own colour and shows a notice on the card.
+- A house without a whole-house floor and roof opens in 2D with a notice, instead of failing in 3D.
 
 ## 0.1.13
 

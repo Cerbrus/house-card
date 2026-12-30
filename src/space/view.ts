@@ -92,6 +92,12 @@ export const SPACE_STYLE = `
 .space[dragging] { cursor: grabbing; }
 .space canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }`;
 
+export class Roofless extends Error {
+  constructor() {
+    super('3D needs a floor with "whole": true and a "roof" in the house; 2D is shown');
+  }
+}
+
 export class SpaceView {
   readonly el = Object.assign(document.createElement("div"), { className: "space", tabIndex: 0 });
   readonly tools = Object.assign(document.createElement("div"), { className: "orbit-tools", innerHTML: TOOLS });
@@ -139,6 +145,7 @@ export class SpaceView {
 
   constructor(loaded: Loaded, floor: string | undefined, changed: () => void) {
     this.changed = changed;
+    if (!loaded.house.floors.some(({ whole, roof }) => whole && roof)) throw new Roofless();
     this.config = rendererConfig(loaded);
     useModels(loaded.models);
     useMaterials(loaded.house.materials);

@@ -5,7 +5,7 @@ import { PLAN_STYLE, PlanView } from "./plan/view.ts";
 import { type Hass, controlOf } from "./devices/actions.ts";
 import { DEVICES_STYLE, DeviceLayer } from "./devices/layer.ts";
 import { TOOLS_STYLE } from "./space/style.ts";
-import { SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
+import { Roofless, SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
 
@@ -222,12 +222,14 @@ class HouseCard extends HTMLElement {
       this.view?.disconnect();
       const refresh = () => this.refresh();
       let view: PlanView | SpaceView;
+      let reason: string | undefined;
       if (mode === "3d") {
         try {
           view = new SpaceView(loaded, floor, refresh);
         } catch (error) {
           console.warn(`House card: 3D is switched off, 2D is shown. ${error instanceof Error ? (error.stack ?? error.message) : error}`);
           this.flatOnly = true;
+          if (error instanceof Roofless) reason = error.message;
           view = new PlanView(loaded, floor, refresh);
         }
       } else view = new PlanView(loaded, floor, refresh);
@@ -236,7 +238,7 @@ class HouseCard extends HTMLElement {
       else view.setStates(states());
       holder.replaceChildren(view.el);
       view.resolve = resolve;
-      notice.replaceChildren();
+      notice.replaceChildren(...(reason === undefined ? [] : [make("p", { textContent: reason })]));
       if (view instanceof SpaceView) {
         view.onNotice = (lines) => notice.replaceChildren(...lines.map((line) => make("p", { textContent: line })));
         view.onFail = (reason) => {

@@ -188,6 +188,11 @@ export const CASES: { name: string; config: object; files?: Record<string, unkno
   { name: "no-webgl", config: { type: "custom:house-card", house: "/house/house.json", devices: "/house/devices.json" }, init: NO_WEBGL },
   { name: "no-house", config: { type: "custom:house-card", house: "/nowhere/house.json" } },
   {
+    name: "no-roof",
+    config: { type: "custom:house-card", house: "/roofless/house.json" },
+    files: { "/roofless/house.json": { format: 1, width: 400, height: 300, wallHeight: 250, floors: [{ id: "ground", name: "Ground floor", walls: [{ id: "front", x1: 0, y1: 0, x2: 400, y2: 0, thickness: 30 }] }] } },
+  },
+  {
     name: "mistakes",
     config: { type: "custom:house-card", house: "/mistakes/house.json" },
     files: {
