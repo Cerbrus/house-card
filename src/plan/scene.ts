@@ -61,6 +61,8 @@ const ARROW_HEAD = { long: 16, wide: 7 };
 const SMOOTHINGS = 6;
 const ROUNDINGS = 3;
 const SLATS = 2;
+const SAME_LINE = 2;
+const SHUTTER_GAP = 15;
 const REACHES = 0.75;
 const ARC_STEPS = 12;
 const RAD = Math.PI / 180;
@@ -90,12 +92,36 @@ function curved(points: Point[]): Point[] {
 
 const storeysOf = (floors: Floor[]) => floors.filter(({ whole }) => !whole);
 
-function shutterOf(ends: [Point, Point], normal: Point, across: number, closed: number): Shutter {
-  const shift = ([x, y]: Point): Point => [x + normal[0] * across, y + normal[1] * across];
-  const [from, to] = [shift(ends[0]), shift(ends[1])];
-  const count = SLATS;
-  const slats = Array.from({ length: count }, (_, at): [Point, Point] => {
-    const share = (at + 1) / (count + 1);
+interface Curtain {
+  entity: string;
+  from: Point;
+  to: Point;
+  closed: number;
+}
+
+function joined(curtains: Curtain[]): Curtain[] {
+  const merged: Curtain[] = [];
+  for (const curtain of curtains) {
+    const [dx, dy] = [curtain.to[0] - curtain.from[0], curtain.to[1] - curtain.from[1]];
+    const long = Math.hypot(dx, dy) || 1;
+    const along = ([x, y]: Point) => ((x - curtain.from[0]) * dx + (y - curtain.from[1]) * dy) / long;
+    const beside = ([x, y]: Point) => Math.abs((x - curtain.from[0]) * dy - (y - curtain.from[1]) * dx) / long;
+    const neighbour = merged.find((other) => other.entity === curtain.entity && beside(other.from) < SAME_LINE && beside(other.to) < SAME_LINE && Math.min(along(other.from), along(other.to)) <= long + SHUTTER_GAP && Math.max(along(other.from), along(other.to)) >= -SHUTTER_GAP);
+    if (!neighbour) {
+      merged.push({ ...curtain });
+      continue;
+    }
+    const ends = [neighbour.from, neighbour.to, curtain.from, curtain.to].sort((p, q) => along(p) - along(q));
+    Object.assign(neighbour, { from: ends[0]!, to: ends[3]! });
+  }
+  return merged;
+}
+
+function shutterOf({ from, to, closed }: Curtain): Shutter {
+  const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  const normal: Point = [-(to[1] - from[1]) / long, (to[0] - from[0]) / long];
+  const slats = Array.from({ length: SLATS }, (_, at): [Point, Point] => {
+    const share = (at + 1) / (SLATS + 1);
     const [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
     return [[x - normal[0] * 3, y - normal[1] * 3], [x + normal[0] * 3, y + normal[1] * 3]];
   });
@@ -164,7 +190,7 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
   const cuts = (floor.walls ?? []).map((wall) => cutsOf(wall, floor.openings ?? []));
   const leaves: [Point, Point][] = [];
   const panes: [Point, Point][] = [];
-  const shutters: Shutter[] = [];
+  const curtains: Curtain[] = [];
   const arcs: Point[][] = [];
   const swung: Plan["swung"] = [];
   const doors: string[] = [];
@@ -183,7 +209,9 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
           const position = state.attributes.current_position;
           const closed = typeof position === "number" ? 1 - position / 100 : state.state === "closed" ? 1 : 0;
           const turn = (opening.angle ?? 0) * RAD;
-          shutters.push(shutterOf(ends, [-Math.sin(turn), Math.cos(turn)], opening.shutterOffset ?? 0, Math.min(1, Math.max(0, closed))));
+          const across = opening.shutterOffset ?? 0;
+          const shift = ([x, y]: Point): Point => [x - Math.sin(turn) * across, y + Math.cos(turn) * across];
+          curtains.push({ entity: entity!, from: shift(ends[0]), to: shift(ends[1]), closed: Math.min(1, Math.max(0, closed)) });
         }
       } else if (opening.type === "door" && opening.swing) {
         doors.push(opening.id);
@@ -212,5 +240,5 @@ export function planOf({ house, models, devices }: Loaded, floorId: string, stat
       } else if (opening.type === "door") leaves.push(ends);
     }
   }
-  return { id: floor.id, rooms, shapes, arrows, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters, openings };
+  return { id: floor.id, rooms, shapes, arrows, walls: cuts.flatMap(({ rings }) => rings), leaves, swung, arcs, doors, panes, shutters: joined(curtains).map(shutterOf), openings };
 }

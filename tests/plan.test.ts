@@ -141,6 +141,14 @@ describe("the plan of a floor", () => {
     expect(on.shutters[0]!.closed).toBe(0.75);
     expect(on.shutters[0]!.slats).toHaveLength(2);
     expect(on.shutters[0]!.line.map(([, y]) => y)).toEqual([647, 647]);
+    const row = structuredClone(example.house);
+    const [, window] = row.floors[0]!.openings!;
+    row.floors[0]!.openings!.push({ ...window!, id: "next", x: window!.x - 185 }, { ...window!, id: "apart", x: window!.x + 260 });
+    const bound = structuredClone(example.devices);
+    Object.assign(bound.floors!.ground!.openings!, { next: { shutterEntity: "cover.example_front" }, apart: { shutterEntity: "cover.example_front" } });
+    const joinedUp = planOf({ ...loaded, house: row, devices: bound }, "ground", { "cover.example_front": { state: "closed", attributes: {} } }, theme).shutters;
+    expect(joinedUp.map(({ line }) => Math.round(Math.abs(line[1][0] - line[0][0]))).sort()).toEqual([180, 365]);
+    expect(joinedUp.map(({ slats }) => slats.length)).toEqual([2, 2]);
   });
 
   it("counts heating as on by what it does", () => {
