@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.13
+
+- In 2D a label that has no room to the right or left of its badge goes below or above it, so it no longer lies under a neighbouring badge.
+
 ## 0.1.12
 
 - No change to the card. The page of the card in the Marketplace has a picture and says what the card does and how to install it.

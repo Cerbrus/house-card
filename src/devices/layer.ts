@@ -50,6 +50,8 @@ const PHONE = "(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (
 const PHONE_FACTOR = 2;
 const BADGE_GAP = 2;
 const LABEL_GAP = 6;
+const SIDES = ["right", "left", "below", "above"] as const;
+type Side = (typeof SIDES)[number];
 const EDGE = 2;
 
 export const DEVICES_STYLE = `
@@ -70,7 +72,9 @@ export const DEVICES_STYLE = `
 .badge[idle] .label { pointer-events: none; }
 .badge .label:empty { display: none; }
 .badge .label[crowded] { opacity: 0; }
-.badge .label[left] { left: auto; right: calc(100% + 1.5px + 0.33em); transform-origin: calc(100% + var(--d) / 2 + 0.33em) 50%; }
+.badge .label[data-side="left"] { left: auto; right: calc(100% + 1.5px + 0.33em); transform-origin: calc(100% + var(--d) / 2 + 0.33em) 50%; }
+.badge .label[data-side="below"] { left: 50%; top: calc(100% + 1.5px + 3px); translate: -50% 0; transform-origin: 50% calc(var(--d) / -2 - 3px); }
+.badge .label[data-side="above"] { left: 50%; top: auto; bottom: calc(100% + 1.5px + 3px); translate: -50% 0; transform-origin: 50% calc(100% + var(--d) / 2 + 3px); }
 .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .stop:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
 .room { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--primary-text-color); opacity: 0.7; text-shadow: 0 1px 2px var(--card-background-color, #fff), 0 -1px 2px var(--card-background-color, #fff); will-change: translate; }`;
@@ -280,23 +284,30 @@ export class DeviceLayer {
       taken.push([one.spot[0] - halves[at]!, one.spot[1] - halves[at]!, one.spot[0] + halves[at]!, one.spot[1] + halves[at]!]);
     });
     const named = ({ badge }: Marker) => badge.showName === true && !badge.showState && !badge.readings?.length;
-    const wide = this.el.clientWidth;
+    const [wide, high] = [this.el.clientWidth, this.el.clientHeight];
     shown.forEach((one, at) => Object.assign(one, { half: halves[at]! }));
     for (const { marker, spot, half } of (shown as { marker: Marker; spot: Point; half: number }[]).filter(({ marker }) => marker.label.textContent).sort((a, b) => Number(named(a.marker)) - Number(named(b.marker)))) {
       const [long, tall] = [marker.label.offsetWidth, marker.label.offsetHeight / 2];
       const own = taken.find((other) => other[0] === spot[0] - half && other[1] === spot[1] - half);
       const others = [...taken, ...(named(marker) ? rooms : [])].filter((other) => other !== own);
-      const right: Box = [spot[0] + half + LABEL_GAP, spot[1] - tall, spot[0] + half + LABEL_GAP + long, spot[1] + tall];
-      const left: Box = [spot[0] - half - LABEL_GAP - long, spot[1] - tall, spot[0] - half - LABEL_GAP, spot[1] + tall];
+      const boxes: Record<Side, Box> = {
+        right: [spot[0] + half + LABEL_GAP, spot[1] - tall, spot[0] + half + LABEL_GAP + long, spot[1] + tall],
+        left: [spot[0] - half - LABEL_GAP - long, spot[1] - tall, spot[0] - half - LABEL_GAP, spot[1] + tall],
+        below: [spot[0] - long / 2, spot[1] + half + LABEL_GAP / 2, spot[0] + long / 2, spot[1] + half + LABEL_GAP / 2 + 2 * tall],
+        above: [spot[0] - long / 2, spot[1] - half - LABEL_GAP / 2 - 2 * tall, spot[0] + long / 2, spot[1] - half - LABEL_GAP / 2],
+      };
       const free = (box: Box) => !others.some((other) => overlap(box, other));
-      const wasLeft = marker.label.hasAttribute("left");
-      const leftFits = mode === "2d" && left[0] >= 0 && free(left);
-      const rightFits = right[2] <= wide && free(right);
-      const cutOff = mode === "2d" && right[2] > wide && left[0] >= 0;
-      const goesLeft = wasLeft ? leftFits || (!rightFits && mode === "2d") : (!rightFits && leftFits) || cutOff;
-      marker.label.toggleAttribute("left", goesLeft);
-      marker.label.toggleAttribute("crowded", mode === "3d" && !free(right));
-      if (goesLeft ? leftFits : free(right)) taken.push(goesLeft ? left : right);
+      const within = ([x0, y0, x1, y1]: Box) => x0 >= 0 && x1 <= wide && y0 >= 0 && y1 <= high;
+      const now = (marker.label.dataset.side as Side | undefined) ?? "right";
+      const order = mode === "2d" ? [now, ...SIDES.filter((side) => side !== now)] : (["right"] as Side[]);
+      const covered = (box: Box) => others.reduce((sum, other) => sum + Math.max(0, Math.min(box[2], other[2]) - Math.max(box[0], other[0])) * Math.max(0, Math.min(box[3], other[3]) - Math.max(box[1], other[1])), 0);
+      const inside = order.filter((one) => within(boxes[one]));
+      const side = inside.find((one) => free(boxes[one])) ?? [...inside].sort((a, b) => covered(boxes[a]) - covered(boxes[b]))[0] ?? "right";
+      const fits = free(boxes[side]);
+      if (side === "right") delete marker.label.dataset.side;
+      else marker.label.dataset.side = side;
+      marker.label.toggleAttribute("crowded", mode === "3d" && !fits);
+      if (fits) taken.push(boxes[side]);
     }
   }
 
@@ -305,6 +316,6 @@ export class DeviceLayer {
   }
 
   probe() {
-    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.hasAttribute("left") ? " (label on the left)" : ""}${el.hasAttribute("lifted") ? " (lifted)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
+    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.dataset.side ? ` (label ${label.dataset.side})` : ""}${el.hasAttribute("lifted") ? " (lifted)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
   }
 }
