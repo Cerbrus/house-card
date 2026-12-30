@@ -58,8 +58,21 @@
       "h": 30,
       "height3d": 200,
       "angle": 270,
-      "color": "#e8e4da",
-      "elevation": { "from": 0 }
+      "color": "#2a2b2d",
+      "elevation": { "from": 0 },
+      "texture": "ash"
+    },
+    {
+      "id": "mat",
+      "type": "bookcase",
+      "x": 345,
+      "y": 510,
+      "w": 60,
+      "h": 40,
+      "height3d": 2,
+      "color": "#8a6f4d",
+      "elevation": { "from": 0 },
+      "texture": "doormat"
     }
   ],
   "lamps": [{ "id": "bedroom-ceiling", "at": [575, 330, 245], "color": "#fff1d6", "power": 1, "reach": 400 }]

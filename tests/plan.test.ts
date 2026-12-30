@@ -125,12 +125,12 @@ describe("the plan of a floor", () => {
     expect(steps("ground")[13]).toBe(0.08);
     expect(steps("first")[0]).toBe(0.08);
     expect(steps("first")[13]).toBe(1);
-    expect(planOf(loaded, "first", {}, theme).shapes).toHaveLength(15);
+    expect(planOf(loaded, "first", {}, theme).shapes).toHaveLength(16);
     const lower = structuredClone(example.house);
     lower.floors[0]!.furniture![0]!.height3d = 245;
-    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(15);
+    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(16);
     lower.floors[0]!.furniture![0]!.height3d = 120;
-    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(1);
+    expect(planOf({ ...loaded, house: lower }, "first", {}, theme).shapes).toHaveLength(2);
   });
 
   it("draws low furniture first, and leaves out what hangs on the outside", () => {

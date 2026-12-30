@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.1.8
+
+- Six new textures in 3D: `stone`, `quartz`, `slate`, `ash` (black wood), `doormat` and `wide-tiles` (wall tiles in rows of 30 cm).
+
 ## 0.1.7
 
 - Furniture with a wood texture is filled mostly in its own colour in 2D, so a board on grey tiles looks like wood.

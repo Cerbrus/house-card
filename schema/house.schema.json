@@ -1058,7 +1058,13 @@
         "ribbed",
         "shingles",
         "frosted",
-        "wallpaper"
+        "wallpaper",
+        "stone",
+        "quartz",
+        "slate",
+        "ash",
+        "doormat",
+        "wide-tiles"
       ]
     }
   }
