@@ -56,10 +56,14 @@ export const DEVICES_STYLE = `
 .badge:active { scale: 0.92; }
 .badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
 .badge[dim] { opacity: 0.45; }
+@keyframes badge-spin { to { rotate: 1turn; } }
+@keyframes badge-pulse { 50% { scale: 1.18; } }
+.badge[active][data-domain="fan"] ha-icon { animation: badge-spin 2s linear infinite; }
+.badge[playing] ha-icon { animation: badge-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .badge ha-icon { animation: none !important; } }
 .badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font-weight: 400; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: none; }
 .badge .label:empty { display: none; }
 .badge .label[crowded] { opacity: 0; }
-.badge .label[angled] { rotate: -32deg; }
 .stop { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; pointer-events: none; }
 .stop:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); }
 .room { --ls: 15; position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--primary-text-color); opacity: 0.7; text-shadow: 0 1px 2px var(--card-background-color, #fff), 0 -1px 2px var(--card-background-color, #fff); will-change: translate; }`;
@@ -137,6 +141,7 @@ export class DeviceLayer {
         const label = Object.assign(document.createElement("span"), { className: "label" });
         el.append(icon, value, label);
         el.dataset.id = badge.id;
+        if (badge.entity) el.dataset.domain = badge.entity.split(".")[0]!;
         const size = badge.size ?? DEFAULT_SIZE;
         el.style.setProperty("--s", String(size));
         el.style.setProperty("--is", String(iconSize(size)));
@@ -194,6 +199,8 @@ export class DeviceLayer {
       el.style.setProperty("--tone", tone.color ?? "");
       if (!tone.color) el.style.removeProperty("--tone");
       el.toggleAttribute("toned", tone.color !== undefined);
+      el.toggleAttribute("active", isActive(badge.entity, entity));
+      el.toggleAttribute("playing", badge.entity?.startsWith("media_player.") === true && entity?.state === "playing");
       el.toggleAttribute("dim", badge.entity !== undefined && (!entity || UNAVAILABLE.has(entity.state)));
       if (icon.icon !== tone.icon) icon.icon = tone.icon;
       icon.style.display = shown ? "none" : "";
@@ -248,7 +255,6 @@ export class DeviceLayer {
       const own = taken.find((other) => other[0] === spot[0] - half && other[1] === spot[1] - half);
       const free = ![...taken, ...(named(marker) ? rooms : [])].some((other) => other !== own && overlap(box, other));
       marker.label.toggleAttribute("crowded", !free && mode === "3d");
-      marker.label.toggleAttribute("angled", !free && mode === "2d");
       if (free) taken.push(box);
     }
   }
@@ -258,6 +264,6 @@ export class DeviceLayer {
   }
 
   probe() {
-    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.hasAttribute("angled") ? " (label angled)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
+    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
   }
 }

@@ -60,6 +60,9 @@ for (const { name, config, files, init } of CASES) {
     await stage.page.keyboard.press("Escape");
     await stage.settle();
     await note("living room zoomed, then Escape");
+    await stage.press("Rotate right");
+    lines.push(`room names after a quarter turn in 2D: ${await stage.page.locator("house-card .name").evaluateAll((names) => names.map((name) => `${name.textContent} ${Math.round(name.getBoundingClientRect().top)}`).join(", "))}`);
+    await stage.press("Rotate left");
     await stage.press("Outline");
     await stage.press("Zoom in");
     await note("Outline and Zoom in");

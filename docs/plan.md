@@ -52,7 +52,7 @@ All controls float over the map; the icons are Material Design Icons from Home A
 - [x] **2D, 3D** and the styles, bottom left. In 3D: **Solid** (the start), **Transparent**, **Outline**, **Wireframe**. In 2D: **Normal**, **Outline**.
 - [x] **Zoom in, Zoom out** in steps of 1.5, and **Reset view**, on the right.
 - [x] **Rotate left, Rotate right**: to the next quarter turn, in 3D.
-- [ ] The same two buttons in 2D. **Not built**: the 2D drawing follows the `rotation` of the house and cannot be turned by hand yet.
+- [x] The same two buttons in 2D: a quarter turn of the drawing; Reset view turns it back.
 - [x] **View cube**, only in 3D: turns with the house. A click on a side looks at that side, Top looks straight down, an upper edge at 45 degrees, an upper corner diagonally at 35 degrees, an upright edge at two sides at eye level. Bottom edges and corners count as the part above them. Dragging the cube turns and tilts. Left and Right are as seen from the street.
 - [x] **Slider**, only in 3D: cuts off the top of the house and picks the floor at once. It follows the pointer without stops. A label (Roof and one per floor) glides in 0.45 s to that floor's fixed height and centres it. The floor that is cut open has the lit label, shows its badges and room names, and reacts to taps. After the view was moved by hand, dragging leaves the view where it is; a label centres it again. Changing floors keeps the angle.
 - [x] **Floor names** in 2D, without Roof. From Roof, 2D opens the top floor and 3D returns to Roof.
@@ -87,8 +87,8 @@ All controls float over the map; the icons are Material Design Icons from Home A
 - [x] Room names in one size, hanging at a set height above the floor in 3D, adjustable per room.
 - [x] On a phone badges and room names are twice as large.
 - [x] Actions: `more-info`, `toggle`, `navigate`, `call-service`, on tap, hold and double tap. Double tap is not configured anywhere today.
-- [ ] Two badges pulse on the test page of today, none was seen doing so on the live map. **Not built**; the rule of the old card was not looked up. Ask at the trial whether anything is missed.
-- [x] In 2D badges and labels overlap in crowded corners. **Changes**: as many labels as possible stay readable, by turning crowded ones to an angle; variants are shown in step 6.
+- [x] The icon of a fan spins while it runs, and the icon of a media player pulses while it plays, unless the system asks for less motion. The exact rule of the old card was not looked up.
+- [x] In 2D badges and labels overlap in crowded corners. **Changes**, an idea of the owner: a badge shifts up on the screen by three tenths of its height above the floor, so devices above each other fan out. Labels stay level and may overlap, as in the old card; turning crowded labels to an angle was tried first and dropped.
 
 ### What the house shows
 

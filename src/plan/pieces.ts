@@ -4,6 +4,8 @@ import { type Point, centroid, inside } from "./geometry.ts";
 const RAD = Math.PI / 180;
 const ROUND = 28;
 const THIN = 6;
+const RAISED = 8;
+const PART_OF_BODY = 0.7;
 const SYMBOL_SIZE = 100;
 
 export interface Outline {
@@ -112,7 +114,16 @@ export function outlinesOf(piece: Furniture, model: Model): Outline[] {
   const place = placer(piece, model.size.width, model.size.depth);
   const { width, depth } = model.size;
   const body = isRound(model) ? circle(width / 2, depth / 2, width / 2, depth / 2) : rectangle(0, 0, width, depth);
-  return [{ points: body.map(place), closed: true, filled: true }];
+  const flat = footprints(model).filter(({ flat, points }) => flat && !isThin(points));
+  const [largest] = flat.map(({ points, top }) => ({ spread: spreadOf(points), top })).sort((a, b) => b.spread - a.spread || b.top - a.top);
+  const seen = new Set<string>();
+  const raised = flat.filter(({ points, top }) => {
+    const key = JSON.stringify(points.map(([x, y]) => [Math.round(x), Math.round(y)]));
+    if (!largest || top < largest.top + RAISED || spreadOf(points) > width * depth * PART_OF_BODY || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return [{ points: body.map(place), closed: true, filled: true }, ...raised.map(({ points }) => ({ points: points.map(place), closed: true, filled: false }))];
 }
 
 export function stepsOf(piece: Furniture, model: Model): { points: Point[]; color?: string }[] {

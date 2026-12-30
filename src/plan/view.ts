@@ -54,6 +54,7 @@ export class PlanView {
   resolve: (pick: { kind: "furniture" | "opening"; ref: { id: string } }, floor: string) => Control | undefined = () => undefined;
   onDraw: () => void = () => {};
   doors: Set<string>;
+  private turns = 0;
   private waiting: ReturnType<typeof setTimeout> | undefined;
   private canvas = document.createElement("canvas");
   private names = Object.assign(document.createElement("div"), { className: "names" });
@@ -102,8 +103,22 @@ export class PlanView {
     return this.fit;
   }
 
+  get scale() {
+    return this.fit * this.camera.zoom;
+  }
+
+  rotate(step: number) {
+    this.turns = (this.turns + step + 4) % 4;
+    this.halt();
+    this.room = undefined;
+    this.before = undefined;
+    this.camera = this.home();
+    this.schedule();
+    this.changed();
+  }
+
   private get quarter() {
-    return ((Math.round((this.loaded.house.rotation ?? 0) / 90) % 4) + 4) % 4;
+    return ((((Math.round((this.loaded.house.rotation ?? 0) / 90) + this.turns) % 4) + 4) % 4);
   }
 
   private get extent(): Point {
@@ -202,6 +217,7 @@ export class PlanView {
   reset() {
     this.room = undefined;
     this.before = undefined;
+    this.turns = 0;
     if (this.doors.size) this.openDoors([]);
     this.glide(this.home());
     this.changed();

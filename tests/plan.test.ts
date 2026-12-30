@@ -84,6 +84,15 @@ describe("furniture", () => {
     expect(stepsOf(piece, chosen)).toHaveLength(2);
   });
 
+  it("shows what rises above its largest surface, such as the back and arms of a sofa", () => {
+    const sofa = example.models.models.sofa!;
+    const plain = { ...sofa };
+    delete plain.symbol;
+    const outlines = outlinesOf(piece({ w: 200, h: 90 }), plain);
+    expect(outlines.map(({ filled }) => filled)).toEqual([true, false, false, false, false, false]);
+    expect(outlinesOf(piece(), table)).toHaveLength(1);
+  });
+
   it("gives the steps of stairs from the lowest to the highest", () => {
     const steps = stepsOf(example.house.floors[0]!.furniture![0]!, example.models.models.stairs!);
     expect(steps).toHaveLength(14);

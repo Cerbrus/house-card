@@ -13,6 +13,7 @@ type Mode = "2d" | "3d";
 
 const TAG = "house-card";
 const SPACE_BOX = { wide: 0.8935, tall: 0.7497 };
+const HEIGHT_SHIFT = 0.3;
 const PLAN_STYLES: [string, string, string?][] = [["normal", "Normal"], ["outline", "Outline"]];
 const SPACE_STYLES: [string, string, string?][] = [["solid", "Solid"], ["normal", "Transparent"], ["line-art", "Outline"], ["wireframe", "Wire", "frame"]];
 const STYLE = `
@@ -39,6 +40,8 @@ ul { margin: 0; padding-left: 20px; }
 .floors button { min-height: 30px; padding: 0 4px; border: 0; background: none; text-align: right; font: 500 14px sans-serif; opacity: 0.8; text-shadow: 0 0 3px var(--card-background-color, #fff), 0 0 3px var(--card-background-color, #fff); }
 .floors button[aria-current="true"] { opacity: 1; font-weight: 700; color: var(--primary-color, #03a9f4); }
 .steps { display: flex; flex-direction: column; gap: 4px; }
+.turns { display: flex; gap: 4px; }
+.turns button { width: var(--step); height: var(--step); display: grid; place-items: center; padding: 0; border: 0; background: none; --mdc-icon-size: 20px; filter: drop-shadow(0 0 2px var(--card-background-color, #fff)) drop-shadow(0 0 2px var(--card-background-color, #fff)); }
 .steps button { width: var(--step); height: var(--step); display: grid; place-items: center; padding: 0; border: 1px solid var(--divider-color, #ccc); border-radius: 8px; background: var(--card-background-color, #fff); --mdc-icon-size: 20px; }
 @container card (max-width: 600px) {
   ha-card { --step: 38px; --name: 13px; }
@@ -223,11 +226,21 @@ class HouseCard extends HTMLElement {
           open("2d", loaded.house.floors.find(({ id }) => id === view.floor)?.whole ? storeys.at(-1)?.id : view.floor);
         };
       }
+      const bases = new Map(loaded.house.floors.map(({ id, base }) => [id, base ?? 0]));
       const span = (loaded.house.width + loaded.house.height) * SPACE_BOX.wide;
       view.onDraw = () => {
         layer.resize(view instanceof PlanView ? view.unit : Math.min(stage.clientWidth / span, stage.clientHeight / (span * SPACE_BOX.tall)));
         if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
-        else layer.place({ mode: "2d", project: ([x, y]) => view.project([x, y]), seen: (floor) => floor === view.floor });
+        else {
+          layer.place({
+            mode: "2d",
+            seen: (floor) => floor === view.floor,
+            project: ([x, y, z], floor) => {
+              const [left, top] = view.project([x, y]);
+              return [left, top - (z - (bases.get(floor) ?? 0)) * HEIGHT_SHIFT * view.scale];
+            },
+          });
+        }
       };
 
       const views = make("div", { className: "segment", role: "group", ariaLabel: "View" });
@@ -271,8 +284,13 @@ class HouseCard extends HTMLElement {
       const doors = make("button", { type: "button", className: "orbit-switch", role: "switch", textContent: "Open doors" });
       doors.append(make("i"));
       doors.addEventListener("click", () => view instanceof PlanView && view.openDoors(view.doors.size ? [] : view.allDoors));
+      const turns = make("div", { className: "turns" });
+      const [left, right] = [icon("restore", "Rotate left"), icon("reload", "Rotate right")];
+      left.addEventListener("click", () => view instanceof PlanView && view.rotate(-1));
+      right.addEventListener("click", () => view instanceof PlanView && view.rotate(1));
+      turns.append(left, right);
       const side = make("div", { className: "side" });
-      side.append(floors, doors, steps);
+      side.append(floors, doors, turns, steps);
       tools.replaceChildren(segments, view instanceof SpaceView ? view.tools : side);
 
       this.refresh = () => {
