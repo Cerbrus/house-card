@@ -1,0 +1,61 @@
+# Changelog
+
+What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
+
+## 0.1.7
+
+- Furniture with a wood texture is filled mostly in its own colour in 2D, so a board on grey tiles looks like wood.
+- A piece whose middle lies in a wall, such as a window sill, takes the floor colour of the room it touches instead of the background.
+- A sliding door is drawn on its rail, beside the wall, and moves along it when opened; a tap on the door itself opens and closes it.
+
+## 0.1.6
+
+- A label that would cover another badge or label moves to the left of its own badge when there is room, and keeps its side while that side is free.
+- Badges that would lie on each other are set above each other in the order of their height, at least a whole badge apart.
+- Raised parts of furniture show from 3 cm thick, so a chair gets its back.
+
+## 0.1.5
+
+- In 2D only badges that would lie on another badge move up by their height; all others stay where their device is.
+- The badge or label under the pointer comes to the front.
+- Labels are level again instead of slanted.
+- Furniture without its own symbol shows the outline of what rises above its largest surface: a sofa gets its back, arms and cushions.
+- Rotate left and Rotate right in 2D.
+- The icon of a running fan spins, the icon of a playing media player pulses.
+- The house file takes `materials`: where the studs of its walls stand. The converter adds them with `--extra`.
+
+## 0.1.4
+
+- Shutters in 2D are drawn on the outside of their window, where they hang.
+- Windows in one line that share a shutter are drawn as one shutter with two marks.
+- New `version` in the card's configuration: it renews the address of the house files, so a changed house shows at the first load. The build of a house prints the value.
+
+## 0.1.3
+
+- The line on the stairs ends at the base of its arrowhead, and both are opaque.
+
+## 0.1.2
+
+- The line on the stairs is one rounded curve from the first step to the last, with the arrow pointing upstairs.
+- Labels and values in badges use the font of Home Assistant.
+- Shutters in 2D have two marks.
+
+## 0.1.1
+
+- Badges, icons, labels and room names look as they did in the old map: every badge has its own size again and scales with the map, the border has the colour of the badge, icons are dark on a colour.
+- A badge is yellow while its entity is active and has no colour of its own; heating counts as active by its mode. `color` no longer paints a badge.
+- Stairs in 2D are filled in the colour of their steps, fade towards the far end, and have an arrow that points upstairs.
+- An opened door in 2D closes by a tap on its leaf, and the pointer turns into a hand over what reacts.
+- The time button in 3D lines up with the view buttons, and the card fills a panel view to its bottom.
+- The converter keeps `size` and `labelSize`.
+
+## 0.1.0
+
+First release.
+
+- A house in 2D on a canvas: rooms, walls at true thickness, windows, doors, shutters, furniture, stairs that show on both floors they connect. Tap a room to zoom, drag, pinch, floors, Normal and Outline.
+- The same house in 3D: Solid, Transparent, Outline and Wireframe, sun and lamps, the slider that cuts the house and picks the floor, view cube, Lower walls, Lighting with a time panel, doors that open, Reset view. Style, switches and views are remembered.
+- Devices as badges with labels; badges, furniture and shuttered windows act on tap, hold and double tap.
+- Doors open and close by a tap in 2D as well.
+- Everything in reach of the keyboard, a phone layout, and 2D when WebGL is missing.
+- The house is a folder of JSON files, checked against schemas, with a converter from the map of Easy Floorplan and the old renderer.

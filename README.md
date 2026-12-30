@@ -36,7 +36,7 @@ Needs Node.js 24, and Python 3 for models that are scripts. Once: `npm install` 
 
 | `npm run dist` | Writes the minified card to `dist/house-card.js`, as a release holds it |
 
-A release is made by pushing a tag `v*`: a workflow checks, builds and publishes it.
+A release is made by pushing a tag `v*`: a workflow checks, builds and publishes it, with the section of that version in [CHANGELOG.md](CHANGELOG.md) as its notes. Those notes are what Home Assistant shows with an update, so a version without a section is not released.
 
 `examples/house/` is a made-up house as a source folder; `npm run example` builds it into `build/example/`. No real house belongs in this repo.
 

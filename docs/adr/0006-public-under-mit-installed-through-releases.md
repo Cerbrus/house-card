@@ -25,5 +25,6 @@ The repo is public, under the MIT licence. Home Assistant gets the card from the
 
 - Everything committed from now on is public at once, so the rule that no data of the owner's house enters this repo matters more than before.
 - A release is a publishing step: each one is asked for.
+- Home Assistant shows the notes of a release with its update. They come from `CHANGELOG.md`, written for the person who looks at the map; the release fails when the version has no section there.
 - three.js is bundled into the released file; its MIT notice stays in it.
 - The commit history carries the owner's git name and e-mail address, as in the owner's other public repos.

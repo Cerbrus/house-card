@@ -22,6 +22,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run dist
-      - run: gh release create "$GITHUB_REF_NAME" dist/house-card.js --title "$GITHUB_REF_NAME" --generate-notes
+      - run: node tools/notes.ts "$GITHUB_REF_NAME" > notes.md
+      - run: gh release create "$GITHUB_REF_NAME" dist/house-card.js --title "$GITHUB_REF_NAME" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
