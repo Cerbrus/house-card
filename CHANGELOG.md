@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.4
+
+- A steep `profile` part that ends in one highest point, such as a triangle, is no longer drawn inside out.
+
 ## 0.2.3
 
 - Wireframe shows the triangles of a free shape, as it does for every other part, and no longer only its outline.

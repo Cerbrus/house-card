@@ -6,10 +6,11 @@ const PLAIN = [0, 0, 0, 0];
 const STILL = [0, 0];
 const QUAD = [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
 
-const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+let paint;
 const colours = new Map();
 export function rgb(css) {
   if (!colours.has(css)) {
+    paint ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     paint.fillStyle = "#9e9e9e";
     paint.fillStyle = css;
     paint.fillRect(0, 0, 1, 1);
@@ -60,6 +61,9 @@ const slanted = (bottom, top) => {
 
 const inward = (shade) => (Array.isArray(shade[0]) ? shade.map(inward) : shade.map((n) => -n));
 const cornerNormals = (normals) => normals.map((normal, i) => unit(normal.map((n, k) => n + normals[(i + normals.length - 1) % normals.length][k])));
+
+const FLAT_SPAN = 1e-6;
+const spanOf = (ring) => ring.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, ring[(i + 1) % ring.length])[k]), [0, 0, 0]);
 
 const STEEP = { across: 2, up: 8 };
 const between = (a, b, z) => a.map((v, k) => v + ((b[k] - v) * (z - a[2])) / (b[2] - a[2]));
@@ -289,10 +293,10 @@ export class Sketch {
 
   solid(bottom, top, colour, { alpha = 1, lines = true, concave = false, lining, sides, open = false, back = false, round = false, shading, cover = colour, foot = Math.min(...bottom.map((p) => p[2])) } = {}) {
     const next = (i) => (i + 1) % bottom.length;
-    const cap = unit(top.reduce((sum, p, i) => sum.map((v, k) => v + cross(p, top[next(i)])[k]), [0, 0, 0]));
+    const cap = unit([top, bottom].map(spanOf).find((span) => Math.hypot(...span) > FLAT_SPAN) ?? UP);
     if (top.reduce((sum, p, i) => sum + dot(minus(p, bottom[i]), cap), 0) < 0) {
       const { length } = bottom;
-      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, round, foot, sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
+      this.solid([...bottom].reverse(), [...top].reverse(), colour, { alpha, lines, concave, lining, cover, open, back, round, foot, shading: shading && ((i) => shading((2 * length - 2 - i) % length)), sides: sides && bottom.map((_, i) => sides[(2 * length - 2 - i) % length]) });
       return;
     }
     if (alpha === 1 && !lining && !open && !sides?.includes(null) && sideways(bottom, top)) {
