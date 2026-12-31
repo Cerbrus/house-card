@@ -4,7 +4,7 @@ import {
   OrthographicCamera, Plane, Raycaster, RGBAFormat, RedFormat, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { RAMP, inside } from "./house.ts";
-import { BRICK_COURSE, BRIGHT, DETAILS, DIGIT, GLOW, PRINT, PRINT_STEPS, SLAT, SMOOTH, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.ts";
+import { BRICK_COURSE, BRIGHT, DETAILS, DIGIT, GLOW, PRINT, PRINT_STEPS, SLAT, Sketch, TILE_ROW, TILE_SIZE, rgb } from "./sketch.ts";
 import { LIGHT_VERTEX, Lighting, lightFragment } from "./light.ts";
 import { LIMB, Swinging } from "./swing.ts";
 import { PIPE_BAY } from "./section.ts";
@@ -42,7 +42,7 @@ const GLASS = "vec3(0.663, 0.804, 0.941)";
 
 const INK_VERTEX = `
 attribute vec2 corner; attribute vec3 from; attribute vec3 to; attribute vec3 left; attribute vec3 right; attribute float hard; attribute vec4 tone; attribute vec4 drift; attribute float foot;
-uniform vec3 ink; uniform vec2 pixel; uniform float crop; uniform float shaped;
+uniform vec3 ink; uniform vec2 pixel; uniform float crop;
 varying vec3 colour;
 ${LIMB}
 void main() {
@@ -54,7 +54,7 @@ void main() {
   float l = (modelViewMatrix * vec4(spun(left), 0.0)).z;
   float r = (modelViewMatrix * vec4(spun(right), 0.0)).z;
   float kind = hard > 3.5 ? hard - 4.0 : hard;
-  bool shown = (shaped < 0.5 || hard > 3.5) && foot < crop && (kind < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (kind > 0.5 || min(l, r) <= 0.001);
+  bool shown = foot < crop && (kind < 1.5 || min(from.z, to.z) >= crop) && max(l, r) > 0.001 && (kind > 0.5 || min(l, r) <= 0.001);
   vec2 along = (b.xy - a.xy) / pixel;
   float size = length(along);
   vec2 unit = size > 0.001 ? along / size : vec2(1.0, 0.0);
@@ -74,7 +74,7 @@ void main() {
   float crop = capOf(crop, foot);
   tint = mix(color.rgb, HOVERED, hoverOf());
   gl_Position = projectionMatrix * modelViewMatrix * vec4(moved(vec3(position.xy - drift * max(position.z - crop, 0.0), min(position.z, crop))), 1.0);
-  if (foot >= crop || abs(color.a - ${SMOOTH}) < 0.002) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if (foot >= crop) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const WIRE_FRAGMENT = `
 uniform vec3 ink; varying vec3 tint;
@@ -672,7 +672,7 @@ export class View {
     this.front = overlay(this.look);
     this.mask = masked(this.look);
     this.paper = layered(new MeshBasicMaterial(), { ...PLAIN, swing: this.swinging.uniforms });
-    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, shaped: { value: 0 }, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() }, ...this.swinging.uniforms } });
+    this.ink = new ShaderMaterial({ vertexShader: INK_VERTEX, fragmentShader: INK_FRAGMENT, side: DoubleSide, uniforms: { crop: UNCUT, ink: { value: [0, 0, 0] }, pixel: { value: new Vector2() }, ...this.swinging.uniforms } });
     this.wire = new ShaderMaterial({ vertexShader: WIRE_VERTEX, fragmentShader: WIRE_FRAGMENT, wireframe: true, transparent: true, depthTest: false, depthWrite: false, uniforms: { crop: UNCUT, ink: this.ink.uniforms.ink, ...this.swinging.uniforms } });
     this.behind = { value: null };
     this.canvasSize = { value: new Vector2() };
@@ -937,7 +937,6 @@ export class View {
     this.centres = sketch.clear.centres;
     this.order = undefined;
     this.starts = starts;
-    this.shaped = sketch.shaped || veils.some((veil) => veil.sketch.shaped);
     this.opaque = drawn(sketch.opaque.geometry(), this.solid, 0);
     this.clear = drawn(sketch.clear.geometry(), this.glass, 2);
     this.clear.geometry.setIndex(Array.from({ length: sketch.clear.count }, (_, i) => i));
@@ -1081,11 +1080,9 @@ export class View {
     this.opaque.material = flat ?? this.solid;
     this.clear.material = flat ?? this.glass;
     this.wavy.material = flat ?? this.ripples;
-    const inked = lineArt || (wire && this.shaped);
-    this.ink.uniforms.shaped.value = wire ? 1 : 0;
-    this.lines.visible = inked;
+    this.lines.visible = lineArt;
     this.lid.visible = !wire;
-    if (inked) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
+    if (lineArt) for (const [mesh, sketch] of this.unwritten.splice(0)) mesh.geometry = sketch.edgeGeometry();
     const lowest = Math.max(0, this.storey);
     const highest = this.storey < 0 ? Infinity : this.storey;
     const within = (storey) => storey >= lowest && (storey <= highest || storey === this.frames.length - 1);

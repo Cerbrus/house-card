@@ -48,7 +48,7 @@ A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` c
 ```
 
 - `points` is one list of `x, y, z` in cm, in the space of the model. `triangles` and `quads` are lists of point numbers, from 0, three or four per face, counter-clockwise seen from outside.
-- Faces that share a point are shaded as one smooth surface. Where two faces differ more than `crease` degrees (40 without it) the edge is sharp. Outline and Wireframe draw only the silhouette, the sharp edges and the open edges of a mesh, not every triangle.
+- Faces that share a point are shaded as one smooth surface. Where two faces differ more than `crease` degrees (40 without it) the edge is sharp. Outline draws only the silhouette, the sharp edges and the open edges of a mesh, not every triangle; Wireframe draws every triangle, as for other parts.
 - `position`, `color`, `texture`, `alpha`, `lining` (the inner side is drawn too, for a hollow thing with an open edge), `moves`, `glow`, `hidden` and `repeat` work as on other parts. A mesh throws and takes shadows, is cut by the slider and moves with a door like any part.
 - In 2D a mesh is drawn as the outline of its points seen from above, unless the model has its own `symbol`.
 

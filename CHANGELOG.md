@@ -4,6 +4,7 @@ What changed for the person who looks at the map, newest first. A release takes 
 
 ## 0.2.3
 
+- Wireframe shows the triangles of a free shape, as it does for every other part, and no longer only its outline.
 - A floor without walls, areas and furniture no longer stops the card.
 
 ## 0.2.2

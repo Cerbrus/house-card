@@ -11,7 +11,7 @@ The renderer draws the whole house from a few large buffers with one material, a
 
 ## Decision
 
-- **A `mesh` part**: points and faces in the model file. The card works out smooth normals itself, with a crease angle, and writes the faces into the same buffers as every other part. Outline and Wireframe get the silhouette, sharp and open edges of a mesh.
+- **A `mesh` part**: points and faces in the model file. The card works out smooth normals itself, with a crease angle, and writes the faces into the same buffers as every other part. Outline gets the silhouette, sharp and open edges of a mesh; Wireframe shows all its triangles, like any other part (changed on 2026-12-31 at the owner's request: Wireframe first showed only those edges too).
 - **`prints` on a part**: an image is not mapped with a coordinate per corner but projected: flat from a rectangle, or around an axis. Each placed print is one column of numbers in a small data texture; the texture code of the face points at it. All images live in one texture array with mipmaps.
 - The shader that reads prints is only compiled for a house that has prints.
 

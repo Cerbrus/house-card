@@ -35,7 +35,6 @@ export const textured = (colour, name, detail = 0) => Object.assign([...colour],
 
 const [SOFT, HARD, CUT_ONLY] = [0, 1, 2];
 export const SHAPED = 4;
-export const SMOOTH = 0.99;
 const CREASE = 40;
 const upright = ([, , z]) => Math.abs(z) < 0.3;
 const SEAMS = Object.fromEntries(Object.entries({
@@ -174,7 +173,6 @@ export class Sketch {
     this.picks = [];
     this.mirrors = [];
     this.tone = PLAIN;
-    this.shaped = false;
     this.order = 0;
     this.base = 0;
     this.limb = 0;
@@ -186,7 +184,6 @@ export class Sketch {
     this.picks.push(...other.picks.map((pick) => ({ ...pick, lift: (pick.lift ?? 0) + this.base })));
     this.mirrors.push(...other.mirrors.map((mirror) => ({ ...mirror, corners: mirror.corners.map(([x, y, z]) => [x, y, z + this.base]), bias: mirror.bias + this.order * LAYER })));
     this.order += other.order;
-    this.shaped ||= other.shaped;
   }
 
   over(build) {
@@ -405,7 +402,6 @@ export class Sketch {
 
   shape(points, faces, colour, { crease = CREASE, alpha = 1, lining = false, foot } = {}) {
     this.order++;
-    this.shaped = true;
     const raised = points.map((p) => this.raised(p));
     const low = foot ?? Math.min(...points.map((p) => p[2]));
     const normals = faces.map((face) => unit(face.reduce((sum, k, i) => {
@@ -416,7 +412,7 @@ export class Sketch {
     faces.forEach((face, i) => face.forEach((k) => around[k].push(i)));
     const limit = Math.cos(crease * Math.PI / 180);
     const target = alpha < 1 ? this.clear : this.main;
-    const tint = [...colour, alpha < 1 ? alpha : target === this.opaque ? SMOOTH : 1];
+    const tint = [...colour, alpha];
     const shaded = (k, i) => unit(around[k].reduce((sum, other) => (dot(normals[other], normals[i]) >= limit ? sum.map((v, axis) => v + normals[other][axis]) : sum), [0, 0, 0]));
     const emit = (face, i, inner) => {
       const first = target.count;
