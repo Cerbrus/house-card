@@ -735,6 +735,7 @@ function buildShell(walls, openings, height, { scale, alpha, pitch }) {
   if (roof) lines[1].push(roof.middle, ...lines[2].flatMap((z) => [-1, 1].map((side) => round(roof.middle + (side * (pitch.ridge - z)) / roof.slope))));
   const stops = lines.map((line) => [...new Set(line)].sort((p, q) => p - q));
   const size = stops.map(({ length }) => length - 1);
+  if (size.some((cells) => cells < 1)) return sketch;
   const cells = new Uint8Array(size[0] * size[1] * size[2]);
   const index = ([i, j, k]) => (i * size[1] + j) * size[2] + k;
   const middle = (k, i) => (stops[k][i] + stops[k][i + 1]) / 2;

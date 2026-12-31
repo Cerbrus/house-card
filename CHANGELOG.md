@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.3
+
+- A floor without walls, areas and furniture no longer stops the card.
+
 ## 0.2.2
 
 - An image of a print can lie in a folder below the house file, such as `textures/label.svg`. A source folder keeps it at that same path; the fixed folder `images/` is gone.
