@@ -2,6 +2,11 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.2
+
+- An image of a print can lie in a folder below the house file, such as `textures/label.svg`. A source folder keeps it at that same path; the fixed folder `images/` is gone.
+- A print can be mirrored with `mirror`, so a left and a right thing share one drawing.
+
 ## 0.2.1
 
 - Round parts (`cylinder` and `disc`) are shaded smooth around their side, without visible facets.

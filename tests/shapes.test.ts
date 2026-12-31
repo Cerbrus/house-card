@@ -29,10 +29,16 @@ describe("meshes and prints in a model", () => {
   it("refuses a print that is neither flat nor round, another kind of file and an area outside the image", () => {
     const prints = [{ image: "logo.gif", at: [0, 0, 0], across: [10, 0, 0], area: [0, 0, 1.5, 1] }];
     expect(referenceProblems(house, modelOf({ box: [10, 10, 8], prints }))).toEqual([
-      'model "thing", part 1: the image "logo.gif" is not a PNG, WebP or SVG file',
+      'model "thing", part 1: the image "logo.gif" is not a PNG, WebP or SVG file in the folder of the house or a folder below it',
       'model "thing", part 1: a print has either "across" and "up", or "axis"',
       'model "thing", part 1: the area of a print is in shares of the image, from 0 to 1',
     ]);
+  });
+
+  it("takes an image in a folder below the house, and none outside it", () => {
+    const printed = (image: string) => modelOf({ box: [10, 10, 8], prints: [{ image, at: [0, 0, 0], across: [10, 0, 0], up: [0, 0, 8] }] });
+    expect(referenceProblems(house, printed("textures/label.svg"))).toEqual([]);
+    for (const image of ["../label.svg", "/label.svg", "https://example.org/label.svg", "textures\\label.svg"]) expect(referenceProblems(house, printed(image))).toHaveLength(1);
   });
 
   it("counts the images of all models together", () => {

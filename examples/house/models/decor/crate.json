@@ -7,8 +7,9 @@
       "color": "#b98a54",
       "texture": "wood",
       "prints": [
-        { "image": "label.svg", "at": [5, 36, 6], "across": [40, 0, 0], "up": [0, 0, 20] },
-        { "image": "label.svg", "at": [17, 26, 32], "across": [16, 0, 0], "up": [0, -16, 0], "area": [0, 0, 0.5, 1] }
+        { "image": "textures/label.svg", "at": [5, 36, 6], "across": [40, 0, 0], "up": [0, 0, 20] },
+        { "image": "textures/label.svg", "at": [50, 28, 6], "across": [0, -20, 0], "up": [0, 0, 10], "mirror": true },
+        { "image": "textures/label.svg", "at": [17, 26, 32], "across": [16, 0, 0], "up": [0, -16, 0], "area": [0, 0, 0.5, 1] }
       ]
     }
   ]

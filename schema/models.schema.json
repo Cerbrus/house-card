@@ -361,6 +361,9 @@
         "depth": {
           "type": "number"
         },
+        "mirror": {
+          "type": "boolean"
+        },
         "axis": {
           "$ref": "#/$defs/triple"
         },

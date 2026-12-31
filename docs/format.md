@@ -52,20 +52,21 @@ A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` c
 - `position`, `color`, `texture`, `alpha`, `lining` (the inner side is drawn too, for a hollow thing with an open edge), `moves`, `glow`, `hidden` and `repeat` work as on other parts. A mesh throws and takes shadows, is cut by the slider and moves with a door like any part.
 - In 2D a mesh is drawn as the outline of its points seen from above, unless the model has its own `symbol`.
 
-`prints` on a part lays images over it, at most four, the later one on top. An image is a PNG, WebP or SVG file in the folder of the house file. Where the image is see-through, the colour or texture of the part shows.
+`prints` on a part lays images over it, at most four, the later one on top. An image is a PNG, WebP or SVG file in the folder of the house file or a folder below it; `image` is its path from there, such as `textures/label.svg`. Where the image is see-through, the colour or texture of the part shows.
 
 ```json
 { "box": [50, 36, 32], "color": "#b98a54", "prints": [
-  { "image": "label.svg", "at": [5, 36, 6], "across": [40, 0, 0], "up": [0, 0, 20], "depth": 1 },
-  { "image": "band.png", "at": [25, 18, 10], "axis": [0, 0, 12], "from": [1, 0, 0], "turn": 360, "area": [0, 0, 1, 0.5] }
+  { "image": "textures/label.svg", "at": [5, 36, 6], "across": [40, 0, 0], "up": [0, 0, 20], "depth": 1 },
+  { "image": "textures/band.png", "at": [25, 18, 10], "axis": [0, 0, 12], "from": [1, 0, 0], "turn": 360, "area": [0, 0, 1, 0.5] }
 ] }
 ```
 
 - A flat print has `at`, the lower left corner of the picture, and `across` and `up`, its lower and left edge as vectors in cm, as someone who looks at the picture sees them. `x` runs to the right and `y` to the front of the model, so on the front of a box `across` is `+x` and `up` is `+z`. The picture is laid straight back onto whatever of the part lies within `depth` cm behind it (1 without it), and only onto faces turned toward the picture, so not onto the back or the inner side.
 - A round print has `at`, the foot of an axis, `axis`, a vector whose length is the height of the picture, `from`, the direction of the left edge of the picture, and `turn`, the degrees it covers (360 without it: all around, and then the two edges meet). It lands only on faces turned away from the axis.
 - `area` is the part of the image that is used: `x`, `y`, `width` and `height` in shares of the image, from its top left corner. Several small pictures can share one file that way; leave some empty room between them, because from far away neighbours blend.
+- `mirror: true` lays the picture on mirrored, left and right swapped. The left and the right one of a pair, such as two boots, can share one drawing that way.
 - The card holds at most 16 images, each scaled to at most 1024 px. An SVG is drawn once, at 1024 px; use shapes with their own colours in it, no fonts and no other files. An image that is missing or broken leaves its parts in their own colour, and the card says so in a notice.
-- A source folder keeps the images in `images/`; the build copies the ones that are used next to the three files.
+- A source folder keeps an image at the same path as the built house, so `textures/label.svg` lies in `textures/` of the source; the build copies the ones that are used.
 
 3D needs one floor with `whole: true` and a `roof`: the view of the whole house. A house without it is shown in 2D only, and the card says so in a notice.
 

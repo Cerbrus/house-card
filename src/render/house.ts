@@ -1017,8 +1017,9 @@ function measuresOf(place, base) {
   };
 }
 
-function printOf({ at, across, up, depth = PRINT_DEPTH, axis, from = [1, 0, 0], turn = 360, area = [0, 0, 1, 1] }, measure, layer, more, under) {
+function printOf({ at, across, up, depth = PRINT_DEPTH, axis, from = [1, 0, 0], turn = 360, mirror = false, area: [left, top, wide, high] = [0, 0, 1, 1] }, measure, layer, more, under) {
   const share = (v) => v.map((n) => n / dot3(v, v));
+  const area = mirror ? [left + wide, top, -wide, high] : [left, top, wide, high];
   if (axis) {
     const along = unit3(axis);
     const start = unit3(from.map((v, k) => v - along[k] * dot3(from, along)));

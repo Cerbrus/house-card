@@ -1,6 +1,6 @@
 import type { DeviceFile, HouseFile, Model, Part } from "./format.ts";
 
-const IMAGE = /\.(png|webp|svg)$/i;
+const IMAGE = /^[\w-][\w.-]*(\/[\w-][\w.-]*)*\.(png|webp|svg)$/i;
 const MOST_IMAGES = 16;
 
 const leaves = (part: Part): Part[] => (part.part ? leaves(part.part) : [part]);
@@ -21,7 +21,7 @@ function shapeProblems(models: Record<string, Model>): string[] {
       }
       for (const print of part.prints ?? []) {
         images.add(print.image);
-        if (!IMAGE.test(print.image)) problems.push(`${on}: the image "${print.image}" is not a PNG, WebP or SVG file`);
+        if (!IMAGE.test(print.image)) problems.push(`${on}: the image "${print.image}" is not a PNG, WebP or SVG file in the folder of the house or a folder below it`);
         if (print.axis ? print.across ?? print.up : !(print.across && print.up)) problems.push(`${on}: a print has either "across" and "up", or "axis"`);
         if (print.area?.some((share) => share < 0 || share > 1)) problems.push(`${on}: the area of a print is in shares of the image, from 0 to 1`);
       }

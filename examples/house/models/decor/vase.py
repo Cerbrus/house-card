@@ -23,6 +23,6 @@ flat = [value for point in points for value in point]
 
 print(json.dumps({"vase": {"name": "Vase with a band", "size": {"width": 2 * RADIUS, "depth": 2 * RADIUS, "height": 50}, "parts": [
     {"mesh": {"points": flat, "quads": quads, "triangles": bottom}, "color": "#2f6f8f", "lining": True, "prints": [
-        {"image": "band.svg", "at": [RADIUS, RADIUS, 12], "axis": [0, 0, 12], "from": [1, 0, 0], "turn": 360},
+        {"image": "textures/band.svg", "at": [RADIUS, RADIUS, 12], "axis": [0, 0, 12], "from": [1, 0, 0], "turn": 360},
     ]},
 ]}}))
