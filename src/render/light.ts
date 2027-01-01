@@ -181,7 +181,7 @@ export class Lighting {
       return next;
     };
     for (const [vector, goal] of [[uniforms.sky.value, sky], [uniforms.sunTone.value, sun]]) vector.set(...vector.toArray().map((v, i) => move(v, goal[i])));
-    lamps.forEach((_, i) => { levels[i] = move(levels[i] ?? 0, lit.has(i) && this.traced.has(i) ? 1 : 0); });
+    lamps.forEach((_, i) => { levels[i] = lit.has(i) && this.traced.has(i) ? 1 : 0; });
     return moving;
   }
 

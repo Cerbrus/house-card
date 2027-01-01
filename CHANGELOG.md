@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.6
+
+- A lamp goes on and off at once, and no longer fades in and out.
+
 ## 0.2.5
 
 - A lamp can give its colour as a colour temperature (`kelvin`, such as 2700 or 4000) instead of a colour.
