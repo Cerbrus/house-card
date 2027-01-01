@@ -1,0 +1,7 @@
+{
+  "size": { "width": 90, "depth": 280, "height": 275 },
+  "stairs": true,
+  "parts": [
+    { "repeat": 14, "step": [0, 20, 19.5], "part": { "box": [90, 24, 4], "position": [0, 0, 17.5], "tread": true } }
+  ]
+}

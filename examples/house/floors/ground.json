@@ -37,7 +37,7 @@
       "length": 180,
       "angle": 0,
       "sill": 0.32,
-      "openingHeight": 0.56,
+      "openingHeight": 140,
       "shutterOffset": 17
     },
     {
@@ -57,7 +57,7 @@
       "length": 240,
       "angle": 0,
       "sill": 0.1,
-      "openingHeight": 0.8
+      "openingHeight": 200
     }
   ],
   "areas": [

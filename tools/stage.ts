@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
+import * as drawn from "@mdi/js";
 import { type Browser, type Page, chromium, firefox } from "playwright";
 
 const ROOT = new URL("../", import.meta.url);
 const ORIGIN = "http://house.test";
+const ICONS = "/icon/";
+const pathOf = (icon: string) => (drawn as Record<string, string>)[icon.replace(/^mdi:/, "mdi-").replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())] ?? "";
 const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", webp: "image/webp" };
 const PAGE = `<!doctype html>
 <meta charset="utf-8">
@@ -26,9 +29,19 @@ const PAGE = `<!doctype html>
     }
   });
   customElements.define("ha-icon", class extends HTMLElement {
+    static observedAttributes = ["icon"];
+
     constructor() {
       super();
-      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }</style><svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>';
+      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }</style><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path/></svg>';
+    }
+
+    attributeChangedCallback(attribute, before, name) {
+      this.icon = name;
+    }
+
+    set icon(name) {
+      fetch("/icon/" + name).then((answer) => answer.text()).then((path) => this.shadowRoot.querySelector("path").setAttribute("d", path));
     }
   });
 </script>`;
@@ -69,6 +82,7 @@ export async function open({ width = 1310, height = 760, engine = "chromium", fi
   await page.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/") return route.fulfill({ contentType: TYPES.html, body: PAGE });
+    if (path.startsWith(ICONS)) return route.fulfill({ contentType: "text/plain", body: pathOf(decodeURIComponent(path.slice(ICONS.length))) });
     if (path in files) return route.fulfill({ contentType: TYPES.json, body: typeof files[path] === "string" ? (files[path] as string) : JSON.stringify(files[path]) });
     const file = path === "/house-card.js" ? "build/house-card.js" : path.startsWith("/house/") ? `build/example${path.slice("/house".length)}` : undefined;
     try {
@@ -191,6 +205,34 @@ export const CASES: { name: string; config: object; files?: Record<string, unkno
     name: "no-roof",
     config: { type: "custom:house-card", house: "/roofless/house.json" },
     files: { "/roofless/house.json": { format: 1, width: 400, height: 300, wallHeight: 250, floors: [{ id: "ground", name: "Ground floor", walls: [{ id: "front", x1: 0, y1: 0, x2: 400, y2: 0, thickness: 30 }] }] } },
+  },
+  {
+    name: "one-storey",
+    config: { type: "custom:house-card", house: "/bungalow/house.json" },
+    files: {
+      "/bungalow/house.json": {
+        format: 1,
+        width: 460,
+        height: 360,
+        wallHeight: 250,
+        floors: [
+          {
+            id: "ground",
+            name: "Ground floor",
+            short: "Ground",
+            storey: 275,
+            walls: [
+              { id: "back", x1: 30, y1: 30, x2: 430, y2: 30, thickness: 30 },
+              { id: "right", x1: 430, y1: 30, x2: 430, y2: 330, thickness: 30 },
+              { id: "front", x1: 430, y1: 330, x2: 30, y2: 330, thickness: 30 },
+              { id: "left", x1: 30, y1: 330, x2: 30, y2: 30, thickness: 30 },
+            ],
+            areas: [{ id: "room", name: "Room", points: [{ x: 45, y: 45 }, { x: 415, y: 45 }, { x: 415, y: 315 }, { x: 45, y: 315 }], color: "#c9a877" }],
+          },
+          { id: "whole", name: "Whole house", short: "Roof", whole: true, roof: { base: 275, pitch: { eave: 0, ridge: 130, from: 30, to: 330 }, sides: [30, 430], overhang: 20, thickness: 12 } },
+        ],
+      },
+    },
   },
   {
     name: "mistakes",

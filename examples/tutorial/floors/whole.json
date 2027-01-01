@@ -1,0 +1,13 @@
+{
+  "id": "whole",
+  "name": "Whole house",
+  "short": "Roof",
+  "whole": true,
+  "roof": {
+    "base": 550,
+    "pitch": { "eave": 0, "ridge": 240, "from": 30, "to": 530 },
+    "sides": [30, 730],
+    "overhang": 20,
+    "thickness": 12
+  }
+}

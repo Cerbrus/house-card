@@ -17,7 +17,23 @@ A dashboard card for Home Assistant that shows your house in 3D and in 2D, with 
 
 Furniture is built from simple parts or free shapes, and can carry images such as labels and screens.
 
-The card has no editor. The house is a set of JSON files that you write, or have written, and build into three files for the card: [docs/format.md](docs/format.md). To have an AI agent write them with you, copy [examples/starter/](examples/starter/): a small house to start from, with an `AGENTS.md` that tells the agent how to work, above all never to guess a shape or a size.
+The card has no editor. The house is a set of JSON files that you write, or have written, and build into three files for the card.
+
+- **[The tutorial](docs/tutorial.md)** builds a first house step by step, with a picture of every step: walls, a roof, doors and windows, rooms, furniture, lamps, a second floor, and devices from Home Assistant.
+- **[The format](docs/format.md)** describes every key.
+- To have an AI agent write the files with you, copy [examples/starter/](examples/starter/): a small house to start from, with an `AGENTS.md` that tells the agent how to work, above all never to guess a shape or a size.
+
+## Make your first house
+
+You need [Node.js](https://nodejs.org) 24 and git; Home Assistant comes last.
+
+1. Get the tools: `git clone https://github.com/Cerbrus/house-card`, then in that folder `npm install` and `npx playwright install chromium`.
+2. Copy [examples/house/](examples/house/) to a folder of your own, outside the clone, and edit it: `house.json` for the house, `floors/` for the walls, doors, rooms, furniture and lamps of each floor, `models/` for the shapes of furniture, `devices/` for your entities. [The tutorial](docs/tutorial.md) explains each of them.
+3. Build it: `npm run house -- <your folder> <result folder>`. That checks your files and writes `house.json`, `models.json` and `devices.json`, or says what is wrong and where. It also prints a `version`.
+4. Look at it without Home Assistant: `npm run shots -- --house <result folder> --out <picture folder>` draws every floor in 2D and the house in 3D.
+5. Put the result in place: install the card, copy the result folder to `www/house/` of Home Assistant, and add the card to a dashboard, as below.
+
+**Files in `www` can be downloaded by anyone who can reach your Home Assistant, without logging in**: the floor plan, the room names and the entity ids included. If that is not what you want, give the card the content in place of the address: `house` and `devices` accept the content of the built files as well, and a dashboard is only readable after logging in. [The tutorial](docs/tutorial.md#who-can-read-these-files) shows how.
 
 ## Installing
 
@@ -58,7 +74,7 @@ Needs Node.js 24, and Python 3 for models that are scripts. Once: `npm install` 
 
 A release is made by pushing a tag `v*`: a workflow checks, builds and publishes it, with the section of that version in [CHANGELOG.md](CHANGELOG.md) as its notes. Those notes are what Home Assistant shows with an update, so a version without a section is not released.
 
-`examples/house/` is a made-up house as a source folder; `npm run example` builds it into `build/example/`. The picture on top of this page is the one thing of a real house in this repo; no house files, entity ids or other pictures of a real house belong here.
+`examples/house/` is a made-up house as a source folder; `npm run example` builds it into `build/example/`. `examples/tutorial/` is the house of [the tutorial](docs/tutorial.md), whose pictures are in `docs/tutorial/`, and `examples/starter/` the folder to copy for an AI agent. The picture on top of this page is the one thing of a real house in this repo; no house files, entity ids or other pictures of a real house belong here.
 
 ## Licence
 

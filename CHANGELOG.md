@@ -5,6 +5,11 @@ What changed for the person who looks at the map, newest first. A release takes 
 ## 0.2.8
 
 - The top floor of a house without an attic is cut open near its ceiling and no longer at knee height, so a table there keeps its top.
+- A house with one storey shows its roof: choosing the roof on the slider no longer fails, and such a house can open on it.
+- A roof is drawn when the house leaves out its number of tile rows or its own height; the card works them out.
+- A floor without `base` and a piece of furniture without `w` and `h` are drawn: the ground level and the size of the model are taken.
+- A house with nothing to tap no longer writes an error to the log of the browser.
+- New: a tutorial that builds a first house step by step, and a description of every key of the house files.
 
 ## 0.2.7
 

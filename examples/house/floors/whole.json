@@ -3,7 +3,6 @@
   "name": "Whole house",
   "short": "Roof",
   "whole": true,
-  "height": 550,
   "roof": {
     "base": 550,
     "pitch": { "eave": 0, "ridge": 260, "from": 30, "to": 630 },

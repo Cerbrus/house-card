@@ -13,7 +13,7 @@
   ],
   "openings": [
     { "id": "front-door", "type": "door", "x": 180, "y": 530, "length": 93, "angle": 0, "swing": { "hinge": 1, "side": -1 }, "note": "made up" },
-    { "id": "front-window", "type": "window", "x": 450, "y": 530, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 0.56, "note": "made up; sill and openingHeight are shares of the wall height, not cm" }
+    { "id": "front-window", "type": "window", "x": 450, "y": 530, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 140, "note": "made up; sill is a share of the wall height, openingHeight is in cm" }
   ],
   "areas": [
     {

@@ -73,7 +73,7 @@ Build the house in layers, and have each one looked at before the next. A mistak
 
 - Everything is in centimetres. `x` runs to the right, `y` towards the street, heights go up and count from the floor a thing stands on.
 - A wall runs from `x1, y1` to `x2, y2` along its middle, with its `thickness` half on each side. So a room is smaller than the rectangle of its walls: ask which of the two the owner measured.
-- A door or window sits at `x, y` on the middle line of its wall, with its `length` along the wall. `sill` and `openingHeight` of a window are shares of the wall height, not centimetres: a sill at 80 cm under a wall of 250 cm is 0.32.
+- A door or window sits at `x, y` on the middle line of its wall, with its `length` along the wall. `sill` of a window is a share of the wall height (`wallHeight` of the house), not centimetres: a sill at 80 cm under a wall of 250 cm is 0.32. `openingHeight`, the height of the window itself, is in centimetres.
 - A room is an `area`: the corner points of its floor, inside the walls.
 - A piece of furniture names a model in `models/` and stretches it to its own `w`, `h` and `height3d`. A model is described in its own size, with its front towards `+y`.
 - 3D needs one floor with `whole: true` and a `roof`; `floors/whole.json` here is that floor.

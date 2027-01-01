@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Tutorial house",
+  "width": 760,
+  "height": 560,
+  "wallHeight": 250,
+  "lighting": { "front": 180 },
+  "floor": "ground",
+  "floors": ["ground", "first", "whole"]
+}

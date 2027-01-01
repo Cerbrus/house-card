@@ -1,0 +1,56 @@
+{
+  "id": "ground",
+  "name": "Ground floor",
+  "short": "Ground",
+  "base": 0,
+  "storey": 275,
+  "walls": [
+    { "id": "back", "x1": 30, "y1": 30, "x2": 730, "y2": 30, "thickness": 30 },
+    { "id": "right", "x1": 730, "y1": 30, "x2": 730, "y2": 530, "thickness": 30 },
+    { "id": "front", "x1": 730, "y1": 530, "x2": 30, "y2": 530, "thickness": 30 },
+    { "id": "left", "x1": 30, "y1": 530, "x2": 30, "y2": 30, "thickness": 30 },
+    {
+      "id": "hall",
+      "x1": 280,
+      "y1": 30,
+      "x2": 280,
+      "y2": 530,
+      "thickness": 10,
+      "finishes": [{ "side": "left", "color": "#6f8f7a", "top": 120 }]
+    }
+  ],
+  "openings": [
+    { "id": "front-door", "type": "door", "x": 155, "y": 530, "length": 93, "angle": 0, "swing": { "hinge": 1, "side": -1 } },
+    { "id": "hall-door", "type": "door", "x": 280, "y": 400, "length": 83, "angle": 90, "swing": { "hinge": 1, "side": -1 } },
+    { "id": "front-window", "type": "window", "x": 505, "y": 530, "length": 200, "angle": 0, "sill": 0.32, "openingHeight": 140, "shutterOffset": 17 },
+    { "id": "garden-doors", "type": "window", "x": 505, "y": 30, "length": 240, "angle": 0, "sill": 0.04, "openingHeight": 215 }
+  ],
+  "areas": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "points": [{ "x": 45, "y": 45 }, { "x": 275, "y": 45 }, { "x": 275, "y": 515 }, { "x": 45, "y": 515 }],
+      "color": "#b8b2a7",
+      "texture": "tiles"
+    },
+    {
+      "id": "living",
+      "name": "Living room",
+      "points": [{ "x": 285, "y": 45 }, { "x": 715, "y": 45 }, { "x": 715, "y": 515 }, { "x": 285, "y": 515 }],
+      "color": "#c9a877",
+      "texture": "planks"
+    }
+  ],
+  "furniture": [
+    { "id": "table", "type": "table", "x": 500, "y": 200, "w": 160, "h": 90, "height3d": 75, "color": "#a07a4f" },
+    { "id": "side-table", "type": "table", "x": 685, "y": 300, "w": 50, "h": 50, "height3d": 45, "angle": 90, "color": "#2a2b2d" },
+    { "id": "floor-lamp", "type": "floor-lamp", "x": 685, "y": 485, "w": 30, "h": 30, "height3d": 160, "lamp": "corner" },
+    { "id": "stairs", "type": "stairs", "x": 90, "y": 260, "w": 90, "h": 280, "height3d": 275, "angle": 180, "color": "#d8d2c4" }
+  ],
+  "lamps": [
+    { "id": "table-left", "at": [460, 200, 245], "kelvin": 2700, "power": 1.5, "reach": 500, "switch": "living" },
+    { "id": "table-right", "at": [540, 200, 245], "kelvin": 2700, "power": 1.5, "reach": 500, "switch": "living" },
+    { "id": "corner", "at": [685, 485, 145], "kelvin": 2200, "power": 1.2, "reach": 350 },
+    { "id": "hall-ceiling", "at": [160, 150, 245], "kelvin": 4000, "power": 1.5, "reach": 500 }
+  ]
+}

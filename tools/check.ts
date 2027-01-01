@@ -3,9 +3,11 @@ import { CASES, EXAMPLE_HASS, open } from "./stage.ts";
 
 const EXPECTED = new URL("./check.txt", import.meta.url);
 const lines: string[] = [];
+const NOON = new Date("2027-06-21T12:00:00Z");
 
 for (const { name, config, files, init } of CASES) {
   const stage = await open({ files, init });
+  await stage.page.clock.setFixedTime(NOON);
   if (name === "example") await stage.page.evaluate((hass) => Object.assign(window, { hass }), EXAMPLE_HASS);
   await stage.show(config);
   lines.push(`## ${name}`);
@@ -129,6 +131,19 @@ for (const { name, config, files, init } of CASES) {
     await note("Reset view");
     await stage.press("2D");
     await note("back to 2D");
+  } else if (name === "one-storey") {
+    await stage.settle();
+    await stage.press("3D");
+    await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 120000 });
+    await stage.settle();
+    lines.push(`3D: ${await stage.probe()}`);
+    await stage.press("Roof");
+    lines.push(`Roof: ${await stage.probe()}`);
+    await stage.press("Ground");
+    lines.push(`Ground: ${await stage.probe()}`);
+    await stage.show({ ...config, floor: "whole" });
+    await stage.settle();
+    lines.push(`opened on the roof: ${await stage.probe()}`);
   } else if (name === "no-webgl") {
     await stage.settle();
     lines.push(`opens: ${await stage.probe()}`, `3D button: ${(await stage.page.locator("house-card button", { hasText: "3D" }).isDisabled()) ? "off" : "on"}`);

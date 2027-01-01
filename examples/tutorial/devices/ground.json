@@ -1,0 +1,36 @@
+{
+  "badges": [
+    {
+      "id": "thermostat",
+      "entity": "climate.living_room",
+      "x": 290,
+      "y": 200,
+      "elevation": { "from": 150 },
+      "icon": "mdi:thermostat",
+      "name": "Thermostat",
+      "badgeContent": "value",
+      "attribute": "current_temperature",
+      "readings": [{ "attribute": "temperature" }]
+    },
+    {
+      "id": "front-door",
+      "entity": "binary_sensor.front_door",
+      "x": 225,
+      "y": 510,
+      "elevation": { "from": 120 },
+      "icon": "mdi:door",
+      "name": "Front door",
+      "showState": true,
+      "stateColor": [{ "state": "on", "color": "#e53935", "icon": "mdi:door-open" }]
+    }
+  ],
+  "furniture": {
+    "floor-lamp": { "entity": "light.floor_lamp", "tap_action": { "action": "toggle" }, "hold_action": { "action": "more-info" } }
+  },
+  "openings": { "front-window": { "shutterEntity": "cover.living_room_shutter" } },
+  "lamps": {
+    "corner": { "entity": "light.floor_lamp" },
+    "table-left": { "entity": "light.living_room" },
+    "table-right": { "entity": "light.living_room" }
+  }
+}

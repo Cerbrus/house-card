@@ -976,11 +976,12 @@ export class View {
     this.lid.geometry.dispose();
     this.lid.geometry = lidOver(pits);
     this.house.clear().add(this.lid, this.opaque, this.clear, this.wavy, this.lines, ...this.frames.flat(), this.shell, ...this.mirrors.map(({ mesh }) => mesh), ...this.veils.flatMap(({ meshes }) => meshes));
-    this.picks.clear().add(...sketch.picks.map(({ geometry, lift = 0, ...pick }) => {
+    this.picks.clear();
+    for (const { geometry, lift = 0, ...pick } of sketch.picks) {
       const mesh = Object.assign(new Mesh(geometry), { userData: pick });
       mesh.position.z = lift;
-      return mesh;
-    }));
+      this.picks.add(mesh);
+    }
     this.picks.updateMatrixWorld(true);
   }
 

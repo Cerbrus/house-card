@@ -1228,7 +1228,7 @@ export const wholeOf = ({ floors }) => floors.find(({ whole }) => whole);
 
 export function middleOf(config, floor) {
   const storeys = storeysOf(config);
-  const [x0, x1, y0, y1] = around((floor.whole ? storeys.at(-2) : floor).walls);
+  const [x0, x1, y0, y1] = around((floor.whole ? storeys.at(-2) ?? storeys.at(-1) : floor).walls);
   return [(x0 + x1) / 2, (y0 + y1) / 2];
 }
 

@@ -1,0 +1,35 @@
+{
+  "id": "first",
+  "name": "First floor",
+  "short": "First",
+  "base": 275,
+  "storey": 275,
+  "walls": [
+    { "id": "back", "x1": 30, "y1": 30, "x2": 730, "y2": 30, "thickness": 30 },
+    { "id": "right", "x1": 730, "y1": 30, "x2": 730, "y2": 530, "thickness": 30 },
+    { "id": "front", "x1": 730, "y1": 530, "x2": 30, "y2": 530, "thickness": 30 },
+    { "id": "left", "x1": 30, "y1": 530, "x2": 30, "y2": 30, "thickness": 30 },
+    { "id": "landing", "x1": 280, "y1": 30, "x2": 280, "y2": 530, "thickness": 10 }
+  ],
+  "openings": [
+    { "id": "bedroom-door", "type": "door", "x": 280, "y": 400, "length": 83, "angle": 90, "swing": { "hinge": 1, "side": -1 } },
+    { "id": "bedroom-window", "type": "window", "x": 505, "y": 530, "length": 200, "angle": 0, "sill": 0.32, "openingHeight": 140 }
+  ],
+  "areas": [
+    {
+      "id": "landing",
+      "name": "Landing",
+      "points": [{ "x": 45, "y": 45 }, { "x": 275, "y": 45 }, { "x": 275, "y": 515 }, { "x": 45, "y": 515 }],
+      "color": "#b8b2a7",
+      "texture": "planks"
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "points": [{ "x": 285, "y": 45 }, { "x": 715, "y": 45 }, { "x": 715, "y": 515 }, { "x": 285, "y": 515 }],
+      "color": "#c9a877",
+      "texture": "planks"
+    }
+  ],
+  "lamps": [{ "id": "bedroom-ceiling", "at": [500, 280, 245], "kelvin": 2700, "power": 1.5, "reach": 500 }]
+}
