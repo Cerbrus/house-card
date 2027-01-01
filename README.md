@@ -1,6 +1,6 @@
 # House Card
 
-![The ground floor of a house in 3D in the evening, cut open from above: the lamps are on in the living room with its sofa and TV, the kitchen, the stairs and the utility room, inside brick outer walls](https://raw.githubusercontent.com/Cerbrus/house-card/master/docs/house.png)
+![The ground floor of a house in 3D at night, cut open from above: the lamps are on in the living room with its sofa and TV, the kitchen, the hall and the utility room, and badges show devices such as the thermostat at 21 degrees, the TV, the shutters and the network](https://raw.githubusercontent.com/Cerbrus/house-card/master/docs/house.png)
 
 A dashboard card for Home Assistant that shows your house in 3D and in 2D, with its devices where they are.
 
