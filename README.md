@@ -19,7 +19,13 @@ The card has no editor. The house is a set of JSON files that you write, or have
 
 ## Installing
 
-In the Marketplace of Home Assistant (HACS), add `https://github.com/Cerbrus/house-card` as a custom repository of the type Dashboard and download House Card. Put the three files of your house in the `www` folder of Home Assistant, and the card on a dashboard, best in a view of the type panel:
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Cerbrus&repository=house-card&category=plugin)
+
+In the Marketplace of Home Assistant (HACS), add `https://github.com/Cerbrus/house-card` as a custom repository of the type Dashboard and download House Card.
+<!-- ha-marketplace:exclude-end -->
+
+Put the three files of your house in the `www` folder of Home Assistant, and the card on a dashboard, best in a view of the type panel:
 
 ```yaml
 type: custom:house-card

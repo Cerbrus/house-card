@@ -111,5 +111,5 @@ writeFileSync(join(to, "house", DEVICES), JSON.stringify({ format: real.format, 
 writeFileSync(join(to, "states.json"), JSON.stringify(states));
 writeFileSync(join(to, "icons.json"), JSON.stringify(Object.fromEntries(icons.flatMap((icon) => (pathOf(icon) ? [[icon, pathOf(icon)]] : [])))));
 copyFileSync(card, join(to, "house-card.js"));
-copyFileSync(new URL("../showcase/index.html", import.meta.url), join(to, "index.html"));
+cpSync(new URL("../showcase/", import.meta.url), to, { recursive: true });
 console.log(`${Object.keys(choice?.rooms ?? {}).length} rooms renamed, ${badges.length} badges${choice ? " from the list of the house" : ""}, ${invented.size} devices under invented names, ${icons.length} icons`);

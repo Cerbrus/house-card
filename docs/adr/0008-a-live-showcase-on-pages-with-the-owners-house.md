@@ -23,6 +23,8 @@ The workflow `.github/workflows/showcase.yml` publishes <https://cerbrus.github.
 
 `showcase/index.html` is the page: stand-ins for the two Home Assistant elements the card uses (`ha-card`, and `ha-icon` drawing the Material Design Icons that the build picked from `@mdi/js`), a stand-in for Home Assistant's state that starts from the made-up states and toggles on a tap, a made-up place for the sun, and the panel that answers a tap for details.
 
+The page `showcase/video/index.html` is published as <https://cerbrus.github.io/house-card/video>. It forwards to the current video on YouTube, whose id stands in one place there (`YOUTUBE_VIDEO`), so the README and the Marketplace keep one address when a new video is uploaded. Without an id it says the video is not online yet.
+
 The workflow runs on every push to `master`, on a manual run, and once a day, so a changed house shows within a day. The page follows `master`, not the latest release. Both were chosen by the owner.
 
 ## Alternatives considered
