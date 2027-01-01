@@ -1,4 +1,0 @@
-{
-  "table": { "size": { "width": 100, "depth": 60, "height": 75 }, "parts": [{ "box": [100, 60, 4], "position": [0, 0, 71] }, { "repeat": 2, "step": [90, 0, 0], "part": { "box": [5, 50, 71], "position": [-45, 0, 0] } }] },
-  "lamp": { "size": { "width": 30, "depth": 30, "height": 160 }, "parts": [{ "cylinder": { "radius": 1.5, "height": 130.5 } }, { "cylinder": { "radius": 14, "height": 26 }, "position": [0, 0, 132], "taper": 0.7, "glow": true }] }
-}

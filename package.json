@@ -13,9 +13,7 @@
     "check": "npm run build && npm run example && node tools/check.ts",
     "shots": "npm run build && npm run example && node tools/shots.ts",
     "house": "node tools/build-house.ts",
-    "convert": "node tools/convert.ts",
     "perf": "npm run build && npm run example && node tools/perf.ts",
-    "compare": "npm run build && node tools/compare.ts",
     "dist": "npm run schema && esbuild src/house-card.ts --bundle --minify --legal-comments=eof --format=esm --target=es2022 --outfile=dist/house-card.js --log-level=warning"
   },
   "dependencies": {

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "name": "My house",
+  "width": 660,
+  "height": 560,
+  "wallHeight": 250,
+  "wallOpacity": 0.35,
+  "rotation": 0,
+  "lighting": { "front": 180, "note": "made up: the compass direction the street side faces, 180 is south" },
+  "floor": "ground",
+  "floors": ["ground", "whole"]
+}

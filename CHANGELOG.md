@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.8
+
+- The top floor of a house without an attic is cut open near its ceiling and no longer at knee height, so a table there keeps its top.
+
 ## 0.2.7
 
 - Nothing changes on the map. The page of the card has a button that opens it in the Marketplace.

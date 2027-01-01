@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { pretty } from "../tools/lib/pretty.ts";
 import { readSource } from "../tools/lib/source.ts";
 
 const EXAMPLE = fileURLToPath(new URL("../examples/house", import.meta.url));
@@ -96,16 +95,5 @@ describe("a source folder", () => {
   it("reports what points nowhere", () => {
     const { problems } = changed((folder) => edit(join(folder, "floors/ground.json"), (floor) => (floor.furniture[3].lamp = "ceiling")));
     expect(problems).toEqual(['floor "ground": furniture "floor-lamp" belongs to lamp "ceiling", which does not exist']);
-  });
-});
-
-describe("pretty", () => {
-  it("keeps short things on one line and reads back the same", () => {
-    const value = { id: "a", at: [1, 2.5, -3], text: 'a "quoted", colon: text', nested: { empty: {}, list: [] }, long: Array.from({ length: 60 }, (_, at) => [at, at * 1.5]) };
-    const text = pretty(value);
-    expect(JSON.parse(text)).toEqual(value);
-    expect(text).toContain('"at": [1, 2.5, -3]');
-    expect(text.split("\n").length).toBeLessThan(20);
-    expect(Math.max(...text.split("\n").map((line) => line.length))).toBeLessThanOrEqual(110);
   });
 });

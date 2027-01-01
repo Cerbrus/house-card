@@ -17,7 +17,7 @@ A dashboard card for Home Assistant that shows your house in 3D and in 2D, with 
 
 Furniture is built from simple parts or free shapes, and can carry images such as labels and screens.
 
-The card has no editor. The house is a set of JSON files that you write, or have written, and build into three files for the card: [docs/format.md](docs/format.md).
+The card has no editor. The house is a set of JSON files that you write, or have written, and build into three files for the card: [docs/format.md](docs/format.md). To have an AI agent write them with you, copy [examples/starter/](examples/starter/): a small house to start from, with an `AGENTS.md` that tells the agent how to work, above all never to guess a shape or a size.
 
 ## Installing
 
@@ -51,11 +51,9 @@ Needs Node.js 24, and Python 3 for models that are scripts. Once: `npm install` 
 | `npm run typecheck` | Checks the types |
 | `npm test` | Unit tests |
 | `npm run check` | Opens the card on a page shaped like Home Assistant, in a headless browser, and compares what it shows with `tools/check.txt`. After an intended change: `npm run check -- --update` |
-| `npm run shots` | Pictures of the same cases in `build/shots/`; add `-- firefox` for Firefox. With `-- --house <result folder> --out <folder>` it draws every floor of any built house, and `--states <file>` gives it entity states |
-| `npm run compare -- --house <result folder> --old <folder> --out <folder>` | Draws the 3D views listed in `<old>/shots.json` and compares each with the old picture of the same name, pixel by pixel, into a page with old, new and difference |
+| `npm run shots` | Pictures of the same cases in `build/shots/`; add `-- firefox` for Firefox. With `-- --house <result folder> --out <folder>` it draws every floor of any built house in 2D and the whole house in 3D, and `--states <file>` gives it entity states |
 | `npm run perf` | Measures the 2D zoom at 2880 x 1800: frames, the longest gap between two, and the time to draw a floor. Add `-- firefox`, and `--house <result folder> --room <x,y>` for another house |
 | `npm run house -- <source folder> <result folder>` | Combines a source folder into the three files the card reads, or lists what is wrong |
-| `npm run convert -- <config.json> <models.json> <new folder>` | Turns the map of Easy Floorplan and the old renderer into a source folder, once, and checks that no value changed |
 | `npm run dist` | Writes the minified card to `dist/house-card.js`, as a release holds it |
 
 A release is made by pushing a tag `v*`: a workflow checks, builds and publishes it, with the section of that version in [CHANGELOG.md](CHANGELOG.md) as its notes. Those notes are what Home Assistant shows with an update, so a version without a section is not released.

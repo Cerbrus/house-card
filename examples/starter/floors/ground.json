@@ -1,0 +1,33 @@
+{
+  "id": "ground",
+  "name": "Ground floor",
+  "short": "Ground",
+  "base": 0,
+  "storey": 275,
+  "note": "everything here is made up: replace each number by a measured one and say in its note where it comes from",
+  "walls": [
+    { "id": "back", "x1": 30, "y1": 30, "x2": 630, "y2": 30, "thickness": 30, "note": "made up" },
+    { "id": "right", "x1": 630, "y1": 30, "x2": 630, "y2": 530, "thickness": 30, "note": "made up" },
+    { "id": "front", "x1": 630, "y1": 530, "x2": 30, "y2": 530, "thickness": 30, "note": "made up" },
+    { "id": "left", "x1": 30, "y1": 530, "x2": 30, "y2": 30, "thickness": 30, "note": "made up" }
+  ],
+  "openings": [
+    { "id": "front-door", "type": "door", "x": 180, "y": 530, "length": 93, "angle": 0, "swing": { "hinge": 1, "side": -1 }, "note": "made up" },
+    { "id": "front-window", "type": "window", "x": 450, "y": 530, "length": 180, "angle": 0, "sill": 0.32, "openingHeight": 0.56, "note": "made up; sill and openingHeight are shares of the wall height, not cm" }
+  ],
+  "areas": [
+    {
+      "id": "room",
+      "name": "Room",
+      "points": [{ "x": 45, "y": 45 }, { "x": 615, "y": 45 }, { "x": 615, "y": 515 }, { "x": 45, "y": 515 }],
+      "color": "#c9a877",
+      "texture": "planks"
+    }
+  ],
+  "furniture": [
+    { "id": "sideboard", "type": "sideboard", "x": 330, "y": 70, "w": 160, "h": 45, "height3d": 60, "color": "#a07a4f", "elevation": { "from": 0 }, "note": "made up" }
+  ],
+  "lamps": [
+    { "id": "ceiling", "at": [330, 250, 245], "kelvin": 2700, "power": 1, "reach": 400, "note": "made up" }
+  ]
+}

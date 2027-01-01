@@ -25,6 +25,14 @@ if (house) {
       console.log(path);
     }
   }
+  if (floors.some(({ whole }) => whole)) {
+    await stage.press("3D");
+    await stage.page.waitForFunction(() => (document.querySelector("house-card") as unknown as { probe(): { ready?: boolean } }).probe().ready, undefined, { timeout: 60000 });
+    await stage.settle();
+    const path = fileURLToPath(new URL("3d.png", folder));
+    await stage.page.screenshot({ path });
+    console.log(path);
+  }
   console.log(`errors: ${stage.errors.join(" | ") || "none"}`);
   await stage.browser.close();
   process.exit(0);

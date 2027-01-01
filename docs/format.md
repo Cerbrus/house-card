@@ -70,6 +70,8 @@ A part of a model is a `box`, `cylinder`, `disc`, `extrude`, `profile`, `soft` c
 - The card holds at most 16 images, each scaled to at most 1024 px. An SVG is drawn once, at 1024 px; use shapes with their own colours in it, no fonts and no other files. An image that is missing or broken leaves its parts in their own colour, and the card says so in a notice.
 - A source folder keeps an image at the same path as the built house, so `textures/label.svg` lies in `textures/` of the source; the build copies the ones that are used.
 
+The slider in 3D cuts the house open per floor: just under the floor above, and the top floor 48 cm under its own ceiling (`storey`). A top floor under a sloping roof (`pitch`), an attic, is cut at 64 cm, so what stands under the slope shows.
+
 3D needs one floor with `whole: true` and a `roof`: the view of the whole house. A house without it is shown in 2D only, and the card says so in a notice.
 
 A model may have a `name`, a readable name next to its key, such as the product it is. The card does not show it yet.
@@ -100,7 +102,7 @@ In 2D a piece is a rectangle of its size, or a circle when its model is one cyli
 - What a script prints is never edited by hand.
 - A floor in a folder is the sum of its files: lists are joined in the order of the file names, and a single value may be set in one file only.
 - `note` is allowed on anything, for where a number comes from ("measured", "from a photo"). The build leaves notes out of the result.
-- `examples/house/` is a small made-up house in this layout.
+- `examples/house/` is a small made-up house in this layout. `examples/starter/` is the smallest one, to copy and start your own house from, with an `AGENTS.md` for the AI agent that helps you.
 
 ## Building
 
@@ -116,20 +118,3 @@ The build reads the folder, runs the scripts, and checks:
 With a problem it writes nothing. Otherwise it writes `house.json`, `models.json` and `devices.json` to the result folder, and prints a `version` of their content for the card's configuration. The card repeats the same checks when it loads the files, and shows the problems on the card.
 
 Scripts run with `python`, or with the program in the environment variable `PYTHON`.
-
-## Converting the map of the old card
-
-```
-npm run convert -- <config.json> <models.json> <new source folder> [--themes <themes.json>]
-```
-
-Once, for the map that Easy Floorplan and the old renderer showed. `config.json` is the dashboard or the card, `models.json` the models of the old renderer. `themes.json` is optional: `{"sofa": "seating"}` puts that model in `models/seating/`.
-
-- Keys that are ours keep their name, their place and their value.
-- Entities and actions move to the devices: `entity`, `activeColor` and the actions of furniture, `shutterEntity` and the actions of openings, `entity` of lamps, the weather entity of the lighting. Markers become badges.
-- Keys that only the old card read are dropped, and the report counts them: the card's own options, `showShutterIcon`, and of markers `kind`, `labelPosition`, `disableLabelColor` and the switch of `hideStateMatch`.
-- A model gets a `symbol` only when the old symbol was more than a rectangle. A type that only the old card knew keeps its 3D shape and loses its 2D symbol.
-- A key the converter does not know is passed on untouched, so the build refuses it and names it.
-- `--extra <file>` adds the keys of that JSON file to `house.json`, for what the old map kept in its code instead of its data: a `name`, and the `materials`.
-
-After writing, the converter reads the new folder back and compares it with the old map, element by element: every value of the old map must be there, at the same place and in the same order, and nothing may be added. Numbers are never rounded. The converter can be run again at any time, into a new folder. It ends with an error when a value differs or the build would refuse the folder.

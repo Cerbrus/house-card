@@ -46,6 +46,7 @@ const NARROW = 600;
 const SLICE_ROOM = 46;
 const ATTIC_CUT = 64;
 const STOREY_CUT = 24;
+const TOP_CUT = 48;
 const MINUTE_MS = 60000;
 const SEGMENTS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"].map((lit) => [...lit].reduce((sum, name) => sum + (1 << "abcdefg".indexOf(name)), 0));
 const ROOM_MARGIN = 30;
@@ -289,7 +290,8 @@ export class SpaceView {
   private stopOf(floor: RenderFloor) {
     if (floor.whole) return 0;
     const above = this.config.floors.find(({ base }) => (base ?? 0) > (floor.base ?? 0));
-    return 1 - (above ? (above.base ?? 0) - STOREY_CUT : (floor.base ?? 0) + ATTIC_CUT) / this.scene.tall;
+    const top = (floor.base ?? 0) + (floor.pitch || floor.storey === undefined ? ATTIC_CUT : floor.storey - TOP_CUT);
+    return 1 - (above ? (above.base ?? 0) - STOREY_CUT : top) / this.scene.tall;
   }
 
   private standing(share: number): RenderFloor {
