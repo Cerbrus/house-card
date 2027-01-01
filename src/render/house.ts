@@ -6,6 +6,7 @@ export const useModels = (models) => {
 };
 import { HANGING, SHADOWLESS, BRICK_COURSE, DETAILS, PRINT_STEPS, SLAT, Sketch, TILE_SIZE, rgb, stamped, textured } from "./sketch.ts";
 import { cornerOf, pierTop, sectionOf, solidsOf, stackSolids, stackTop } from "./section.ts";
+import { colourOf } from "./kelvin.ts";
 
 const RAD = Math.PI / 180;
 const WALL = "#dcdddb";
@@ -1134,8 +1135,10 @@ function furnish(sketch, floor, states, kit, veilFor) {
   }
 }
 
+const WARM_WHITE = 2700;
+
 const lampsOf = (config) => storeysOf(config).flatMap(({ lamps = [], base, storey: high }, storey) => lamps.map(({ at: [x, y, z], outside, low = -2, ...lamp }) => ({
-  ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color).map((v) => v * lamp.power), low: outside ? 0 : base + low, high: outside ? 1e6 : base + high,
+  ...lamp, storey, outside, at: [x, y, base + z], tone: rgb(lamp.color ?? colourOf(lamp.kelvin ?? WARM_WHITE)).map((v) => v * lamp.power), low: outside ? 0 : base + low, high: outside ? 1e6 : base + high,
 })));
 
 const kitOf = (config) => ({ lamps: lampsOf(config), symbols: symbolsOf(config), prints: printsOf(config, symbolsOf(config)), doors: doorsOf(config), flues: config.floors.flatMap(({ furniture = [], base = 0 }) => furniture.filter(({ flue }) => flue).map((piece) => ({ piece, base }))) });

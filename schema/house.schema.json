@@ -1009,7 +1009,6 @@
       "required": [
         "id",
         "at",
-        "color",
         "power",
         "reach"
       ],
@@ -1024,6 +1023,9 @@
           "type": "string"
         },
         "power": {
+          "type": "number"
+        },
+        "kelvin": {
           "type": "number"
         },
         "switch": {
