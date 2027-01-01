@@ -4,6 +4,7 @@ What changed for the person who looks at the map, newest first. A release takes 
 
 ## 0.2.5
 
+- After a look at Outline the stairs no longer keep their lines in the other appearances.
 - Every lamp can be switched. A lamp without an entity shows a small marker: a tap on it, or on its fixture, turns it on or off in the card you are looking at, until the page is loaded again. Until then it is on in the evening, as before. Lamps on one wall switch (`switch` in the house file) go together.
 - The icon of a playing media player no longer pulses and the icon of a running fan no longer spins: its colour shows that it is on.
 

@@ -1094,7 +1094,7 @@ export class View {
     for (const { storey, seeThrough, meshes: [body, clear, lines] } of this.veils) {
       body.visible = clear.visible = seeThrough ? !solid && within(storey) : !wire || storey >= lowest;
       body.material = clear.material = flat;
-      lines.visible = inked;
+      lines.visible = lineArt;
     }
     this.solidWalls = solid;
     this.opaque.geometry.setDrawRange(wire ? this.starts[lowest] : 0, Infinity);
