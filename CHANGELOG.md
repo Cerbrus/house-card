@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.5
+
+- The icon of a playing media player no longer pulses and the icon of a running fan no longer spins: its colour shows that it is on.
+
 ## 0.2.4
 
 - A steep `profile` part that ends in one highest point, such as a triangle, is no longer drawn inside out.

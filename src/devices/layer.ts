@@ -62,11 +62,6 @@ export const DEVICES_STYLE = `
 .badge:active { scale: 0.92; }
 .badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
 .badge[dim] { opacity: 0.45; }
-@keyframes badge-spin { to { rotate: 1turn; } }
-@keyframes badge-pulse { 50% { scale: 1.18; } }
-.badge[active][data-domain="fan"] ha-icon { animation: badge-spin 2s linear infinite; }
-.badge[playing] ha-icon { animation: badge-pulse 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .badge ha-icon { animation: none !important; } }
 .badge .label { position: absolute; left: calc(100% + 1.5px + 0.33em); top: 50%; translate: 0 -50%; transform-origin: calc(var(--d) / -2 - 0.33em) 50%; padding: 0.08em 0.33em; border-radius: 0.33em; white-space: nowrap; font-weight: 400; font-size: calc(var(--ls) * var(--u) * 1px); line-height: 1; letter-spacing: normal; color: var(--primary-text-color); background: color-mix(in srgb, var(--card-background-color, #fff) 82%, transparent); transition: opacity 0.15s; pointer-events: auto; }
 .badge:hover, .badge:focus-visible { z-index: 2; }
 .badge[idle] .label { pointer-events: none; }
@@ -152,7 +147,6 @@ export class DeviceLayer {
         const label = Object.assign(document.createElement("span"), { className: "label" });
         el.append(icon, value, label);
         el.dataset.id = badge.id;
-        if (badge.entity) el.dataset.domain = badge.entity.split(".")[0]!;
         const size = badge.size ?? DEFAULT_SIZE;
         el.style.setProperty("--s", String(size));
         el.style.setProperty("--is", String(iconSize(size)));
@@ -211,7 +205,6 @@ export class DeviceLayer {
       if (!tone.color) el.style.removeProperty("--tone");
       el.toggleAttribute("toned", tone.color !== undefined);
       el.toggleAttribute("active", isActive(badge.entity, entity));
-      el.toggleAttribute("playing", badge.entity?.startsWith("media_player.") === true && entity?.state === "playing");
       el.toggleAttribute("dim", badge.entity !== undefined && (!entity || UNAVAILABLE.has(entity.state)));
       if (icon.icon !== tone.icon) icon.icon = tone.icon;
       icon.style.display = shown ? "none" : "";
