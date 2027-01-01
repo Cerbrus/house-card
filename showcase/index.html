@@ -6,18 +6,20 @@
 <style>
   html, body { height: 100%; margin: 0; }
   body { background: var(--primary-background-color); font-family: sans-serif; --primary-background-color: #111; --card-background-color: #1c1c1c; --primary-text-color: #e1e1e1; --divider-color: #444; --primary-color: #03a9f4; --header-height: 0px; }
+  dialog { min-width: 220px; max-width: 80vw; padding: 16px 20px; border: 1px solid var(--divider-color); border-radius: 12px; background: var(--card-background-color); color: var(--primary-text-color); }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+  dialog h2 { margin: 0 0 4px; font-size: 18px; font-weight: 500; }
+  dialog p { margin: 0; font-size: 26px; }
+  dialog dl { display: grid; grid-template-columns: auto auto; gap: 2px 16px; margin: 12px 0 0; font-size: 14px; opacity: 0.8; }
+  dialog dd { margin: 0; text-align: right; }
+  dialog small { display: block; margin-top: 14px; opacity: 0.6; }
 </style>
+<dialog><h2></h2><p></p><dl></dl><small>A made-up device: this page is not connected to a house.</small></dialog>
 <script type="module">
-  const TURN = '<path d="M5 12a7 7 0 1 1 2.05 4.95"/><path d="M7 21v-4h4"/>';
-  const DRAWINGS = {
-    "mdi:plus": '<path d="M12 5v14M5 12h14"/>',
-    "mdi:minus": '<path d="M5 12h14"/>',
-    "mdi:home-outline": '<path d="M4 11.5l8-7 8 7M6.5 10v9h11v-9"/>',
-    "mdi:reload": TURN,
-    "mdi:restore": `<g transform="translate(24 0) scale(-1 1)">${TURN}</g>`,
-    "mdi:white-balance-sunny": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4l1.4-1.4M17 7l1.4-1.4"/>',
-    "mdi:weather-night": '<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',
-  };
+  const [icons, made] = await Promise.all(["icons.json", "states.json"].map(async (file) => (await fetch(file)).json()));
+  const UNITS = { temperature: " °C", current_temperature: " °C", current_position: "%", cloud_coverage: "%" };
+  const OPPOSITES = { on: "off", off: "on", open: "closed", closed: "open", playing: "off" };
+  const WORDS = (text) => String(text).replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
   customElements.define("ha-card", class extends HTMLElement {
     constructor() {
@@ -26,41 +28,62 @@
     }
   });
   customElements.define("ha-icon", class extends HTMLElement {
+    static observedAttributes = ["icon"];
+
     constructor() {
       super();
-      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }</style><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>';
+      this.attachShadow({ mode: "open" }).innerHTML = '<style>:host { display: inline-flex; width: var(--mdc-icon-size, 24px); height: var(--mdc-icon-size, 24px); }</style><svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path/></svg>';
     }
-
-    static observedAttributes = ["icon"];
 
     attributeChangedCallback(attribute, before, name) {
       this.icon = name;
     }
 
     set icon(name) {
-      this.shadowRoot.querySelector("svg").innerHTML = DRAWINGS[name] ?? "";
+      this.shadowRoot.querySelector("path").setAttribute("d", icons[name] ?? "");
     }
   });
-</script>
-<script type="module" src="house-card.js"></script>
-<script type="module">
-  const DEVICES = "house/devices.json";
-  const devices = await (await fetch(DEVICES)).json();
-  const lamps = new Set(Object.values(devices.floors).flatMap((floor) => [...Object.values(floor.furniture ?? {}), ...Object.values(floor.lamps ?? {})].map(({ entity }) => entity)));
-  await customElements.whenDefined("house-card");
+
+  await import("./house-card.js");
   const card = document.createElement("house-card");
+  const formatEntityState = ({ state, attributes }) => (attributes.unit_of_measurement ? `${state} ${attributes.unit_of_measurement}` : WORDS(state));
+  const formatEntityAttributeValue = ({ attributes }, name) => `${attributes[name]}${UNITS[name] ?? ""}`;
+  const toggled = ({ state, attributes, ...rest }) => {
+    const next = OPPOSITES[state] ?? (rest.entity_id.startsWith("media_player.") ? "playing" : state);
+    return { ...rest, state: next, attributes: "current_position" in attributes ? { ...attributes, current_position: next === "open" ? 100 : 0 } : attributes };
+  };
   const show = (states) => {
     card.hass = {
       config: { latitude: 52.2, longitude: 5.3 },
       states,
+      formatEntityState,
+      formatEntityAttributeValue,
       callService: (domain, service, data) => {
-        const lamp = states[data?.entity_id];
-        if (service === "toggle" && lamp) show({ ...states, [lamp.entity_id]: { ...lamp, state: lamp.state === "on" ? "off" : "on" } });
+        const device = states[data?.entity_id];
+        if (service === "toggle" && device) show({ ...states, [device.entity_id]: toggled(device) });
       },
     };
   };
-  card.setConfig({ type: "custom:house-card", house: "house/house.json", devices: DEVICES });
+
+  const dialog = document.querySelector("dialog");
+  dialog.addEventListener("click", () => dialog.close());
+  document.addEventListener("hass-more-info", ({ detail }) => {
+    const device = card.hass.states[detail.entityId];
+    if (!device) return;
+    const { friendly_name, unit_of_measurement, ...others } = device.attributes;
+    dialog.querySelector("h2").textContent = friendly_name;
+    dialog.querySelector("p").textContent = formatEntityState(device);
+    dialog.querySelector("dl").replaceChildren(
+      ...Object.keys(others).flatMap((name) => [
+        Object.assign(document.createElement("dt"), { textContent: WORDS(name) }),
+        Object.assign(document.createElement("dd"), { textContent: formatEntityAttributeValue(device, name) }),
+      ]),
+    );
+    dialog.showModal();
+  });
+
+  card.setConfig({ type: "custom:house-card", house: "house/house.json", devices: "house/devices.json" });
   document.body.append(card);
-  show(Object.fromEntries([...lamps].map((id) => [id, { entity_id: id, state: "on", attributes: {} }])));
+  show(made);
 </script>
 </html>

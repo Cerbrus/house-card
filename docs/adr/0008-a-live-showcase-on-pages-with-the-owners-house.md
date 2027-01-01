@@ -13,9 +13,15 @@ The owner asked for a live page with the whole house, on the Pages of this repo,
 
 The workflow `.github/workflows/showcase.yml` publishes <https://cerbrus.github.io/house-card/>. At deploy time it builds the card from `master`, fetches `www/house` from `Cerbrus/HomeAssistant` (branch `master`), runs `tools/showcase.ts` over it and uploads the result as the Pages artifact. The house exists only in that artifact, never in a commit here.
 
-`tools/showcase.ts` copies the house, its models and its images, and writes a new device file from nothing: only the furniture and lamps bound to a light or a switch, under invented names (`light.lamp_1`, ...), each with a tap that toggles it. Badges, shutters, the weather entity, names and actions of the real house do not reach the page.
+`tools/showcase.ts` copies the house, its models and its images, and writes a new device file from nothing, field by field, so a new field in the house never reaches the page by accident:
 
-`showcase/index.html` is the page: stand-ins for the two Home Assistant elements the card uses (`ha-card`, and `ha-icon` with our own drawings of the seven icons), and a stand-in for Home Assistant's state that starts with all lamps on, toggles a lamp on a tap, and gives a made-up place for the sun.
+- Every entity gets an invented id that keeps its kind (`switch.demo_1`, `cover.demo_2`), and a made-up state per kind: lamps and switches on, shutters open, the heating on, a sensor a reading that fits its icon. The weather is made up as well.
+- Badges keep their icon, place, colours and label. Furniture, lamps and window shutters stay bound, under the invented ids.
+- The actions of the house are dropped. A tap toggles a lamp, a switch, a shutter or a player, and shows a small panel with the made-up state for everything else.
+- Alarm panels, cameras, pictures, locks and people are left out.
+- The house can choose what is shown with a file `showcase.json` next to `house.json`: `{ "badges": { "<badge id>": { "name": "...", "state": "...", "attributes": { } } } }`. With that file only the listed badges are shown, each with its own label and state where given; `{}` keeps what the house has. Without the file all badges are shown with their labels. The file itself is not published. It lives with the house because the owner of the house knows which labels are personal.
+
+`showcase/index.html` is the page: stand-ins for the two Home Assistant elements the card uses (`ha-card`, and `ha-icon` drawing the Material Design Icons that the build picked from `@mdi/js`), a stand-in for Home Assistant's state that starts from the made-up states and toggles on a tap, a made-up place for the sun, and the panel that answers a tap for details.
 
 The workflow runs on every push to `master`, on a manual run, and once a day, so a changed house shows within a day. The page follows `master`, not the latest release. Both were chosen by the owner.
 
@@ -31,6 +37,6 @@ The workflow runs on every push to `master`, on a manual run, and once a day, so
 
 - The floor plan, room names, models and images of the owner's house are public under the card's name, as they already are in the HomeAssistant repo. What the page shows follows that repo: taking something out there takes it out here at the next deploy.
 - A mistake on `master` shows on the page at once.
-- A change in the house format or in the device file has to keep `tools/showcase.ts` working; the daily run fails visibly when it does not.
+- A change in the house format or in the device file has to keep `tools/showcase.ts` working; the daily run fails visibly when it does not. A new field of a badge has to be added there before the page shows it.
 - GitHub pauses a scheduled workflow after 60 days without activity in the repo; a push or a manual run starts it again.
 - The rule stays: no data of the owner's house in a commit. Scratch copies of the house for a local try go in `build/`, which git ignores.
