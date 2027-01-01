@@ -146,6 +146,8 @@ And write `my-house/floors/whole.json`:
 - `sides` are the `x` of its left and right end.
 - `overhang` is how far the tiles stick out past `from` and `to`, and `thickness` how thick the roof is.
 
+The card closes the two ends of the roof with a brick gable by itself.
+
 The ridge always runs along `x`, from left to right on the sheet. Draw your house turned so that it does; `rotation` in `house.json` (90, 180 or 270) turns the 2D drawing back to how you like to look at it.
 
 ![The house in 3D from above: brick walls and a tiled roof](tutorial/roof.png)

@@ -483,6 +483,7 @@ export function cutsOf(wall, openings) {
 
 const SLICE_STEP = 12;
 const COURSE_SLICES = 4;
+const GABLE_THICKNESS = 30;
 const LIP = 3;
 const steps = (long) => Array.from({ length: Math.floor(long / SLICE_STEP) }, (_, i) => (i + 1) * SLICE_STEP);
 
@@ -1218,6 +1219,17 @@ function buildRoof(sketch, { pitch, sides: [left, right], overhang, thickness, c
   }
 }
 
+function buildGables(sketch, { pitch, sides }, walls, alpha) {
+  const { middle } = crown(pitch);
+  const outline = [[pitch.from, 0], [pitch.to, 0], ...(pitch.eave ? [[pitch.to, pitch.eave]] : []), [middle, pitch.ridge], ...(pitch.eave ? [[pitch.from, pitch.eave]] : [])];
+  for (const side of sides) {
+    const wall = walls.find(({ x1, x2, thickness }) => x1 === x2 && Math.abs(x1 - side) <= thickness / 2);
+    const half = (wall?.thickness ?? GABLE_THICKNESS) / 2;
+    const at = wall?.x1 ?? side;
+    sketch.solid(outline.map(([y, z]) => [at - half, y, z]), outline.map(([y, z]) => [at + half, y, z]), wall?.shared ? CUT : brickOf(wall ?? {}), { alpha });
+  }
+}
+
 const around = (walls) => {
   const extent = (start, end, side) => walls.flatMap((w) => [w[start], w[end]].map((v) => v + (side * (w.thickness ?? 8)) / 2));
   return [Math.min(...extent("x1", "x2", -1)), Math.max(...extent("x1", "x2", 1)), Math.min(...extent("y1", "y2", -1)), Math.max(...extent("y1", "y2", 1))];
@@ -1298,6 +1310,7 @@ export function buildHouse(config, states, { highest = Infinity, enclosed = true
   const [roof, glassRoof] = [1, SEE_THROUGH].map((alpha) => {
     const target = Object.assign(new Sketch(), { base: whole.roof.base });
     buildRoof(target, whole.roof, alpha);
+    if (!storeys.at(-1).pitch) buildGables(target, whole.roof, storeys.at(-1).walls, alpha);
     return target;
   });
   enclose(storeys.length, glassRoof);

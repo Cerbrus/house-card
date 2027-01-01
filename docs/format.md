@@ -122,7 +122,7 @@ The schemas in `schema/` are the exact description: every key, its type, and whi
 | `pits` | Holes in the floor, each as `[x, y, x, y]` of two opposite corners, for something that lies below the floor, such as the foot of a cellar stair |
 | `walls`, `openings`, `areas`, `furniture`, `lamps` | Lists of what is on the floor. See below |
 
-The `roof` is a saddle roof whose ridge runs along `x`.
+The `roof` is a saddle roof whose ridge runs along `x`. Where the top storey has no `pitch` of its own, so no attic whose walls reach the ridge, the card closes the roof at both ends with a gable: as thick as the wall of the top storey under it, in its brick, or as a cut surface when that wall is `shared`.
 
 | Key | Meaning |
 | --- | --- |

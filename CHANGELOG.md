@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.9
+
+- A roof that stands straight on the top floor, without an attic, is closed at both ends with a brick gable; it was open there.
+
 ## 0.2.8
 
 - The top floor of a house without an attic is cut open near its ceiling and no longer at knee height, so a table there keeps its top.
