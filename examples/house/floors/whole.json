@@ -6,7 +6,7 @@
   "roof": {
     "base": 550,
     "pitch": { "eave": 0, "ridge": 260, "from": 30, "to": 630 },
-    "sides": [30, 830],
+    "sides": [15, 845],
     "overhang": 20,
     "thickness": 12
   }

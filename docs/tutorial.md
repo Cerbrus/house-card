@@ -134,7 +134,7 @@ And write `my-house/floors/whole.json`:
   "roof": {
     "base": 275,
     "pitch": { "eave": 0, "ridge": 240, "from": 30, "to": 530 },
-    "sides": [30, 730],
+    "sides": [15, 745],
     "overhang": 20,
     "thickness": 12
   }
@@ -143,7 +143,7 @@ And write `my-house/floors/whole.json`:
 
 - `base` is the height the roof starts at: the top of the highest storey. With one storey of 275 that is 275.
 - `pitch` is the shape of the roof seen from the side of the house. It slopes up from `y` = `from` and from `y` = `to` to a ridge in the middle. `eave` is the height of its lower edges above `base`, `ridge` the height of the ridge above `base`.
-- `sides` are the `x` of its left and right end.
+- `sides` are the `x` of its left and right end: the outer faces of the side walls. The left wall has its middle at 30 and is 30 thick, so its outer face is at 15.
 - `overhang` is how far the tiles stick out past `from` and `to`, and `thickness` how thick the roof is.
 
 The card closes the two ends of the roof with a brick gable by itself.

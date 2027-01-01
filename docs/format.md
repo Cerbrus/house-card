@@ -128,7 +128,7 @@ The `roof` is a saddle roof whose ridge runs along `x`. Where the top storey has
 | --- | --- |
 | `base`* | The height it starts at above the ground floor: the top of the highest storey |
 | `pitch`* | Its shape seen from the side: the slopes start at `y` = `from` and `y` = `to`, at a height of `eave` above `base`, and meet in the middle at a height of `ridge` above `base` |
-| `sides`* | The `x` of its left and right end |
+| `sides`* | The `x` of its left and right end: as a rule the outer faces of the side walls, not their middle lines |
 | `overhang` | How far the tiles run on past `from` and `to`. 0 without it |
 | `thickness` | The thickness of the roof. 12 without it |
 | `courses` | The number of rows of tiles per slope. Without it a row is about 28 cm |

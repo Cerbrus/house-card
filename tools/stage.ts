@@ -229,7 +229,7 @@ export const CASES: { name: string; config: object; files?: Record<string, unkno
             ],
             areas: [{ id: "room", name: "Room", points: [{ x: 45, y: 45 }, { x: 415, y: 45 }, { x: 415, y: 315 }, { x: 45, y: 315 }], color: "#c9a877" }],
           },
-          { id: "whole", name: "Whole house", short: "Roof", whole: true, roof: { base: 275, pitch: { eave: 0, ridge: 130, from: 30, to: 330 }, sides: [30, 430], overhang: 20, thickness: 12 } },
+          { id: "whole", name: "Whole house", short: "Roof", whole: true, roof: { base: 275, pitch: { eave: 0, ridge: 130, from: 30, to: 330 }, sides: [15, 445], overhang: 20, thickness: 12 } },
         ],
       },
     },
