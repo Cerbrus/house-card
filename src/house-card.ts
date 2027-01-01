@@ -5,6 +5,7 @@ import { PLAN_STYLE, PlanView } from "./plan/view.ts";
 import { type Hass, controlOf } from "./devices/actions.ts";
 import { DEVICES_STYLE, DeviceLayer } from "./devices/layer.ts";
 import { TOOLS_STYLE } from "./space/style.ts";
+import { isEvening } from "./space/evening.ts";
 import { Roofless, SPACE_STYLE, type Pose, SpaceView } from "./space/view.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; loaded: Loaded } | { kind: "failed"; problems: string[] };
@@ -197,11 +198,29 @@ class HouseCard extends HTMLElement {
     const stage = make("div", { className: "stage" });
     const tools = make("div", { className: "tools" });
     const holder = make("div", { className: "holder" });
+    const switched = new Map<string, boolean>();
+    const evening = () => (this.view instanceof SpaceView ? this.view.evening : isEvening(new Date(), this.known?.config ?? {}));
+    const switches = {
+      lit: (name: string) => switched.get(name) ?? evening(),
+      toggle: (name: string) => {
+        switched.set(name, !switches.lit(name));
+        if (this.view instanceof SpaceView) this.view.setSwitched(switched);
+        this.layer?.update();
+      },
+    };
+    const switchOf = (piece: string, floor: string) => {
+      const storey = loaded.house.floors.find(({ id }) => id === floor);
+      const lamp = storey?.furniture?.find(({ id }) => id === piece)?.lamp;
+      const found = loaded.house.floors.flatMap(({ id, lamps = [] }) => lamps.map((one) => ({ ...one, floor: id }))).find(({ id }) => id === lamp);
+      return found && loaded.devices?.floors?.[found.floor]?.lamps?.[found.id]?.entity === undefined ? (found.switch ?? found.id) : undefined;
+    };
     const resolve = (pick: { kind: string; ref: { id: string } }, floor: string) => {
       const bound = loaded.devices?.floors?.[floor];
       if (pick.kind === "furniture") {
         const device = bound?.furniture?.[pick.ref.id];
-        return device && controlOf(this, () => this.known, device, device.entity);
+        if (device) return controlOf(this, () => this.known, device, device.entity);
+        const name = switchOf(pick.ref.id, floor);
+        return name === undefined ? undefined : { run: () => switches.toggle(name) };
       }
       if (pick.kind === "opening") {
         const device = bound?.openings?.[pick.ref.id];
@@ -209,7 +228,7 @@ class HouseCard extends HTMLElement {
       }
       return undefined;
     };
-    const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known, resolve, loaded.house.wallHeight);
+    const layer = new DeviceLayer(loaded.house, loaded.devices, () => this.known, resolve, loaded.house.wallHeight, switches);
     this.layer = layer;
     const notice = make("div", { className: "notice" });
     notice.setAttribute("role", "status");
@@ -234,8 +253,10 @@ class HouseCard extends HTMLElement {
         }
       } else view = new PlanView(loaded, floor, refresh);
       this.view = view;
-      if (view instanceof SpaceView) view.setStates(states(), place());
-      else view.setStates(states());
+      if (view instanceof SpaceView) {
+        view.setSwitched(switched);
+        view.setStates(states(), place());
+      } else view.setStates(states());
       holder.replaceChildren(view.el);
       view.resolve = resolve;
       notice.replaceChildren(...(reason === undefined ? [] : [make("p", { textContent: reason })]));
@@ -250,7 +271,12 @@ class HouseCard extends HTMLElement {
       }
       const bases = new Map(loaded.house.floors.map(({ id, base }) => [id, base ?? 0]));
       const span = (loaded.house.width + loaded.house.height) * SPACE_BOX.wide;
+      let dusk = evening();
       view.onDraw = () => {
+        if (dusk !== evening()) {
+          dusk = evening();
+          layer.update();
+        }
         layer.resize(view instanceof PlanView ? view.unit : Math.min(stage.clientWidth / span, stage.clientHeight / (span * SPACE_BOX.tall)));
         if (view instanceof SpaceView) layer.place({ mode: "3d", project: (at) => view.spot(at), seen: (floor, facing) => view.seen(floor, facing) });
         else {

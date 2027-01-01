@@ -1026,6 +1026,9 @@
         "power": {
           "type": "number"
         },
+        "switch": {
+          "type": "string"
+        },
         "reach": {
           "type": "number"
         },

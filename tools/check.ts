@@ -49,9 +49,9 @@ for (const { name, config, files, init } of CASES) {
     await stage.entities({ "light.example_corner": { state: "on" }, "binary_sensor.example_router": { state: "unavailable" }, "climate.example": { state: "heat", attributes: { current_temperature: 19.4, temperature: 21, hvac_action: "heating" } } });
     await note("lamp on, router gone, heating");
     await stage.press("First");
-    await stage.tap(575, 330);
+    await stage.tap(575, 450);
     await note("tap on the bedroom");
-    await stage.tap(575, 330);
+    await stage.tap(575, 450);
     await note("tap on it again");
     await stage.tap(180, 330);
     await stage.press("Ground");

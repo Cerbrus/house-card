@@ -6,6 +6,7 @@ import { ViewCube, towards } from "../render/cube.ts";
 import { buildHouse, middleOf, prepare, running, storeysOf, useModels, wholeOf } from "../render/house.ts";
 import { useMaterials } from "../render/section.ts";
 import { sunAt } from "../render/sun.ts";
+import { type Place, isEvening } from "./evening.ts";
 import { View } from "../render/view.ts";
 import { type RendererConfig, rendererConfig } from "./legacy.ts";
 
@@ -23,10 +24,6 @@ export interface Pick {
   ref: { id: string; outside?: boolean | "always"; x?: number; y?: number };
 }
 
-interface Place {
-  latitude?: number;
-  longitude?: number;
-}
 
 type RenderFloor = RendererConfig["floors"][number];
 type Vector = [number, number, number];
@@ -121,6 +118,7 @@ export class SpaceView {
   private config: RendererConfig;
   private current: RenderFloor;
   private states: States = {};
+  private switched: ReadonlyMap<string, boolean> = new Map();
   private place: Place = {};
   private key = "";
   private unfinished: { highest: number; enclosed: boolean; cancel: () => void } | undefined;
@@ -309,6 +307,15 @@ export class SpaceView {
     return { right: [c, -s, 0] as Vector, down: [s * up, c * up, -flat] as Vector, ray: [s * flat, c * flat, up] as Vector };
   }
 
+  get evening() {
+    return isEvening(this.moment, this.place);
+  }
+
+  setSwitched(switched: ReadonlyMap<string, boolean>) {
+    this.switched = switched;
+    this.schedule();
+  }
+
   setStates(states: States, place: Place = this.place) {
     this.states = states;
     this.place = place;
@@ -430,9 +437,9 @@ export class SpaceView {
     if (!this.bright || !lighting || typeof latitude !== "number" || typeof longitude !== "number") return undefined;
     const { moment } = this;
     const sun = sunAt(moment, latitude, longitude);
-    const evening = sun.elevation < 0 && moment.getHours() >= 12;
-    const lamps: { entity?: string }[] = this.scene.lamps;
-    const lit = new Set([...lamps.keys()].filter((at) => (lamps[at]!.entity ? running(this.states[lamps[at]!.entity!]) : evening)));
+    const { evening } = this;
+    const lamps: { id: string; switch?: string; entity?: string }[] = this.scene.lamps;
+    const lit = new Set([...lamps.keys()].filter((at) => (lamps[at]!.entity ? running(this.states[lamps[at]!.entity!]) : (this.switched.get(lamps[at]!.switch ?? lamps[at]!.id) ?? evening))));
     const cover = this.states[lighting.clouds ?? ""]?.attributes.cloud_coverage;
     return { sun, lit, front: lighting.front, clouds: this.preview || typeof cover !== "number" ? 0 : cover / 100 };
   }

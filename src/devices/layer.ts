@@ -21,6 +21,7 @@ interface Marker {
   label: HTMLElement;
   at: [number, number, number];
   control?: Control;
+  lamp?: string;
 }
 
 interface Name {
@@ -32,6 +33,11 @@ interface Name {
 interface Stop extends Name {
   entity?: string;
   fallback: string;
+}
+
+export interface Switches {
+  lit: (name: string) => boolean;
+  toggle: (name: string) => void;
 }
 
 export type Resolver = (pick: { kind: "furniture" | "opening"; ref: { id: string } }, floor: string) => Control | undefined;
@@ -77,6 +83,8 @@ export const DEVICES_STYLE = `
 const overlap = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 const DEFAULT_SIZE = 34;
+const LAMP_SIZE = 20;
+const LAMP_ICON = "mdi:lightbulb";
 
 export function iconSize(size: number) {
   const icon = Math.round(size * 0.62);
@@ -120,9 +128,11 @@ export class DeviceLayer {
   private names: Name[] = [];
   private stops: Stop[] = [];
   private readonly hass: () => Hass | undefined;
+  private readonly switches: Switches;
 
-  constructor(house: HouseFile, devices: DeviceFile | undefined, hass: () => Hass | undefined, resolve: Resolver, wallHeight: number) {
+  constructor(house: HouseFile, devices: DeviceFile | undefined, hass: () => Hass | undefined, resolve: Resolver, wallHeight: number, switches: Switches) {
     this.hass = hass;
+    this.switches = switches;
     for (const floor of house.floors) {
       const base = floor.base ?? 0;
       for (const area of floor.areas ?? []) {
@@ -140,7 +150,9 @@ export class DeviceLayer {
       };
       for (const piece of floor.furniture ?? []) stop("furniture", piece.id, [piece.x, piece.y, base + (piece.elevation?.from ?? 0) + (piece.height3d ?? 0) / 2], bound?.furniture?.[piece.id]?.entity);
       for (const opening of floor.openings ?? []) stop("opening", opening.id, [opening.x, opening.y, base + wallHeight / 2], bound?.openings?.[opening.id]?.shutterEntity);
-      for (const badge of devices?.floors?.[floor.id]?.badges ?? []) {
+      const loose = (floor.lamps ?? []).filter(({ id }) => bound?.lamps?.[id]?.entity === undefined);
+      const handles = loose.map((lamp): { lamp: string; badge: Badge } => ({ lamp: lamp.switch ?? lamp.id, badge: { id: `lamp-${lamp.id}`, x: lamp.at[0], y: lamp.at[1], elevation: { from: lamp.at[2] }, icon: LAMP_ICON, name: `Lamp ${lamp.id.replaceAll("-", " ")}`, size: LAMP_SIZE } }));
+      for (const { badge, lamp } of [...(bound?.badges ?? []).map((badge) => ({ badge, lamp: undefined })), ...handles]) {
         const el = Object.assign(document.createElement("button"), { type: "button", className: "badge" });
         const icon = document.createElement("ha-icon") as Marker["icon"];
         const value = document.createElement("span");
@@ -151,10 +163,10 @@ export class DeviceLayer {
         el.style.setProperty("--s", String(size));
         el.style.setProperty("--is", String(iconSize(size)));
         if (badge.labelSize !== undefined) el.style.setProperty("--ls", String(badge.labelSize));
-        const control = controlOf(el, hass, badge, badge.entity, defaultTap(badge.entity));
+        const control = lamp === undefined ? controlOf(el, hass, badge, badge.entity, defaultTap(badge.entity)) : { run: () => switches.toggle(lamp) };
         el.toggleAttribute("idle", !control);
         if (!control) el.tabIndex = -1;
-        const marker: Marker = { badge, floor: floor.id, el, icon, value, label, at: [badge.x, badge.y, base + (badge.elevation?.from ?? 0)], ...(control && { control }) };
+        const marker: Marker = { badge, floor: floor.id, el, icon, value, label, at: [badge.x, badge.y, base + (badge.elevation?.from ?? 0)], ...(control && { control }), ...(lamp !== undefined && { lamp }) };
         this.listen(marker);
         this.markers.push(marker);
       }
@@ -197,14 +209,16 @@ export class DeviceLayer {
   update() {
     const hass = this.hass();
     for (const { el, entity, fallback } of this.stops) el.setAttribute("aria-label", String((entity && hass?.states?.[entity]?.attributes.friendly_name) ?? entity ?? fallback));
-    for (const { badge, el, icon, value, label } of this.markers) {
+    for (const { badge, el, icon, value, label, lamp } of this.markers) {
       const entity = badge.entity ? hass?.states?.[badge.entity] : undefined;
-      const tone = toneOf(badge, entity);
+      const lit = lamp !== undefined && this.switches.lit(lamp);
+      const tone = lit ? { color: ACTIVE_TONE, icon: badge.icon } : toneOf(badge, entity);
       const shown = valueOf(badge, entity);
       el.style.setProperty("--tone", tone.color ?? "");
       if (!tone.color) el.style.removeProperty("--tone");
       el.toggleAttribute("toned", tone.color !== undefined);
-      el.toggleAttribute("active", isActive(badge.entity, entity));
+      el.toggleAttribute("active", lit || isActive(badge.entity, entity));
+      if (lamp !== undefined) el.setAttribute("aria-pressed", String(lit));
       el.toggleAttribute("dim", badge.entity !== undefined && (!entity || UNAVAILABLE.has(entity.state)));
       if (icon.icon !== tone.icon) icon.icon = tone.icon;
       icon.style.display = shown ? "none" : "";
