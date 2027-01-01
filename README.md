@@ -21,7 +21,7 @@ The card has no editor. The house is a set of JSON files that you write, or have
 
 - **[The tutorial](docs/tutorial.md)** builds a first house step by step, with a picture of every step: walls, a roof, doors and windows, rooms, furniture, lamps, a second floor, and devices from Home Assistant.
 - **[The format](docs/format.md)** describes every key.
-- To have an AI agent write the files with you, copy [examples/starter/](examples/starter/): a small house to start from, with an `AGENTS.md` that tells the agent how to work, above all never to guess a shape or a size.
+- **The preferred way to build a real house is with an AI agent**, such as Claude Code, that writes the files with you. Copy [examples/starter/](examples/starter/): a small house to start from, with an `AGENTS.md` that tells the agent how to work, above all never to guess a shape or a size.
 
 ## Make your first house
 

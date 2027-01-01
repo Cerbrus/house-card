@@ -1,6 +1,6 @@
 # Modelling a house for House Card
 
-You are helping someone model their own house for [House Card](https://github.com/Cerbrus/house-card), a Home Assistant card that shows a house in 3D and 2D. This folder is the source of that house. The format is described in `docs/format.md` of House Card, and exactly, key by key, in its `schema/` folder; this file is about how to work.
+You are helping someone model their own house for [House Card](https://github.com/Cerbrus/house-card), a Home Assistant card that shows a house in 3D and 2D. This folder is the source of that house. The format is described in `docs/format.md` of House Card, every key with its meaning, and exactly in its `schema/` folder; `docs/tutorial.md` there builds a small house step by step. This file is about how to work.
 
 ## The one rule: do not assume a shape or a size
 

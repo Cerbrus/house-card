@@ -1,5 +1,9 @@
 # Your first house, step by step
 
+> **The preferred way to build a house is to let an AI agent write the files.** A real house is thousands of numbers. An AI coding agent, such as Claude Code, can write them with you: you bring the measurements, the drawings and the photos; the agent types the JSON, builds it, draws the pictures and shows them to you. For that, copy [`examples/starter/`](../examples/starter/) to a folder of your own and open the agent in it. Its `AGENTS.md` tells the agent how to work: what to ask you for, how to build and look, and above all never to guess a shape or a size.
+
+With that in mind, here is how to do it by hand. It is worth following once: it is what makes you able to read what the agent wrote, to say what is wrong in a picture, and to change a number yourself.
+
 This page builds a small house from an empty folder: two floors, a hall, a living room, a table, a few lamps and a thermostat. Every step adds one kind of thing, shows the text you type and a picture of the result. The finished house is in [`examples/tutorial/`](../examples/tutorial/).
 
 It takes about an hour to follow. After it you know enough to draw your own house; [format.md](format.md) then lists every key there is.
@@ -558,5 +562,5 @@ Keeping only `devices` in the card is a useful middle way: the floor plan is the
 
 - [format.md](format.md) describes every key: sliding doors and doors with glass, sloping walls under a roof, free shapes, pictures on furniture, solar panels, badges in every detail.
 - [`examples/house/`](../examples/house/) is a second made-up house, with models written as Python scripts and pictures on furniture.
-- [`examples/starter/`](../examples/starter/) is a folder to copy when an AI agent helps you: its `AGENTS.md` tells the agent how to work, above all never to guess a size.
+- [`examples/starter/`](../examples/starter/) is the folder to copy for your own house, with an AI agent to write it: the preferred way, as the note on top of this page says.
 - The [live showcase](https://cerbrus.github.io/house-card/) shows how far this goes.
