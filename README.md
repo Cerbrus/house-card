@@ -6,6 +6,8 @@ A dashboard card for Home Assistant that shows your house in 3D and in 2D, with 
 
 **[Try it in your browser](https://cerbrus.github.io/house-card/)**: a whole house, no Home Assistant needed. Tap a lamp to switch it.
 
+**[Watch the video](https://cerbrus.github.io/house-card/video)**: the card at work.
+
 - **3D**: the house from any side, as solid walls, see-through walls, an outline or a wireframe. A slider cuts the house open and picks the floor; a cube looks at it from a chosen side.
 - **Light**: the sun where it stands at that moment, and the lamps that are on. Another time or day can be chosen.
 - **2D**: a floor plan per floor, with a tap on a room to zoom in.
