@@ -1,7 +1,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as drawn from "@mdi/js";
-import type { Action, Badge, DeviceFile } from "../src/format.ts";
+import type { Action, Badge, DeviceFile, HouseFile } from "../src/format.ts";
 
 const [house, card, to] = process.argv.slice(2);
 if (!house || !card || !to) {
@@ -17,6 +17,7 @@ interface Shown {
 
 interface Choice {
   badges?: Record<string, Shown>;
+  rooms?: Record<string, string>;
 }
 
 interface Made {
@@ -25,6 +26,7 @@ interface Made {
   attributes: Record<string, unknown>;
 }
 
+const HOUSE = "house.json";
 const DEVICES = "devices.json";
 const CHOICE = "showcase.json";
 const HIDDEN = ["alarm_control_panel", "camera", "device_tracker", "image", "lock", "person"];
@@ -89,16 +91,25 @@ for (const [id, floor] of Object.entries(real.floors ?? {})) {
 }
 states[WEATHER] = { entity_id: WEATHER, state: "partlycloudy", attributes: { friendly_name: "Weather", cloud_coverage: 20 } };
 
+const plan = read<HouseFile>(HOUSE);
+const renamed = { ...plan, floors: plan.floors.map((floor) => ({ ...floor, ...(floor.areas && { areas: floor.areas.map((area) => ({ ...area, name: choice?.rooms?.[area.name] ?? area.name })) }) })) };
+const unknown = Object.keys(choice?.rooms ?? {}).filter((name) => !plan.floors.some(({ areas = [] }) => areas.some((area) => area.name === name)));
+if (unknown.length) {
+  console.error(`${CHOICE}: no room is called ${unknown.map((name) => `"${name}"`).join(", ")}`);
+  process.exit(1);
+}
+
 const badges = Object.values(floors).flatMap((floor) => floor.badges ?? []);
 const icons = [...new Set([...CARD_ICONS, ...badges.flatMap(({ icon, stateColor = [] }) => [icon, ...stateColor.flatMap((rule) => rule.icon ?? [])])])];
 const pathOf = (icon: string) => (drawn as Record<string, string>)[icon.replace(/^mdi:/, "mdi-").replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())];
 
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
-cpSync(house, join(to, "house"), { recursive: true, filter: (file) => !file.endsWith(DEVICES) && !file.endsWith(CHOICE) });
+cpSync(house, join(to, "house"), { recursive: true, filter: (file) => ![HOUSE, DEVICES, CHOICE].some((name) => file.endsWith(name)) });
+writeFileSync(join(to, "house", HOUSE), JSON.stringify(renamed));
 writeFileSync(join(to, "house", DEVICES), JSON.stringify({ format: real.format, lighting: { clouds: WEATHER }, floors }));
 writeFileSync(join(to, "states.json"), JSON.stringify(states));
 writeFileSync(join(to, "icons.json"), JSON.stringify(Object.fromEntries(icons.flatMap((icon) => (pathOf(icon) ? [[icon, pathOf(icon)]] : [])))));
 copyFileSync(card, join(to, "house-card.js"));
 copyFileSync(new URL("../showcase/index.html", import.meta.url), join(to, "index.html"));
-console.log(`${badges.length} badges${choice ? " from the list of the house" : ""}, ${invented.size} devices under invented names, ${icons.length} icons`);
+console.log(`${Object.keys(choice?.rooms ?? {}).length} rooms renamed, ${badges.length} badges${choice ? " from the list of the house" : ""}, ${invented.size} devices under invented names, ${icons.length} icons`);
