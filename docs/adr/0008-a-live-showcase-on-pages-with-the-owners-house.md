@@ -1,0 +1,36 @@
+# ADR-0008: A live showcase on GitHub Pages, with the owner's house fetched at deploy time
+
+- **Status:** Accepted
+- **Date:** 2027-01-01
+
+## Context
+
+The README shows one picture of the card. Someone who wants to try the card before installing it needs a Home Assistant and a house file first. The made-up example house is small, so it shows little of what the card can draw. The owner's house is large and detailed, and its built files (`www/house`) are already public in the owner's HomeAssistant repo, but this repo holds no data of that house ([ADR-0006](0006-public-under-mit-installed-through-releases.md)).
+
+The owner asked for a live page with the whole house, on the Pages of this repo, without the house entering its git history.
+
+## Decision
+
+The workflow `.github/workflows/showcase.yml` publishes <https://cerbrus.github.io/house-card/>. At deploy time it builds the card from `master`, fetches `www/house` from `Cerbrus/HomeAssistant` (branch `master`), runs `tools/showcase.ts` over it and uploads the result as the Pages artifact. The house exists only in that artifact, never in a commit here.
+
+`tools/showcase.ts` copies the house, its models and its images, and writes a new device file from nothing: only the furniture and lamps bound to a light or a switch, under invented names (`light.lamp_1`, ...), each with a tap that toggles it. Badges, shutters, the weather entity, names and actions of the real house do not reach the page.
+
+`showcase/index.html` is the page: stand-ins for the two Home Assistant elements the card uses (`ha-card`, and `ha-icon` with our own drawings of the seven icons), and a stand-in for Home Assistant's state that starts with all lamps on, toggles a lamp on a tap, and gives a made-up place for the sun.
+
+The workflow runs on every push to `master`, on a manual run, and once a day, so a changed house shows within a day. The page follows `master`, not the latest release. Both were chosen by the owner.
+
+## Alternatives considered
+
+- **The example house only**: no house data at all, but a small house that shows little.
+- **The house committed in a `docs` folder**: simplest Pages setup, but the house would be in the history for good.
+- **A separate repo**: exists as `Cerbrus/house-card-demo`, frozen at 0.2.4 as a fixed test case for a browser bug report. A frozen copy is not a showcase.
+- **The latest release instead of `master`**: matches what people install, but new work shows only after a release.
+- **A deploy started by the HomeAssistant repo**: at once after a house change, but needs a token with write access to this repo.
+
+## Consequences
+
+- The floor plan, room names, models and images of the owner's house are public under the card's name, as they already are in the HomeAssistant repo. What the page shows follows that repo: taking something out there takes it out here at the next deploy.
+- A mistake on `master` shows on the page at once.
+- A change in the house format or in the device file has to keep `tools/showcase.ts` working; the daily run fails visibly when it does not.
+- GitHub pauses a scheduled workflow after 60 days without activity in the repo; a push or a manual run starts it again.
+- The rule stays: no data of the owner's house in a commit. Scratch copies of the house for a local try go in `build/`, which git ignores.
