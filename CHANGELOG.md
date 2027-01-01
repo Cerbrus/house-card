@@ -2,6 +2,10 @@
 
 What changed for the person who looks at the map, newest first. A release takes its notes from its section here.
 
+## 0.2.7
+
+- Nothing changes on the map. The page of the card has a button that opens it in the Marketplace.
+
 ## 0.2.6
 
 - A lamp goes on and off at once, and no longer fades in and out.
