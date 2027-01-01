@@ -65,6 +65,10 @@ export const DEVICES_STYLE = `
 .badge { --s: 34; --ls: 14; --d: calc(var(--s) * var(--u) * 1px); position: absolute; left: 0; top: 0; box-sizing: content-box; width: var(--d); height: var(--d); margin: calc(var(--d) / -2 - 1.5px); padding: 0; border: 1.5px solid var(--tone, var(--divider-color, #444)); border-radius: 50%; display: grid; place-items: center; background: var(--tone, var(--card-background-color, #fff)); color: var(--primary-text-color); font-family: inherit; font-weight: 600; font-size: calc(var(--d) * 0.41); line-height: 1; letter-spacing: -0.02em; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); pointer-events: auto; cursor: pointer; touch-action: manipulation; will-change: translate; --mdc-icon-size: calc(var(--is, 22) * var(--u) * 1px); transition: scale 0.1s; }
 .badge[toned] { color: #212121; }
 .badge[idle] { pointer-events: none; }
+.badge.lamp { border-color: transparent; background: none; box-shadow: none; }
+.badge.lamp ha-icon { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.badge.lamp[aria-pressed="true"] { color: ${ACTIVE_TONE}; }
+.badge.lamp:hover, .badge.lamp:focus-visible { border-color: var(--divider-color, #444); background: var(--card-background-color, #fff); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
 .badge:active { scale: 0.92; }
 .badge:focus-visible { outline: 3px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
 .badge[dim] { opacity: 0.45; }
@@ -153,7 +157,7 @@ export class DeviceLayer {
       const loose = (floor.lamps ?? []).filter(({ id }) => bound?.lamps?.[id]?.entity === undefined);
       const handles = loose.map((lamp): { lamp: string; badge: Badge } => ({ lamp: lamp.switch ?? lamp.id, badge: { id: `lamp-${lamp.id}`, x: lamp.at[0], y: lamp.at[1], elevation: { from: lamp.at[2] }, icon: LAMP_ICON, name: `Lamp ${lamp.id.replaceAll("-", " ")}`, size: LAMP_SIZE } }));
       for (const { badge, lamp } of [...(bound?.badges ?? []).map((badge) => ({ badge, lamp: undefined })), ...handles]) {
-        const el = Object.assign(document.createElement("button"), { type: "button", className: "badge" });
+        const el = Object.assign(document.createElement("button"), { type: "button", className: lamp === undefined ? "badge" : "badge lamp" });
         const icon = document.createElement("ha-icon") as Marker["icon"];
         const value = document.createElement("span");
         const label = Object.assign(document.createElement("span"), { className: "label" });
@@ -212,7 +216,7 @@ export class DeviceLayer {
     for (const { badge, el, icon, value, label, lamp } of this.markers) {
       const entity = badge.entity ? hass?.states?.[badge.entity] : undefined;
       const lit = lamp !== undefined && this.switches.lit(lamp);
-      const tone = lit ? { color: ACTIVE_TONE, icon: badge.icon } : toneOf(badge, entity);
+      const tone = toneOf(badge, entity);
       const shown = valueOf(badge, entity);
       el.style.setProperty("--tone", tone.color ?? "");
       if (!tone.color) el.style.removeProperty("--tone");
@@ -323,6 +327,6 @@ export class DeviceLayer {
   }
 
   probe() {
-    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.dataset.side ? ` (label ${label.dataset.side})` : ""}${el.hasAttribute("lifted") ? " (lifted)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
+    return this.markers.filter(({ el }) => el.style.visibility !== "hidden").map(({ badge, el, label, value }) => `${badge.id}${value.textContent ? `[${value.textContent}]` : ""}${label.textContent ? ` "${label.textContent}"` : ""}${label.hasAttribute("crowded") ? " (label hidden)" : ""}${label.dataset.side ? ` (label ${label.dataset.side})` : ""}${el.hasAttribute("lifted") ? " (lifted)" : ""}${el.getAttribute("aria-pressed") === "true" ? " (on)" : ""}${el.hasAttribute("dim") ? " (dim)" : ""}${el.style.getPropertyValue("--tone") ? ` ${el.style.getPropertyValue("--tone")}` : ""}`);
   }
 }
